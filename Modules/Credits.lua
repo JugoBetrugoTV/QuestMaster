@@ -202,7 +202,7 @@ function QM:InitializeCredits()
     local bugLabel = content:CreateFontString(nil, "OVERLAY")
     bugLabel:SetFont(QM:GetFont(), 9, "")
     bugLabel:SetPoint("TOP", 0, y)
-    bugLabel:SetText("|cFFFF8800Bug Reports|r |cFF666666via CurseForge or Discord|r")
+    bugLabel:SetText("|cFFFF8800" .. QM.L["CREDITS_BUGS_VIA"] .. "|r")
 
     if QM.UI and QM.UI.MakeResizable then
         QM.UI.MakeResizable(CreditsFrame, {key = "credits", minW = 340, minH = 320})

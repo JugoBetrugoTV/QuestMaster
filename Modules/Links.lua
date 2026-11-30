@@ -85,17 +85,19 @@ QM.SocialLinks = {
 }
 
 -- Where the addon lives: not a symbol in the settings header, a link the
--- community box offers
+-- community box offers. 3.24.0: downloads on Wago, bug reports on GitHub (the
+-- author has no CurseForge any more)
 QM.PageLinks = {
-    {key = "curseforge", label = "CurseForge", url = "https://www.curseforge.com/wow/addons/quest-master"},
+    {key = "wago",   label = "Wago",   url = "https://addons.wago.io/addons/quest-master"},
+    {key = "github", label = "GitHub", url = "https://github.com/JugoBetrugoTV/QuestMaster/issues"},
     -- Where the voice packs are, one page each (Community:ShowVoiceLinks). The
     -- label is a text's key: the link window names the pack with it.
-    {key = "voicesShared",   label = "VOICE_LINK_SHARED",   url = "https://www.curseforge.com/wow/addons/quest-master-voices-shared"},
-    {key = "voicesAlliance", label = "VOICE_LINK_ALLIANCE", url = "https://www.curseforge.com/wow/addons/quest-master-voices-alliance"},
-    {key = "voicesHorde",    label = "VOICE_LINK_HORDE",    url = "https://www.curseforge.com/wow/addons/quest-master-voices-horde"},
-    {key = "voicesGossip",   label = "VOICE_LINK_GOSSIP",   url = "https://www.curseforge.com/wow/addons/quest-master-voices-gossip"},
+    {key = "voicesShared",   label = "VOICE_LINK_SHARED",   url = "https://addons.wago.io/addons/questmaster-voices-shared"},
+    {key = "voicesAlliance", label = "VOICE_LINK_ALLIANCE", url = "https://addons.wago.io/addons/questmaster-voices-alliance"},
+    {key = "voicesHorde",    label = "VOICE_LINK_HORDE",    url = "https://addons.wago.io/addons/questmaster-voices-horde"},
+    {key = "voicesGossip",   label = "VOICE_LINK_GOSSIP",   url = "https://addons.wago.io/addons/questmaster-voices-gossip"},
     -- 2.93.0: the stories of places, books and bosses (Modules\Places.lua, Readables.lua, Bosses.lua)
-    {key = "voicesPlaces",    label = "VOICE_LINK_PLACES",    url = "https://www.curseforge.com/wow/addons/quest-master-voices-places"},
-    {key = "voicesReadables", label = "VOICE_LINK_READABLES", url = "https://www.curseforge.com/wow/addons/quest-master-voices-readables"},
-    {key = "voicesBosses",    label = "VOICE_LINK_BOSSES",    url = "https://www.curseforge.com/wow/addons/quest-master-voices-bosses"},
+    {key = "voicesPlaces",    label = "VOICE_LINK_PLACES",    url = "https://addons.wago.io/addons/questmaster-voices-zone-lore"},
+    {key = "voicesReadables", label = "VOICE_LINK_READABLES", url = "https://addons.wago.io/addons/questmaster-voices-books-letters"},
+    {key = "voicesBosses",    label = "VOICE_LINK_BOSSES",    url = "https://addons.wago.io/addons/questmaster-voices-boss-legends"},
 }

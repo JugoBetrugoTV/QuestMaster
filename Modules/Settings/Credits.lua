@@ -162,10 +162,13 @@ function QM:CreateCreditsTab(content)
                     tip = entry.desc and L[entry.desc] or nil}
             end
         end
+        -- 3.24.0: where to download (Wago) and where to report a bug (GitHub)
+        local PAGES = {wago = {"LINK_WAGO_TIP", {1, 0.55, 0.2}}, github = {"LINK_GITHUB_TIP", {0.75, 0.78, 0.85}}}
         for _, entry in ipairs(QM.PageLinks or {}) do
-            if entry.key == "curseforge" and type(entry.url) == "string" and entry.url ~= "" then
-                list[#list + 1] = {entry = entry, icon = "link", tint = {1, 0.55, 0.2}, label = L[entry.label] or entry.label,
-                    tip = L["DOWNLOADS_BUGS"]}
+            local page = PAGES[entry.key]
+            if page and type(entry.url) == "string" and entry.url ~= "" then
+                list[#list + 1] = {entry = entry, icon = "link", tint = page[2], label = L[entry.label] or entry.label,
+                    tip = L[page[1]]}
             end
         end
         return list
@@ -534,6 +537,8 @@ function QM:CreateCreditsTab(content)
         "  The story's map drawn right: the zone instead of the continent, its explored areas, never blurred; 'Essentials' only where it gathers from several sections\n\n" ..
         "|cFFFFD700v3.22.1|r |cFF888888- The map of your day|r\n" ..
         "  WoW Forever: opening a map with very many quest givers no longer runs past the game's time limit for a script\n\n" ..
+        "|cFFFFD700v3.23.0|r |cFF888888- Fresh data for WoW Forever|r\n" ..
+        "  WoW Forever: the newest quest data (QuestieDB 1.1.6) with the XP measured in the game and its own drop chances\n\n" ..
         "|cFFFFD700v2.6.3|r |cFF888888- Text on a click|r\n" ..
         "  |cFF00FF00+|r The quest text opens and closes with a click\n" ..
         "  |cFF00FF00+|r Big Navigate and Skip at the foot\n" ..

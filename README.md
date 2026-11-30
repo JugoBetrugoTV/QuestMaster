@@ -83,7 +83,8 @@ The addon automatically detects your game client language and displays in your l
 
 ## Installation
 
-1. Download the latest release
+1. Download the latest release from [Wago](https://addons.wago.io/addons/quest-master)
+   (or with the Wago app)
 2. Extract the `QuestMaster` folder into the `Interface\AddOns\` directory of your client
    (see the install folder column in *Supported clients* above — WoW Forever uses
    `World of Warcraft\_classic_beta_\Interface\AddOns\`)
@@ -181,7 +182,7 @@ A: QuestMaster works alongside the default tracker. You can minimize the default
 A: Some quests have multiple valid locations. You can click on the tracker or map to select a different objective location.
 
 **Q: How do I report a bug?**
-A: Please report issues on our GitHub page with your WoW version and steps to reproduce.
+A: Please open an issue on [GitHub](https://github.com/JugoBetrugoTV/QuestMaster/issues) with your WoW version and steps to reproduce.
 
 ---
 
@@ -218,9 +219,9 @@ anew from those findings.
 
 ## Support
 
-- **GitHub**: Report issues and request features
-- **Discord**: Join our community for help and discussion
-- **CurseForge**: Rate and review to help others find us!
+- **Wago**: [addons.wago.io/addons/quest-master](https://addons.wago.io/addons/quest-master) - downloads and updates
+- **GitHub**: [JugoBetrugoTV/QuestMaster](https://github.com/JugoBetrugoTV/QuestMaster/issues) - report issues and request features
+- **Discord**: [discord.gg/rv2BsbE](https://discord.gg/rv2BsbE) - help and discussion
 
 ---
 

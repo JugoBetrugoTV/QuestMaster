@@ -522,7 +522,12 @@ function Diary:Line(e)
         return string.format(L["DIARY_TRADE"], tostring(e.who))
     elseif k == "loot" then
         if e.who then return string.format(L["DIARY_LOOT_OTHER"], e.who, tostring(e.link)) end
-        if e.first then return string.format(L["DIARY_LOOT_FIRST_" .. (e.q or 2)] or L["DIARY_LOOT"], tostring(e.link)) end
+        if e.first then
+            -- 3.24.0: only uncommon to legendary have a line of their own - an heirloom (7) showed
+            -- the text's name and no item (L never answers nil, so the "or" never caught it)
+            local first = rawget(L, "DIARY_LOOT_FIRST_" .. tostring(e.q or 2))
+            return string.format(first or L["DIARY_LOOT"], tostring(e.link))
+        end
         return string.format(L["DIARY_LOOT"], tostring(e.link))
     elseif k == "dungeon" then
         local parts = {string.format(L["DIARY_DUNGEON"], tostring(e.name), Duration((e.min or 0) * 60))}

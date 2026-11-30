@@ -465,12 +465,12 @@ function Community:Build()
     f.promoNote:SetJustifyH("LEFT")
     f.promoNote:SetWordWrap(true)
 
-    -- The three tiles: Discord, CurseForge, the credits
+    -- The three tiles: Discord, GitHub (3.24.0, was CurseForge), the credits
     f.tiles = {
         BuildTile(f, {key = "discord", icon = "discord", plate = true,
             title = "COMMUNITY_DISCORD_TITLE", desc = "COMMUNITY_DISCORD_DESC"}),
-        BuildTile(f, {key = "curseforge", icon = "note",
-            title = "COMMUNITY_CURSEFORGE_TITLE", desc = "COMMUNITY_CURSEFORGE_DESC"}),
+        BuildTile(f, {key = "github", icon = "note",
+            title = "COMMUNITY_GITHUB_TITLE", desc = "COMMUNITY_GITHUB_DESC"}),
         BuildTile(f, {key = "credits", icon = "party",
             title = "COMMUNITY_CREDITS_TITLE", desc = "COMMUNITY_CREDITS_DESC"}),
     }
@@ -613,7 +613,7 @@ function Community:Render()
     end
     for _, tile in ipairs(f.tiles) do
         local spec = tile.spec
-        local entry = (spec.key == "discord" or spec.key == "curseforge") and self:LinkFor(spec.key) or nil
+        local entry = (spec.key == "discord" or spec.key == "github") and self:LinkFor(spec.key) or nil
         tile.entry = entry
         tile.clickable = entry ~= nil
         if tile.clickable then tile.chevron:Show() else tile.chevron:Hide() end
