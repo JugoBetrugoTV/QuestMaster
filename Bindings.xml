@@ -1,0 +1,69 @@
+<Bindings>
+    <!-- Key bindings (Options > Key Bindings > QuestMaster). A controller -->
+    <!-- button can be put on any of them: the game's own gamepad mode and -->
+    <!-- gamepad addons bind controller buttons to these. The actions are in -->
+    <!-- Modules\KeyBindings.lua. -->
+    <Binding name="QUESTMASTER_NEAREST" category="QuestMaster">
+        QuestMaster:RunBinding("nearest")
+    </Binding>
+    <Binding name="QUESTMASTER_NEXT_QUEST" category="QuestMaster">
+        QuestMaster:RunBinding("nextQuest")
+    </Binding>
+    <Binding name="QUESTMASTER_PREV_QUEST" category="QuestMaster">
+        QuestMaster:RunBinding("prevQuest")
+    </Binding>
+    <Binding name="QUESTMASTER_TURNIN" category="QuestMaster">
+        QuestMaster:RunBinding("turnin")
+    </Binding>
+    <Binding name="QUESTMASTER_GUIDE_ARROW" category="QuestMaster">
+        QuestMaster:RunBinding("guideArrow")
+    </Binding>
+    <Binding name="QUESTMASTER_GUIDE_SKIP" category="QuestMaster">
+        QuestMaster:RunBinding("guideSkip")
+    </Binding>
+    <Binding name="QUESTMASTER_TRACKER" category="QuestMaster">
+        QuestMaster:RunBinding("tracker")
+    </Binding>
+    <Binding name="QUESTMASTER_JOURNAL" category="QuestMaster">
+        QuestMaster:RunBinding("journal")
+    </Binding>
+    <Binding name="QUESTMASTER_ARROW" category="QuestMaster">
+        QuestMaster:RunBinding("arrow")
+    </Binding>
+    <Binding name="QUESTMASTER_CLEAR_MARKER" category="QuestMaster">
+        QuestMaster:RunBinding("clearMarker")
+    </Binding>
+    <Binding name="QUESTMASTER_QUEST_MENU" category="QuestMaster">
+        QuestMaster:RunBinding("questMenu")
+    </Binding>
+    <Binding name="QUESTMASTER_SHOW_ON_MAP" category="QuestMaster">
+        QuestMaster:RunBinding("showOnMap")
+    </Binding>
+    <Binding name="QUESTMASTER_OPEN_LOG" category="QuestMaster">
+        QuestMaster:RunBinding("openLog")
+    </Binding>
+    <Binding name="QUESTMASTER_WORLD_MARKER" category="QuestMaster">
+        QuestMaster:RunBinding("worldMarker")
+    </Binding>
+    <Binding name="QUESTMASTER_MAP_MARK" category="QuestMaster">
+        QuestMaster:RunBinding("mapMark")
+    </Binding>
+    <Binding name="QUESTMASTER_SETTINGS" category="QuestMaster">
+        QuestMaster:RunBinding("settings")
+    </Binding>
+    <Binding name="QUESTMASTER_VOICE" category="QuestMaster">
+        QuestMaster:RunBinding("voice")
+    </Binding>
+    <Binding name="QUESTMASTER_SPF_JOURNEY" category="QuestMaster">
+        QuestMaster:RunBinding("journey")
+    </Binding>
+    <Binding name="QUESTMASTER_VOICE_SKIP" category="QuestMaster">
+        QuestMaster:RunBinding("voiceSkip")
+    </Binding>
+    <Binding name="QUESTMASTER_DIARY" category="QuestMaster">
+        QuestMaster:RunBinding("diary")
+    </Binding>
+    <Binding name="QUESTMASTER_STORIES" category="QuestMaster">
+        QuestMaster:RunBinding("stories")
+    </Binding>
+</Bindings>

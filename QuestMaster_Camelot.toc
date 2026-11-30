@@ -1,0 +1,241 @@
+# WoW Forever ("Camelot") manifest - game version 1.60.x, interface 16xxx.
+# The Forever TOC suffix is not documented yet, so QuestMaster ships both
+# QuestMaster_Camelot.toc and QuestMaster_Forever.toc with identical content;
+# the client loads whichever one matches and ignores the other.
+# The Classic Era numbers are kept in the list so this file also stays valid
+# if a future build reuses the Vanilla suffix.
+## Interface: 16000, 16001, 11508, 11509
+## Title: QuestMaster |cFF9D9D9Dv3.23.0|r
+## IconTexture: Interface\AddOns\QuestMaster\Media\Icons\logo
+## Category: Quests
+## Notes: Quest tracker with a step-by-step guide, navigation arrow, world marker, map pins and level splits - all in one
+## Author: QuestMaster Team
+## Version: 3.23.0
+## X-Date: 2026-11-25
+## SavedVariables: QuestMasterSavedDB
+## SavedVariablesPerCharacter: QuestMasterCharDB
+## X-Category: Quests
+## X-License: GPL-3.0-or-later
+## X-Website: https://github.com/QuestMaster/QuestMaster
+## X-Curse-Project-ID: questmaster
+## X-Localizations: enUS, deDE, frFR, esES, esMX, ruRU, zhCN, zhTW, koKR, ptBR, itIT
+
+# Libraries
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\AceAddon-3.0\AceAddon-3.0.lua
+Libs\AceDB-3.0\AceDB-3.0.lua
+Libs\AceEvent-3.0\AceEvent-3.0.lua
+Libs\AceTimer-3.0\AceTimer-3.0.lua
+Libs\AceConsole-3.0\AceConsole-3.0.lua
+Libs\HereBeDragons-2.0\HereBeDragons-2.0.lua
+Libs\HereBeDragons-2.0\HereBeDragons-Pins-2.0.lua
+Libs\HereBeDragons-2.0\HereBeDragons-Migrate.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+
+# Version Detection - must load first
+VersionDetect.lua
+Compat.lua
+UserConfig.lua
+
+# Database - must load before main addon
+Database\Init.lua
+Database\Classic\Flavor.lua
+Database\Classic\QuestData.lua
+Database\Classic\CreatureData.lua
+Database\Classic\GameObjectData.lua
+Database\Classic\ItemSourceData.lua
+Database\Forever\QuestData.lua
+Database\Forever\CreatureData.lua
+Database\Forever\GameObjectData.lua
+Database\Forever\ItemSourceData.lua
+Database\Classic\DynamicFixes.lua
+Database\Forever\DynamicFixes.lua
+Database\SoD\DynamicFixes.lua
+Database\Classic\Corrections.lua
+Database\Forever\Corrections.lua
+Database\SoD\Corrections.lua
+Database\Forever\NotHere.lua
+Database\Classic\Events.lua
+Database\Classic\Darkmoon.lua
+Database\Classic\Mailboxes.lua
+Database\Classic\MapReveal.lua
+Database\Forever\Mailboxes.lua
+Database\Classic\QuestXP.lua
+Database\Forever\QuestXP.lua
+Database\Classic\DropRates.lua
+Database\Forever\DropRates.lua
+Database\Classic\L10n_deDE.lua
+Database\Classic\L10n_esES.lua
+Database\Classic\L10n_esMX.lua
+Database\Classic\L10n_frFR.lua
+Database\Classic\L10n_koKR.lua
+Database\Classic\L10n_ptBR.lua
+Database\Classic\L10n_ruRU.lua
+Database\Classic\L10n_zhCN.lua
+Database\Classic\L10n_zhTW.lua
+Database\Forever\L10n_deDE.lua
+Database\Forever\L10n_esES.lua
+Database\Forever\L10n_esMX.lua
+Database\Forever\L10n_frFR.lua
+Database\Forever\L10n_koKR.lua
+Database\Forever\L10n_ptBR.lua
+Database\Forever\L10n_ruRU.lua
+Database\Forever\L10n_zhCN.lua
+Database\Forever\L10n_zhTW.lua
+Database\ZoneData.lua
+Database\DungeonEntrances.lua
+Database\Classic\Zones.lua
+Database\Forever\Zones.lua
+Database\Forever\Trainers.lua
+Database\Forever\ForeverQuests.lua
+Database\AutoBlock.lua
+Database\DatabaseLoader.lua
+
+# Localization
+Locales\Locale.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\ruRU.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\itIT.lua
+Locales\LocaleApply.lua
+
+# Core
+QuestMaster.lua
+
+# Modules
+Modules\Database.lua
+Modules\DataLocale.lua
+Modules\Arrow.lua
+Media\Designs\journal\manifest.lua
+Media\Designs\fantasy\manifest.lua
+Media\Designs\cartographer\manifest.lua
+Media\Designs\halloween\manifest.lua
+Modules\UIKit.lua
+Modules\Design.lua
+Modules\DesignPicker.lua
+Modules\QuestTracker.lua
+Modules\TrackerStage.lua
+Modules\TrackerRails.lua
+Modules\TrackerItemBar.lua
+Modules\Guide.lua
+
+# Route packages - data, library and playback. Schema first: every other
+# file in here reads its tables while loading.
+Modules\Routes\Schema.lua
+Modules\Routes\Codec.lua
+Modules\Routes\Library.lua
+Modules\Routes\Progress.lua
+Modules\Routes\Engine.lua
+Modules\Routes\Preview.lua
+Modules\Routes\Transfer.lua
+Modules\Routes\Editor.lua
+Modules\Routes\Author.lua
+Modules\Routes\Journey.lua
+Modules\Routes\Tracker.lua
+Modules\Routes\Samples.lua
+Modules\Routes\TestPackages.lua
+
+Modules\Discovery.lua
+Modules\ItemQuests.lua
+Modules\Gamepad.lua
+Modules\MapCanvasPins.lua
+Modules\MapPins.lua
+Modules\MapReveal.lua
+Modules\TargetLine.lua
+Modules\Townsfolk.lua
+Modules\Events.lua
+Modules\Journal.lua
+Modules\Achievements.lua
+Modules\Hub.lua
+Modules\QuestieExtras.lua
+Modules\PartySync.lua
+Modules\NPCAutomation.lua
+Modules\QuestItemGuard.lua
+Modules\SocialAuto.lua
+Modules\QuestCleanup.lua
+Modules\WhileHere.lua
+Modules\PartyLoot.lua
+Modules\QuestBagMarks.lua
+Modules\RareAlert.lua
+Modules\AutoQuest.lua
+Modules\Voice.lua
+Modules\Places.lua
+Modules\Readables.lua
+Modules\Bosses.lua
+Modules\KeyBindings.lua
+Modules\QuestPopup.lua
+Modules\LevelSplits.lua
+Modules\RunReport.lua
+Modules\Mentor.lua
+Modules\Gear.lua
+Modules\Codex.lua
+Modules\DungeonJournal.lua
+Modules\DungeonPickup.lua
+Modules\TalentPlan.lua
+Modules\BreathWarning.lua
+Modules\DeathHelper.lua
+Modules\InstanceLog.lua
+Modules\Restock.lua
+Modules\ForeverMark.lua
+Modules\ZoneLevels.lua
+Modules\Characters.lua
+Modules\Support.lua
+Modules\LevelAnnounce.lua
+Modules\Targeting.lua
+Modules\FlightTimes.lua
+Modules\VersionCheck.lua
+Modules\WorldMarker.lua
+Modules\OfferLearning.lua
+Modules\Links.lua
+Modules\SettingsTransfer.lua
+Modules\Profiles.lua
+Modules\Options.lua
+# The settings tabs, one file each: after Options.lua, whose widgets they use
+Modules\Settings\General.lua
+Modules\Settings\Voice.lua
+Modules\Settings\Appearance.lua
+Modules\Settings\Tracker.lua
+Modules\Settings\Guide.lua
+Modules\Settings\Arrow.lua
+Modules\Settings\Map.lua
+Modules\Settings\Social.lua
+Modules\Settings\Stats.lua
+Modules\Settings\Helpers.lua
+Modules\Settings\Automation.lua
+Modules\Settings\Advanced.lua
+Modules\Settings\Credits.lua
+# The Routes tab, after Options.lua: it uses the widget factory that file
+# exports, so every control in it matches the other tabs.
+Modules\Routes\Guide.lua
+Modules\Routes\Studio.lua
+Modules\Routes\Options.lua
+# The first-run tour (uses the UI kit and the settings' controls)
+Modules\Onboarding.lua
+Modules\SimpleMode.lua
+Modules\Community.lua
+Modules\RewardHint.lua
+Modules\MinimapButton.lua
+Modules\Nameplates.lua
+Modules\QuestTooltips.lua
+Modules\QuestgiverIcons.lua
+Modules\Dialogue.lua
+Modules\Compendium.lua
+Modules\Diary.lua
+Modules\DiaryRecords.lua
+Modules\DiaryStory.lua
+Modules\DiaryMoments.lua
+Modules\DiaryNarrator.lua
+Modules\DiaryMap.lua
+Modules\TrackerExtras.lua
+Modules\TrackerRecipes.lua
+Modules\Coordinates.lua
+Modules\Dashboard.lua
+Modules\Credits.lua
