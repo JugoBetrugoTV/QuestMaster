@@ -51,7 +51,7 @@ function QM:CreateGeneralTab(content)
             -- Update lock indicator on tracker
             if QM.UpdateLockIcon then QM:UpdateLockIcon() end
         end)
-    -- CurseForge: "let me turn off the login message"
+    -- A player: "let me turn off the login message"
     cy = CreateToggle(card.content, cy, L["LOGIN_MESSAGE"], L["LOGIN_MESSAGE_DESC"],
         function() return QM.db.profile.loginMessage ~= false end,
         function(v) QM.db.profile.loginMessage = v end)

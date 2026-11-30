@@ -539,6 +539,8 @@ function QM:CreateCreditsTab(content)
         "  WoW Forever: opening a map with very many quest givers no longer runs past the game's time limit for a script\n\n" ..
         "|cFFFFD700v3.23.0|r |cFF888888- Fresh data for WoW Forever|r\n" ..
         "  WoW Forever: the newest quest data (QuestieDB 1.1.6) with the XP measured in the game and its own drop chances\n\n" ..
+        "|cFFFFD700v3.24.0|r |cFF888888- Now on Wago and GitHub|r\n" ..
+        "  QuestMaster has moved: downloads and updates on Wago, bug reports and ideas on GitHub or Discord\n\n" ..
         "|cFFFFD700v2.6.3|r |cFF888888- Text on a click|r\n" ..
         "  |cFF00FF00+|r The quest text opens and closes with a click\n" ..
         "  |cFF00FF00+|r Big Navigate and Skip at the foot\n" ..
@@ -554,7 +556,7 @@ function QM:CreateCreditsTab(content)
         "|cFFFFD700v2.57.0|r |cFF888888- All four voice packs|r\n" ..
         "  |cFF00FF00+|r The list of voice packs shows all four on every character\n\n" ..
         "|cFFFFD700v2.56.0|r |cFF888888- Where the voices are|r\n" ..
-        "  |cFFFF8800*|r The pages of the voice packs on CurseForge: a list from the picture and from a button in the settings\n\n" ..
+        "  |cFFFF8800*|r The pages of the voice packs: a list from the picture and from a button in the settings\n\n" ..
         "|cFFFFD700v2.55.0|r |cFF888888- Voices you can see|r\n" ..
         "  |cFFFF8800*|r The picture for QuestMaster Voices in the introduction, on the news page and in a tip\n\n" ..
         "|cFFFFD700v2.54.0|r |cFF888888- Read aloud from the start|r\n" ..

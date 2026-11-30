@@ -5,7 +5,7 @@
     at a vendor - a gold tint and a coin on its button - so that the choice
     between several rewards is a matter of one glance when the aim is gold.
 
-    Asked for on CurseForge (Nerdizio): "quest rewards with the highest
+    Asked for by a player (Nerdizio): "quest rewards with the highest
     monetary value marked with a frame or coin".
 
     What it shows and what it does not:

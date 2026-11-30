@@ -755,7 +755,7 @@ local function CreateSlider(parent, y, label, minVal, maxVal, step, getValue, se
 
     -- The wheel scrolls the page, as everywhere else in the window; with
     -- Shift held it moves the slider. Before, scrolling the settings changed
-    -- whatever slider passed under the mouse (CurseForge).
+    -- whatever slider passed under the mouse.
     slider:EnableMouseWheel(true)
     slider:SetScript("OnMouseWheel", function(self, delta)
         if IsShiftKeyDown and IsShiftKeyDown() then

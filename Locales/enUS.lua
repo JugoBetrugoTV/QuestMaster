@@ -1637,7 +1637,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Marker visibility on arrival"
 -- What's new page (2.5.1)
 L["TOUR_NEWS"] = "What's new"
 L["T3_NEWS_TITLE"] = "What's new in this update"
-L["T3_NEWS_TEXT"] = "QuestMaster has moved: downloads and updates on Wago (addons.wago.io), bug reports and ideas on GitHub (JugoBetrugoTV/QuestMaster) or Discord. Every link, the note about a newer version, the community box and the voice packs' pages point there now - CurseForge no longer"
+L["T3_NEWS_TEXT"] = "The QuestMaster Voices picture now reads Free on Wago, and the texts and the change history no longer name the old download site"
 L["T3_NEWS_1"] = "Open the quest log"
 L["T3_NEWS_1_D"] = "Ctrl+click a quest in the tracker to open the quest log with its map. Every click, or never - your choice in the tracker settings."
 L["T3_NEWS_2"] = "Click to complete"
@@ -1809,7 +1809,7 @@ L["SETTINGS_RESIZE"] = "Drag to resize the window"
 L["MARKER_ETA"] = "Show time of arrival"
 L["MARKER_ETA_DESC"] = "Under the distance at the marker: how long it takes at your speed (hours, minutes, seconds)."
 
--- CurseForge round: combat rules, tooltip side, timed quests, best reward
+-- Player report round: combat rules, tooltip side, timed quests, best reward
 L["QUEST_TIME_LEFT"] = "Time left: %s"
 L["REWARD_BEST"] = "Mark the most valuable reward"
 L["REWARD_BEST_DESC"] = "Puts a coin and a golden frame on the reward that brings in the most at the vendor. It only marks - you still choose yourself."
@@ -1842,7 +1842,7 @@ L["CL_13"] = "Height fitted to the list; no sizing corner when locked"
 L["CL_14"] = "Switches in the settings grow with long texts"
 
 -- The version's changelog in the settings, in every language
-L["CL_TITLE"] = "Now on Wago and GitHub"
+L["CL_TITLE"] = "Free on Wago"
 L["T3_CL_OLDER"] = "Earlier versions (in English):"
 L["CL_15"] = "A small box at game start asks for your ideas (Settings > General)"
 
@@ -3120,7 +3120,7 @@ L["CL_178"] = "Reading quests aloud is now on from the start, until you switch i
 L["CL_179"] = "The picture for QuestMaster Voices now shows for every player: in the introduction, on this page, in a tip and in the box at the start of the game. Its cross removes it everywhere for good; the switch is in Settings > General"
 L["TIP_VOICES"] = "Quests can talk - and now places, books and bosses too: QuestMaster Voices read them aloud."
 -- Where the voices are (2.56.0)
-L["CL_180"] = "QuestMaster Voices are on CurseForge: a click on their picture lists the four packs, each with its link to copy. Also from a button in Settings > General > Quests read aloud"
+L["CL_180"] = "QuestMaster Voices have their own download pages: a click on their picture lists the packs, each with its link to copy. Also from a button in Settings > General > Quests read aloud"
 L["VOICE_LINK_SHARED"] = "Shared: quests of both factions"
 L["VOICE_LINK_ALLIANCE"] = "Alliance: the Alliance's quests"
 L["VOICE_LINK_HORDE"] = "Horde: the Horde's quests"
@@ -4284,5 +4284,6 @@ L["LINK_GITHUB_TIP"] = "Bug reports and ideas"
 L["CREDITS_BUGS_VIA"] = "Bug reports via GitHub or Discord"
 L["FONT_SHARED"] = "from another addon"
 L["FONT_NOT_FOR_LANGUAGE"] = "not for this language"
-L["CL_317"] = "QuestMaster has moved: downloads and updates on Wago (addons.wago.io), bug reports and ideas on GitHub (JugoBetrugoTV/QuestMaster) or Discord. Every link, the note about a newer version, the community box and the voice packs' pages point there now - CurseForge no longer"
+L["CL_317"] = "QuestMaster has moved: downloads and updates on Wago (addons.wago.io), bug reports and ideas on GitHub (JugoBetrugoTV/QuestMaster) or Discord. Every link, the note about a newer version, the community box and the voice packs' pages point there now"
 L["CL_318"] = "The font list names fonts from other addons and fonts that cannot show your language instead of showing a code; the diary writes your first heirloom with its name"
+L["CL_319"] = "The QuestMaster Voices picture now reads Free on Wago, and the texts and the change history no longer name the old download site"

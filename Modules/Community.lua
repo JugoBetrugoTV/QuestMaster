@@ -4,7 +4,7 @@
     A small window at the start of the game that asks for what only the
     players can give: the feature they miss, the idea that would make the
     addon better. It points them to Discord and to the comments on
-    CurseForge, and tells them what they get for it - a permanent place in
+    GitHub, and tells them what they get for it - a permanent place in
     the credits on the news page - and what everyone gets: a better, more
     fun addon.
 
@@ -19,7 +19,7 @@
     English, in one place both the author and the other players read.
 
     Where the links come from: Modules\Links.lua (Discord in QM.SocialLinks,
-    the CurseForge page in QM.PageLinks). A tile whose link has no address is
+    the Wago and GitHub pages in QM.PageLinks). A tile whose link has no address is
     only a hint - no address is guessed.
 
     2.53.0: an ad for the voices on top of it (Media\voices_promo.tga). Its
@@ -29,7 +29,7 @@
     2.55.0: the same picture (Community:PromoPicture) in the introduction, on
     the news page and in a tip (Modules\Onboarding.lua), for every player.
 
-    2.56.0: a click lists the packs, each with its page on CurseForge
+    2.56.0: a click lists the packs, each with its page
     (QM.PageLinks; Community:ShowVoiceLinks, also from a button in Settings >
     General). 2.57.0: all four for every player. 2.93.0: seven - places, books
     and bosses too.
@@ -465,7 +465,7 @@ function Community:Build()
     f.promoNote:SetJustifyH("LEFT")
     f.promoNote:SetWordWrap(true)
 
-    -- The three tiles: Discord, GitHub (3.24.0, was CurseForge), the credits
+    -- The three tiles: Discord, GitHub (3.24.0), the credits
     f.tiles = {
         BuildTile(f, {key = "discord", icon = "discord", plate = true,
             title = "COMMUNITY_DISCORD_TITLE", desc = "COMMUNITY_DISCORD_DESC"}),

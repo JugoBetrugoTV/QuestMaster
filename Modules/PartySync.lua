@@ -515,8 +515,7 @@ end
 
 -- 2.75.0: how many of the group have the quest, as the game's quest log counts them
 -- (party1-4): every member, with QuestMaster or without - the sync knows only those
--- running it, so the mark beside the quest was missing with the others (CurseForge,
--- shamus150). C_QuestLog.IsUnitOnQuest(unit, questID) where the client has it, the older
+-- running it, so the mark beside the quest was missing with the others (shamus150). C_QuestLog.IsUnitOnQuest(unit, questID) where the client has it, the older
 -- IsUnitOnQuest(logIndex, unit) else.
 -- 2.79.5 (Lokir): the members the game says are on the quest, by name - also
 -- those without QuestMaster. The game tells only that, not how far they are.

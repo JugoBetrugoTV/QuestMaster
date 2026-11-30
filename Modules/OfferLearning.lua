@@ -4,7 +4,7 @@
     The bundled database knows which quests an NPC gives, and which levels,
     races, skills and earlier quests they ask for - from Classic Era. WoW
     Forever differs here and there: a quest the database says is available is
-    not on offer (CurseForge: "Root Samples" is not given in Ratchet with
+    not on offer (report: "Root Samples" is not given in Ratchet with
     herbalism 12). The pin and the guide step were then there for nothing.
 
     Whoever talks to the NPC sees what is really on offer. When the window

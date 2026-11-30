@@ -453,7 +453,7 @@ end
 local function IsMinimal() return Settings().windowStyle == "minimal" end
 local function Shadow(...)
     -- Also where the surface is nearly gone: the writing then lies on the
-    -- game world itself and needs its edge (CurseForge: "I want to see the
+    -- game world itself and needs its edge (report: "I want to see the
     -- wording clearly" with the opacity turned down)
     local t = Settings()
     local clear = (t.alpha or t.bgAlpha or 0.9) < 0.5
@@ -1321,7 +1321,7 @@ end
 -- ----------------------------------------------------------------------------
 
 -- The tracker's layer. "Normal" sits above the game's windows (the quest
--- log, the macros) and covered them (CurseForge: "can the frame strata be
+-- log, the macros) and covered them (report: "can the frame strata be
 -- pushed back?"); "low" puts it behind them, "background" behind everything.
 QM.STRATA = {background = "BACKGROUND", low = "LOW", medium = "MEDIUM", high = "HIGH"}
 function QM:TrackerStrata()
@@ -4373,7 +4373,7 @@ function QM:UpdateTracker()
     local normal, dungeons, dungeonNames = {}, {}, {}
     for _, quest in ipairs(incompleteQuests) do
         if quest.isDungeon or quest.isRaid then
-            -- 3.3.0 (CurseForge: three Wailing Caverns quests, one under its name and two under
+            -- 3.3.0 (report: three Wailing Caverns quests, one under its name and two under
             -- "Dungeon quests"): the quest log's own heading, as the log groups them; the dungeon
             -- guessed from where the goals are only when chosen, or when the log gives none
             local logHeading = (t.dungeonGroups ~= "goals" and quest.zone and quest.zone ~= "") and quest.zone or nil
@@ -5454,7 +5454,7 @@ function QM:ApplyBlizzardTrackerVisibility()
         if not (frame and frame.Hide) then return end
         frame:Hide()
         -- 2.70.0: and invisible too, should the game show it again before the hook below
-        -- hides it (CurseForge: "still sitting behind the QuestMaster window")
+        -- hides it (report: "still sitting behind the QuestMaster window")
         if frame.SetAlpha then frame:SetAlpha(0) end
         -- Prevent the default UI from re-showing it. A hook, not SetScript: the
         -- frame's own OnShow stays Blizzard's. WoW Forever's tracker shows itself
@@ -5518,7 +5518,7 @@ end
 
 -- `announce`: the player chose this (a click in the tracker, its menu), so
 -- the chat says where the arrow goes. The arrow moving on by itself (at
--- login, after an objective, the guide) says nothing - CurseForge: a row of
+-- login, after an objective, the guide) says nothing - A player: a row of
 -- "Waypoint:" lines after every login.
 function QM:SetWaypointForQuest(questId, announce)
     local quest = self.activeQuests[questId]

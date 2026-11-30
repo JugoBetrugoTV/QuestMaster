@@ -867,7 +867,7 @@ end
 -- or every objective it lists finished. A quest that lists none is ready only
 -- when the database knows it has none - right after accepting, the client may
 -- not have sent the objectives yet, and missing data is never "done"
--- (CurseForge: "it wants me to turn in a quest I just picked up").
+-- (report: "it wants me to turn in a quest I just picked up").
 -- An objective is done when the game says so, or when its count is full: the log's "finished"
 -- comes a moment after the count on some clients (RestedXP counts it the same way: finished, or
 -- fulfilled >= required). A count of 1/1 the game has not finished is already read as 0 (QM:ObjectiveCount).

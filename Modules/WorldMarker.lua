@@ -206,7 +206,7 @@ end
 -- Is the game's waypoint pin on the map wanted for this target? Not when the
 -- player switched it off (Settings > Navigation, and under the world map),
 -- nor for a target whose pin the player took away with Ctrl+click: that is
--- not put back for the same target (CurseForge: "removing them requires heavy
+-- not put back for the same target (report: "removing them requires heavy
 -- CTRL + LMB spam, and it comes back with any action on the map").
 function WM:PinWanted(wp)
     if Settings().mapWaypoint == false then return false end
@@ -312,7 +312,7 @@ end
 -- ground), or took it away. A waypoint of theirs is theirs: the arrow takes
 -- it over as a "custom waypoint". It used to be put back to QuestMaster's own
 -- point a moment later - KeepOwnTarget found the game leading somewhere else
--- (CurseForge: waypoints from the map "reverted after a few seconds", the
+-- (report: waypoints from the map "reverted after a few seconds", the
 -- idea of the fix is Crutchie's). Not for our own placing (the same point),
 -- and not in the first seconds after a login, when the game hands back
 -- what it remembered.

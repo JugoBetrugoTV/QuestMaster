@@ -168,7 +168,7 @@ function S:PrintProblemReport()
             Word(g.enabled), Word(t.focusButton), Word(QM.Voice and QM.Voice.Enabled and QM.Voice:Enabled()),
             Word(QM.Gamepad and QM.Gamepad.IsOn and QM.Gamepad.IsOn())))
     end)
-    -- 2.70.0: the game's own tracker (CurseForge: it stayed on screen behind ours)
+    -- 2.70.0: the game's own tracker (report: it stayed on screen behind ours)
     Part(function()
         local function State(name)
             local frame = _G[name]

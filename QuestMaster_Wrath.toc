@@ -1,10 +1,10 @@
 ## Interface: 30405, 38000, 38001, 38002
-## Title: QuestMaster |cFF9D9D9Dv3.24.0|r
+## Title: QuestMaster |cFF9D9D9Dv3.24.1|r
 ## IconTexture: Interface\AddOns\QuestMaster\Media\Icons\logo
 ## Category: Quests
 ## Notes: Quest tracker with a step-by-step guide, navigation arrow, world marker, map pins and level splits - all in one
 ## Author: QuestMaster Team
-## Version: 3.24.0
+## Version: 3.24.1
 ## X-Date: 2026-11-30
 ## SavedVariables: QuestMasterSavedDB
 ## SavedVariablesPerCharacter: QuestMasterCharDB

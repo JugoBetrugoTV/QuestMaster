@@ -891,7 +891,7 @@ end
 
 -- These counted only quests handed in while QuestMaster ran, filed under the quest log's
 -- zone header, against a total from a list of 38 English zone names - 0 or a wrong number
--- for most zones, for every zone on a client in another language (CurseForge, akimtda).
+-- for most zones, for every zone on a client in another language (akimtda).
 -- Now as the zone achievements count: the zone's quests this character can take
 -- (A:Eligible, not a dungeon's), done by the game's completed flags - the ones done
 -- before QuestMaster too. Not switched off with the achievements.

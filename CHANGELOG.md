@@ -4,15 +4,25 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.24.1] - 2026-11-30 — "Free on Wago"
+
+### Changed
+- The QuestMaster Voices picture (`Media\voices_promo.tga`): its button reads "FREE ON WAGO". Same size and format.
+- No text names the old download site any more: `CL_180` (the voice packs' pages), `CL_317` (its last clause),
+  `T3_NEWS_3_D` in nine languages (the unused tile still had its old text; now the English one, translated).
+- The change history (in the game and `CHANGELOG.md`) and the notes in the code: who reported a bug stays,
+  where it was reported does not.
+- The embedded libraries (`Libs/`) are unchanged - their own files, by their authors.
+
 ## [3.24.0] - 2026-11-30 — "Now on Wago and GitHub"
 
 ### Changed
-- QuestMaster is no longer on CurseForge: it is offered on Wago only - and the code is on GitHub
+- QuestMaster is offered on Wago only - and the code is on GitHub
   (github.com/JugoBetrugoTV/QuestMaster, its issues for bug reports).
 - `Modules/Links.lua`: the page links are Wago's (`wago`) and GitHub's issues (`github`) instead of
-  CurseForge's; the seven voice packs' pages are their Wago pages.
+  the old pages; the seven voice packs' pages are their Wago pages.
 - The settings' credits page: a Wago button (downloads and updates) and a GitHub button (bug reports and ideas).
-- The community box: the CurseForge tile is a GitHub tile (`COMMUNITY_GITHUB_TITLE/DESC`); its texts, and the
+- The community box: the old download tile is a GitHub tile (`COMMUNITY_GITHUB_TITLE/DESC`); its texts, and the
   "at the start" switch's, are now translated in all ten languages (they were English everywhere).
 - The note about a newer version, the bug line at login, the "Not here" report, the tour's voice tile and the
   compendium's missing-pack notes say Wago or GitHub; the old credits window's bug line is a text of its own.
@@ -717,7 +727,7 @@ Not seen in the game yet.
 - Settings > Appearance > Dialogue window: Camera (Cinematic / Only closer).
 
 ### Changed
-- CurseForge (user_hkxliotaeg0bwbf981330: three Wailing Caverns quests, one under its name, two under "Dungeon
+- user_hkxliotaeg0bwbf981330 (three Wailing Caverns quests, one under its name, two under "Dungeon
   quests"): the tracker groups dungeon and raid quests by the quest log's own heading (`quest.zone`), as the log does
   (`tracker.dungeonGroups` = "log", the default); the dungeon guessed from where the goals are only when chosen
   ("goals", as before) or when the log gives no heading. Settings > Quest list: Dungeon quests grouped.
@@ -878,7 +888,7 @@ Not seen in the game yet.
 
 ### Changed
 - The in-game voices picture (`Media\voices_promo.tga`) is the new one ("Every story, told"), made 2:1 from the
-  CurseForge picture.
+  addon page's picture.
 
 Not seen in the game yet.
 
@@ -924,21 +934,21 @@ Not seen in the game yet.
 ## [2.93.1] - 2026-11-15 — "New names for the story packs"
 
 ### Changed
-- CurseForge asked for names that differ from the packs they are made from (Spoken Audio: Places / Readables /
+- The download site asked for names that differ from the packs they are made from (Spoken Audio: Places / Readables /
   Bosses), so the three story packs are now **QuestMaster Voices: Zone Lore**, **Books & Letters** and
-  **Boss Legends** (CurseForge: Quest Master - Voices: Zone Lore / Books & Letters / Boss Legends).
+  **Boss Legends** (on the download site: Quest Master - Voices: Zone Lore / Books & Letters / Boss Legends).
 - Every text that names them, in ten languages (`VOICE_LINK_*`, `*_ON_DESC`, `*_STATUS_MISSING`, `TIP_BOOKS`,
   `VOICE_PROMO_NOTE`, `T3_VOICES_1_D`, the changelog lines `CL_251`-`CL_254`).
 - The packs: TOC titles and CREDITS headings, version 1.0.1; `Tools\build_*_pack.py` write the new names.
 - The folders too: `QuestMaster_Voices_ZoneLore`, `QuestMaster_Voices_BooksLetters`, `QuestMaster_Voices_BossLegends`
   (were `_Places` / `_Readables` / `_Bosses`; the packs were never public under the old names).
-- Unchanged: CurseForge addresses, settings, what was heard or read.
+- Unchanged: the download addresses, settings, what was heard or read.
 
 ## [2.93.0] - 2026-11-08 — "All the voices in one place"
 
 ### Changed
 - The three new packs everywhere the voice packs are offered: `QM.PageLinks` has `voicesPlaces`, `voicesReadables`,
-  `voicesBosses` (CurseForge pages quest-master-voices-places / -readables / -bosses), `Community:VoiceLinks` lists
+  `voicesBosses` (pages quest-master-voices-places / -readables / -bosses), `Community:VoiceLinks` lists
   all seven (Settings > Voice > Get the voice packs, the tour's voices chapter, a click on the picture).
 - The words: `VOICE_PROMO_NOTE`, `TIP_VOICES`, `T3_VOICES_TITLE`, `T3_VOICES_TEXT`, `T3_VOICES_1_D` name places, books
   and bosses (ten languages).
@@ -969,7 +979,7 @@ Not seen in the game yet.
 - Settings > Voice, card "Bosses" (`profile.bosses`: enabled, world; the last story again; forget). Credits name
   the stories' authors. The voice bar shows a boss's story also with the quest voices off.
 
-Not seen in the game yet. The pack still has to be uploaded (CurseForge) for players to get it.
+Not seen in the game yet. The pack still has to be uploaded for players to get it.
 
 ## [2.91.0] - 2026-11-08 — "Books read aloud"
 
@@ -994,7 +1004,7 @@ Not seen in the game yet. The pack still has to be uploaded (CurseForge) for pla
 - `Modules\Voice.lua`: a line's `onEnd` runs as it ends by itself (not on Skip or Stop); `Voice:Continue` puts a
   line at the head of the queue; the voice bar shows a book also with the quest voices off.
 
-Not seen in the game yet. The pack still has to be uploaded (CurseForge) for players to get it.
+Not seen in the game yet. The pack still has to be uploaded for players to get it.
 
 ## [2.90.0] - 2026-11-08 — "Places read aloud"
 
@@ -1017,7 +1027,7 @@ Not seen in the game yet. The pack still has to be uploaded (CurseForge) for pla
 - Settings > Voice, card "Places" (`profile.places`: enabled, known, mapPanel); Credits name the stories' authors.
   The voice bar shows a place also with the quest voices off.
 
-Not seen in the game yet. The pack still has to be uploaded (CurseForge) for players to get it.
+Not seen in the game yet. The pack still has to be uploaded for players to get it.
 
 ## [2.89.0] - 2026-11-08 — "Settings, tidied up"
 
@@ -1224,7 +1234,7 @@ Not seen in the game yet.
 ## [2.80.0] - 2026-11-08 — "What hides the objectives"
 
 ### Added
-- user_t9iqhw0y7ur9yc1j (CurseForge): since this morning the world map shows the quest givers but no objectives and
+- user_t9iqhw0y7ur9yc1j: since this morning the world map shows the quest givers but no objectives and
   no quest areas. No change since 2.79.4 touches the objective marks (2.79.5 changed only their XP tooltip), so the
   cause is not known. Settings > Map > "Check the map icons" (`QM:PrintMapPinReport`) now prints one more line with
   every switch that leaves the objectives out while the quest givers stay: the objective style
@@ -1270,7 +1280,7 @@ Not seen in the game yet.
 ## [2.79.7] - 2026-11-08 — "The line on the map"
 
 ### Fixed
-- rinnegan10 (CurseForge, on 2.79.5): the world map's dotted line was still not seen in the zone shown (nor on
+- rinnegan10 (on 2.79.5): the world map's dotted line was still not seen in the zone shown (nor on
   another zone's map). Its layer stood at canvas + 600; the map's pins and quest areas stand at about 2000 whatever
   the canvas's level (RXP draws its lines at 2010). Now `TL.LayerLevel`: at least `TL.MAP_FRAME_LEVEL` (2010), in the
   canvas's strata, set again when the map hands over another canvas. The canvas is `WorldMapFrame:GetCanvas()` first
@@ -1310,17 +1320,17 @@ Not seen in the game yet.
   a quest ID argument is ignored by some clients), `QM:GameQuestXP` (per level; 0 asked again after 30 s),
   `QM:NoteOfferXP` on `QUEST_DETAIL` (`GetRewardXP`, the window's own quest - this file's `GetQuestID` is the log's).
   The table stays where the game said nothing, marked "~" on WoW Forever (tracker reward line, quest giver tooltips).
-- rinnegan10 (CurseForge): the world map's dotted line was not seen with the target in the zone shown - its layer
+- rinnegan10: the world map's dotted line was not seen with the target in the zone shown - its layer
   (canvas + 90) lay under the quest areas; now canvas + 600 (`TL.MAP_LEVEL`).
 
 ### Changed
-- Lokir (CurseForge): members without QuestMaster stand under a quest they are on, by name ("on this quest", the game
+- Lokir: members without QuestMaster stand under a quest they are on, by name ("on this quest", the game
   gives no counts; `QM:PartyNamesOnQuest`), beside those with QuestMaster and their counts.
 
 Not seen in the game yet.
 
 ## [2.79.4] - 2026-11-08 — "The tracker stays put"
-netguru2k (CurseForge, 2.79.3, WoW Forever 1.60.1): the tracker window's position resets itself after a /reload,
+netguru2k (2.79.3, WoW Forever 1.60.1): the tracker window's position resets itself after a /reload,
 locked or not.
 
 ### Fixed
@@ -1340,7 +1350,7 @@ locked or not.
 Not seen in the game yet.
 
 ## [2.79.3] - 2026-11-08 — "One profile, one place"
-Alex21xx (CurseForge): on the shared profile settings and position differ between characters; export/import gives
+Alex21xx: on the shared profile settings and position differ between characters; export/import gives
 "The game blocked a call of QuestMaster: Reload() (after: ?)"; copying an existing profile into a new one does nothing.
 
 ### Fixed
@@ -1424,7 +1434,7 @@ UI is more reliable and more exact in height. The author: fix it, QuestMaster's 
 Not seen in the game yet.
 
 ## [2.78.1] - 2026-11-08 — "The clock in the guide"
-Lokir (CurseForge, WoW Forever) again: with 2.77.2 the countdown of Deliver the Scorching Hot Morning Brew (3364) is
+Lokir (WoW Forever) again: with 2.77.2 the countdown of Deliver the Scorching Hot Morning Brew (3364) is
 still not on the tracker; the timer check still says "3:41 left (finished)". The check could not tell which version
 ran, nor what the tracker showed.
 
@@ -1443,7 +1453,7 @@ ran, nor what the tracker showed.
 Not seen in the game yet.
 
 ## [2.78.0] - 2026-11-08 — "A line to the target"
-Asked for on CurseForge (a line to the target) and by the author: a dotted line, on the minimap and the world map,
+Asked for by a player (a line to the target) and by the author: a dotted line, on the minimap and the world map,
 each one switchable, on for everyone.
 
 ### Added
@@ -1467,7 +1477,7 @@ each one switchable, on for everyone.
 Not seen in the game yet.
 
 ## [2.77.2] - 2026-11-08 — "The clock of deliveries"
-Lokir (CurseForge, WoW Forever): the timer of a timed quest is not shown, not even in the tooltip - Deliver the
+Lokir (WoW Forever): the timer of a timed quest is not shown, not even in the tooltip - Deliver the
 Scorching Hot Morning Brew (3364) in the starting area. The timer check said the game's list had it running,
 "1:28 left (finished)".
 
@@ -1482,7 +1492,7 @@ Scorching Hot Morning Brew (3364) in the starting area. The timer check said the
 Not seen in the game yet.
 
 ## [2.77.1] - 2026-11-08 — "All objectives together"
-shamus150 (CurseForge): on the quest card the first objective stands under the title like a sub-text and the others
+shamus150: on the quest card the first objective stands under the title like a sub-text and the others
 are bullets below - at first it looked like objectives were missing.
 
 ### Changed
@@ -1511,7 +1521,7 @@ Asked for: the quest-reading window should show the quest text, small, so the pl
 Not seen in the game yet.
 
 ## [2.76.2] - 2026-11-08 — "Icons that hold their size"
-Urzoth5822 (CurseForge): with OpenMap, QuestMaster's quest and service icons grow excessively when zooming in.
+Urzoth5822: with OpenMap, QuestMaster's quest and service icons grow excessively when zooming in.
 
 ### Fixed
 - OpenMap's stitched map zooms from the whole world to a street by the scale of the map's canvas. Where QuestMaster
@@ -1530,7 +1540,7 @@ Urzoth5822 (CurseForge): with OpenMap, QuestMaster's quest and service icons gro
 Not seen in the game yet.
 
 ## [2.76.1] - 2026-11-08 — "Where the controller focus goes"
-RiskyVector (CurseForge): with a gamepad, the game's "View Objectives" and focus button never reach the tracker.
+RiskyVector: with a gamepad, the game's "View Objectives" and focus button never reach the tracker.
 
 ### Fixed
 - WoW Forever's controller focus (`GamepadMode.FrameControlsManager`, the View button, "View Objectives") only
@@ -1572,7 +1582,7 @@ Not seen in the game yet.
 Zone progress counts what the game says is done; the group mark counts every member.
 
 ### Fixed
-- **Zone progress showed 0 or a wrong number** (CurseForge, akimtda). It counted only quests handed in while
+- **Zone progress showed 0 or a wrong number** (akimtda). It counted only quests handed in while
   QuestMaster ran, filed under the quest log's zone header, against a total from a list of 38 English zone names
   (`DB:GetZoneQuestCount`) - 0 in most zones and in every zone on a client in another language. Now it counts as
   the zone achievements do (`Achievements.lua`: `ZoneQuests`, `ZoneCount`, `ZoneProgressList`): the zone's quests
@@ -1584,7 +1594,7 @@ Zone progress counts what the game says is done; the group mark counts every mem
   dashboard all use it. `completedQuestsByZone` is still written, no longer read.
 
 ### Improved
-- **The group mark counts members without QuestMaster** (CurseForge, shamus150). The `[P2]` before a quest came
+- **The group mark counts members without QuestMaster** (shamus150). The `[P2]` before a quest came
   from QuestMaster's own sync, so only members running QuestMaster counted. Now the game's quest log is asked too
   (`C_QuestLog.IsUnitOnQuest`, or `IsUnitOnQuest` by log index on older clients), party1-4, the larger count
   wins. A member's quest log change redraws the tracker only when a mark changes (`PartyMarksChanged`).
@@ -1613,7 +1623,7 @@ An objective whose place is not known no longer sends the player back to the que
   at login" in Settings > General), it still came once for every version the account had not seen - and with an update
   nearly every day, that was nearly every day. Now switched off is off: `Tour:NewsDue()` reads only the switch. `/qm news`
   and the button in Settings > General still show the page; switched on, it comes as before. The introduction tour on a
-  new character has its own switch and is unchanged. Reported by Naij0 on CurseForge.
+  new character has its own switch and is unchanged. Reported by Naij0.
 
 ## [2.74.0] - 2026-11-07 — "Side by side"
 QuestMaster and Shortest Path Forever no longer get in each other's way.
@@ -1702,7 +1712,7 @@ hands journeys to it when it is installed.
 
 ## [2.70.0] - 2026-11-06 — "Out of the way"
 ### Fixed
-- **Hide Default Quest Tracker: the game's tracker stayed on screen behind QuestMaster's** (CurseForge, after 2.69.0 had
+- **Hide Default Quest Tracker: the game's tracker stayed on screen behind QuestMaster's** (after 2.69.0 had
   made it hide every tracker window the game has). The game's tracker is now also made invisible (alpha 0) and watched
   every 3 seconds: whatever is shown again - a tracker that only appears after QuestMaster looked, or one shown by
   something that is not its OnShow script - goes at once (a protected tracker in a fight waits for its end, as before).
@@ -1749,7 +1759,7 @@ hands journeys to it when it is installed.
   points it at the next step all the same.
 - **Hide Default Quest Tracker hides every tracker window the game has**, not the first one found (the old
   `QuestWatchFrame`, `WatchFrame` or the modern `ObjectiveTrackerFrame`, in that order). A client that has two of them
-  left the real one on screen (CurseForge report: "the default quest tracker still showing"). Each gets the same
+  left the real one on screen (report: "the default quest tracker still showing"). Each gets the same
   protection as before against being shown again; nothing changes for a client with one.
 - **The quest list puts the nearest quest first again.** With **Group by zone** on, the player's own zone was always
   first, however far its quests were; sorted by distance, the group with the nearest quest is on top now (the other
@@ -1765,7 +1775,7 @@ hands journeys to it when it is installed.
 ## [2.68.0] - 2026-11-05 — "A page worth reading"
 ### Changed
 - **The Credits page (Settings > Credits) is new**: the logo, the name and the version up front in the theme's colour;
-  the links to Twitch, Discord, PayPal and CurseForge as buttons that show the address to copy (they were plain text
+  the links to Twitch, Discord, PayPal and the download page as buttons that show the address to copy (they were plain text
   and could not be clicked); **everyone who helped, with what they did** (they were on the news page of the tour only);
   what QuestMaster is built with (the libraries, the quest data); and the version list as before.
 - **Cards on that page fold and give their room back.** They folded before, but the cards below stayed where they were.
@@ -1918,7 +1928,7 @@ is drawn as a solid square.**
 
 ## [2.56.0] - 2026-11-03 — "Where the voices are"
 ### Added
-- **The addresses of the voice packs on CurseForge** (Modules\Links.lua, one page each: Shared, Alliance, Horde,
+- **The addresses of the voice packs** (Modules\Links.lua, one page each: Shared, Alliance, Horde,
   Gossip). A click on the picture for QuestMaster Voices lists the packs this player needs (Shared, the own
   faction's, Gossip; both factions' where the player has none yet); a click on a row shows its link to copy, the
   list stays open for the next.
@@ -2908,7 +2918,7 @@ Mists about 200; zones and dungeons follow the version's data).
   data, so the exact numbers there are still to be seen.
 
 ## [2.23.0] - 2026-10-26 — "Profiles"
-IrishBelle (CurseForge): "I hate having to switch the look every time I log into a different character". All
+IrishBelle: "I hate having to switch the look every time I log into a different character". All
 characters on an account and game version have shared one AceDB profile ("Default") since the first version,
 so a look chosen on one was the look of all of them; the profile machinery was there (AceDB-3.0, the
 `OnProfileChanged/Copied/Reset` callbacks to `RefreshConfig`), a way to use it was not. Questie has a
@@ -3409,7 +3419,7 @@ each written our own way.
 
 ## [2.10.2] - 2026-10-20 — "The game's marker on the NPC"
 Screenshots of a hand-in in Undercity (Bethor Iceshard): the world marker and the tracker's distance pointed at the
-stairs a few yards beside the NPC. SilentCipherX (CurseForge, WoW Forever): "why not just follow the built in markers",
+stairs a few yards beside the NPC. SilentCipherX (WoW Forever): "why not just follow the built in markers",
 Mathias Shaw and Baros Alexston (Stormwind) not where QuestMaster said, and a suggestion for a "Not here" button.
 
 ### Fixed
@@ -3505,7 +3515,7 @@ plugins, issue #575).
   keeps its way; Forever's gamepad switch). Not seen in the game.
 
 ## [2.9.8] - 2026-10-20 — "The game's own markers"
-SilentCipherX (CurseForge): "more and more dead end and bad pins to quest givers and hand-ins. Even for hand-ins why
+SilentCipherX: "more and more dead end and bad pins to quest givers and hand-ins. Even for hand-ins why
 not just follow the built-in markers, why still have the retail coords? The amount of skips I press is crazy. The
 database needs a clean up for Forever." And a player: "Game blocked: Button:SetPassThroughButtons() (after: Open in
 quest log)" every minute.
@@ -3563,7 +3573,7 @@ libraries if need be". Nothing here was tried with a controller or in a client.
 - Test: `test_reports` (the automatic answer, the word of the player, the learning, the report). Not seen in the game.
 
 ## [2.9.6] - 2026-10-19 — "Fixes from the comments"
-Five reports on CurseForge and Discord. Not seen in a client.
+Five reports from players. Not seen in a client.
 
 ### Fixed
 - jooba_: with no quest tracked the world marker stayed on the screen where it was. `QM:UntrackQuest` dropped the
@@ -3618,7 +3628,7 @@ was in `docs/NEXUS_AUTHOR_GUIDE.md`, outside the game. Now it is in the game.
   key, the window, Back / Next, the TOC order, the command). Not seen in the game.
 
 ## [2.9.4] - 2026-10-18 — "Marker range, late objectives"
-jooba_ (CurseForge): the world marker should be able to disappear within a distance; a quest just accepted shows
+jooba_: the world marker should be able to disappear within a distance; a quest just accepted shows
 "0/1" or a bare bullet in the tracker until the quest log is opened; the waypoint of "Stolen Freewind Supplies"
 is the turn-in NPC, not the crates. Kopl (Discord): a new Skyborne character is always sent to alliance starter
 areas.
@@ -3673,7 +3683,7 @@ The player: "as soon as I click a quest in the tracker it should unfold, not onl
   that changes a fold). Not seen in the game.
 
 ## [2.9.2] - 2026-10-18 — "Nothing resized in a fight"
-DrShadowFaux (CurseForge/Discord): "The game blocked a call of QuestMaster: Frame:SetWidth() (after: Set Waypoint)".
+DrShadowFaux (Discord): "The game blocked a call of QuestMaster: Frame:SetWidth() (after: Set Waypoint)".
 That line is the 2.5.12 diagnostic (`MSG_ACTION_BLOCKED`); "after" is only the last menu line clicked, not the
 cause. Not seen in a client, so this is the reading of the code, not a reproduction:
 
@@ -3793,7 +3803,7 @@ Asked right after 2.8.1: the unit should be a switch in the game, not only a set
   command). Not seen in the game.
 
 ## [2.8.1] - 2026-10-18 — "Meters"
-Alex21xx (CurseForge): "would love to be able to see distances also in meters and not only yards on the
+Alex21xx: "would love to be able to see distances also in meters and not only yards on the
 waypoint".
 
 ### Fixed / Added
@@ -3881,7 +3891,7 @@ services were the game's small tracking icons, hard to tell apart.
   (the "!" colours, the pin showing it with the dot), `test_tracker`'s icon check for the new files.
 
 ## [2.7.3] - 2026-10-17 — "What the players wrote"
-Five comments from CurseForge and Discord, one by one.
+Five comments from players, one by one.
 
 ### Fixed — the flight timer keeps counting after landing (Thews, WoW Forever)
 - `Flights:OnControlGained` returned when the game still said `UnitOnTaxi` - and nothing looked again,
@@ -4907,7 +4917,7 @@ quest warns before it runs out, items that start a quest are listed.
 **What is in this version, in short**: timed quests show their countdown on
 WoW Forever.
 
-### Fixed — no timer for the mug quest (Nerdizio, CurseForge)
+### Fixed — no timer for the mug quest (Nerdizio)
 "What still is missing on my screen is the timer for timed quest. Just tried
 it with the mug quest and no timer is showing up in QM's tracker but it is
 there in the Blizzard quest log." (2.5.5, with all the settings there.)
@@ -5184,7 +5194,7 @@ header; the code is QuestMaster's own.
   number of levels below the player, or between two set levels. It applies to
   the map pins and to the guide.
 
-### Added — the navigation arrow inside the tracker (DrShadowFaux, CurseForge)
+### Added — the navigation arrow inside the tracker (DrShadowFaux)
 "Anyway to have the navigation arrow inline somewhere in the quest tracker?"
 - Settings > Tracker > Info bar > "Navigation arrow in the tracker" (off by
   default): a line at the top of the info bar with a small arrow that turns to
@@ -5274,7 +5284,7 @@ time. What it showed, and what changed (designs only unless noted):
 - Settings (all looks): a switch is as tall as its words - a long description,
   or a language with long words, ran into the control below it.
 
-### Fixed — hide and roll up in combat (DrShadowFaux, CurseForge)
+### Fixed — hide and roll up in combat (DrShadowFaux)
 "I have also noticed the Roll up or hide when in combat doesn't seem to be
 working." It never did: the rule asked the game whether a fight was on at the
 moment the fight began - when it still said no - and then, in the fight, the
@@ -5290,14 +5300,14 @@ protected window (its item buttons are secure) refused to be hidden or folded.
   ever changed the background; the text and the symbols are not part of it.
   Asked for the version and the slider the report meant.
 
-### Fixed — tooltips go to the side that has room (dooptydoo90x, CurseForge)
+### Fixed — tooltips go to the side that has room (dooptydoo90x)
 "If you put the tracker against the right edge of the screen, it puts the
 tooltip directly over the tracker." Every tooltip of the tracker, the guide and
 the route block was anchored to the right of its row. They go to the left now
 where the right side has less than a tooltip's width (`UI.TooltipAnchor`; the
 window's scale is taken into account).
 
-### Added — the countdown of timed quests (Nerdizio, CurseForge)
+### Added — the countdown of timed quests (Nerdizio)
 "For quests that have a timer (the mug delivery) the timer is not visible in
 the QuestMaster tracker while it is visible in Blizzard's."
 - A timed quest shows `Time left: 4:12` under its title, ticking every second
@@ -5309,7 +5319,7 @@ the QuestMaster tracker while it is visible in Blizzard's."
   shows no line (and `/qm api` says `GetQuestTimeLeft: missing`). The existing
   "Quest timer" (how long a quest took) is a separate thing and unchanged.
 
-### Added — the reward that sells for the most (Nerdizio, CurseForge)
+### Added — the reward that sells for the most (Nerdizio)
 "Would it be possible to have quest rewards with the highest monetary value
 marked with a frame or coin or so?"
 - Settings > Automation > "Mark the most valuable reward", on by default:
@@ -5329,10 +5339,10 @@ marked with a frame or coin or so?"
   and roll up did nothing). Nerdizio's line grew by the countdown and the coin.
   The news page has two more tiles (combat rules; timers and rewards).
 - user_q91j5f8kfis71dj1 asked how to change the font size of the window: it is
-  Settings > Tracker > Window > Font size (8 to 30). Answered on CurseForge.
+  Settings > Tracker > Window > Font size (8 to 30). Answered.
 
 ### Added — the time of arrival on the world marker (Crutchie)
-CurseForge (Crutchie, from his Tweaks addon): "an ETA on the marker when you
+Crutchie (from his Tweaks addon): "an ETA on the marker when you
 pin, under the distance, in h.m.s".
 - Settings > Navigation > World marker > "Show the time of arrival": under the
   distance on the marker, the time it takes at the player's speed, as
@@ -5434,10 +5444,10 @@ layout, not only in colour.
 
 ### Added — a small box that asks for your ideas
 The author's wish: players who miss a feature or have an idea should say so,
-on Discord or in the CurseForge comments - and be named in the credits for
+on Discord or in the comments - and be named in the credits for
 good.
 - A small window at the start of the game (not on a reload): "Missing a
-  feature? Got an idea?" with the way to Discord, the CurseForge comments and
+  feature? Got an idea?" with the way to Discord, the comments and
   the promise: whoever's idea helps is named on the news page, permanently,
   and makes the addon better and more fun for everyone. The names already in
   the credits are listed in it.
@@ -5447,7 +5457,7 @@ good.
 - Settings > General has the switch ("Ask for ideas at game start") and a
   button that shows the box at once.
 - The Discord tile and the main button show the Discord link to copy, the
-  CurseForge tile the addon's page (the same box as the symbols in the
+  other tile the addon's page (the same box as the symbols in the
   settings header). The addresses are in Modules\Links.lua.
 - The text is English in every language on purpose: ideas are collected in
   English, in one place. New file Modules\Community.lua (all six TOCs).
@@ -5455,7 +5465,7 @@ good.
   ideas count" replace the two oldest highlights.
 
 ### Added — the guide lists what you choose
-CurseForge (user_wdsuryt12mpog9k6): "filter ready to turn in, in progress and
+user_wdsuryt12mpog9k6: "filter ready to turn in, in progress and
 to be accepted quests in the guide ... especially in the capital I do not
 want to accept plenty of quests".
 - Three chips under the guide's header in the tracker - Turn in, In progress,
@@ -5482,7 +5492,7 @@ want to accept plenty of quests".
   to be found it falls back to the item action with the link.
 
 ### Added — quests an NPC does not give are left off the map
-CurseForge (Samnthar): "Root Samples" is not given in Ratchet with herbalism
+Samnthar: "Root Samples" is not given in Ratchet with herbalism
 12, though the database says so (WoW Forever differs from Classic Era, whose
 data this is).
 - When an NPC's window opens, the quests the database expects from it for
@@ -5548,7 +5558,7 @@ Ideas of Crutchie's QuestMaster Tweaks (GPL-3.0), written in QuestMaster:
   with the checkerboard baked in: the background is cut out (flood from the
   border for the coloured square, distance from white for the others).
 
-### Fixed — "Show on Map" and opening the quest log did nothing (CurseForge)
+### Fixed — "Show on Map" and opening the quest log did nothing
 - "Show on Map" in a quest's menu was a bare `WorldMapFrame:Show()`, for
   every quest alike. It now tries the game's `OpenWorldMap` at the quest's
   own map (the arrow's, else the game's next point, else ours, else where
@@ -5562,7 +5572,7 @@ Ideas of Crutchie's QuestMaster Tweaks (GPL-3.0), written in QuestMaster:
   standalone quest log, `WorldMapFrame`, `OpenWorldMap`, `ShowUIPanel`), so
   a report can say which one is missing.
 
-### Added — three tracker requests (CurseForge)
+### Added — three tracker requests
 - **No grip on a locked window.** The grey sizing corner and the edge handles
   are gone while the windows are locked; they came back with unlocking. (They
   were drawn, but did nothing - an illusion that sizing was possible.)
@@ -6077,7 +6087,7 @@ the companion has nothing left to step in for.
   line does.
 
 ### Fixed — a quiet login
-- CurseForge: "let me turn off the login message and the bing sound".
+- A player: "let me turn off the login message and the bing sound".
 - **The "bing" at login was a bug**: the first scan of a quest kept an empty
   record, so the next one took every quest already finished for one just
   finished - "quest ready" played for each, and the arrow could jump to a
@@ -6141,7 +6151,7 @@ the companion has nothing left to step in for.
   "Skip the tour" only as wide as its words.
 
 ### Added — key bindings (also for gamepads)
-- CurseForge (a player using WoW's own gamepad mode): everything was a
+- A player using WoW's own gamepad mode: everything was a
   click, and that mode reaches windows only through a virtual cursor.
   Options > Key Bindings > QuestMaster now has ten entries, and a
   controller button can go on any of them: arrow to the nearest objective,
@@ -8285,4 +8295,4 @@ nameplate icons are unaffected.
 - Twitch: twitch.tv/JugoBetrugoTV 
 - Discord: discord.gg/rv2BsbE
 
-For bug reports and feature requests, please visit CurseForge or Discord.
+For bug reports and feature requests, please visit GitHub or Discord.

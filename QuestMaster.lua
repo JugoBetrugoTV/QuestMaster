@@ -736,7 +736,7 @@ local defaults = {
             fadeFoldButtons = false,
             dockDurability = false,
             groupByZone = false,     -- one header per quest-log zone (current zone first)
-            -- 3.3.0 (CurseForge): dungeon quests grouped as the quest log groups them ("log"), or by
+            -- 3.3.0: dungeon quests grouped as the quest log groups them ("log"), or by
             -- the dungeon their goals are in ("goals", as before)
             dungeonGroups = "log",
             showTurnInNpc = true,    -- "Turn in to: <NPC> (<zone>)" under finished quests
@@ -1086,7 +1086,7 @@ local dirtyFlags = {
 
 -- The quest log events fire many times a second in places (looting, combat,
 -- a group nearby). Each could start a full round - scan, tracker, map, arrow -
--- so there is a floor under the setting (CurseForge: 56% CPU).
+-- so there is a floor under the setting (report: 56% CPU).
 local MIN_THROTTLE = 0.25
 local function GetUpdateThrottle()
     local setting = QM.db and QM.db.profile.performance.updateThrottle
@@ -3641,7 +3641,7 @@ end
 
 -- Is the game's quest log on screen? Then the scan leaves its headers alone:
 -- every expand and collapse redraws the log and scrolls the quest text back
--- to the top (CurseForge: "every time I scroll down, it pops back up").
+-- to the top (report: "every time I scroll down, it pops back up").
 QM.QUEST_LOG_FRAMES = {"QuestLogFrame", "QuestLogDetailFrame", "QuestMapFrame"}
 function QM:QuestLogOnScreen()
     for _, name in ipairs(QM.QUEST_LOG_FRAMES) do
@@ -4855,7 +4855,7 @@ QM.previousObjectives = {}
 function QM:CheckQuestProgress(questId, quest)
     -- First sight of a quest (a login, a reload, a quest just taken): remember
     -- how it stands - nothing has happened yet, so no sound, no message, no
-    -- new waypoint. CurseForge: "a bing at every login". Only an empty table
+    -- new waypoint. A player: "a bing at every login". Only an empty table
     -- was kept here, so the next scan took every finished quest for one that
     -- had just been finished and played "quest ready" for it.
     if not self.previousObjectives[questId] then

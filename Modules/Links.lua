@@ -85,8 +85,7 @@ QM.SocialLinks = {
 }
 
 -- Where the addon lives: not a symbol in the settings header, a link the
--- community box offers. 3.24.0: downloads on Wago, bug reports on GitHub (the
--- author has no CurseForge any more)
+-- community box offers. 3.24.0: downloads on Wago, bug reports on GitHub
 QM.PageLinks = {
     {key = "wago",   label = "Wago",   url = "https://addons.wago.io/addons/quest-master"},
     {key = "github", label = "GitHub", url = "https://github.com/JugoBetrugoTV/QuestMaster/issues"},

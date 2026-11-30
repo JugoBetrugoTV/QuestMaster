@@ -36,7 +36,7 @@ QM.AutoQuest = AQ
 
 -- In instances the newest clients hand some unit values out as "secret": an
 -- addon may pass them on but not read them, and trying taints and errors
--- (CurseForge: "attempt to perform string conversion on a secret string
+-- (report: "attempt to perform string conversion on a secret string
 -- value"). Such a value counts as unknown.
 local function Secret(value) return issecretvalue ~= nil and issecretvalue(value) == true end
 local function Readable(value) if Secret(value) then return nil end return value end

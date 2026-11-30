@@ -1610,13 +1610,13 @@ L["MARKER_ARRIVAL_OPACITY"] = "Marker-Sichtbarkeit bei Ankunft"
 -- What's new page (2.5.1)
 L["TOUR_NEWS"] = "Neu in diesem Update"
 L["T3_NEWS_TITLE"] = "Das ist neu in diesem Update"
-L["T3_NEWS_TEXT"] = "QuestMaster ist umgezogen: Downloads und Updates auf Wago (addons.wago.io), Fehlerberichte und Ideen auf GitHub (JugoBetrugoTV/QuestMaster) oder Discord. Alle Links, der Hinweis auf eine neuere Version, das Community-Fenster und die Seiten der Sprachpakete zeigen jetzt dorthin - nicht mehr auf CurseForge"
+L["T3_NEWS_TEXT"] = "Das Bild der QuestMaster Voices zeigt jetzt Free on Wago, und Texte und Änderungsverlauf nennen die alte Download-Seite nicht mehr"
 L["T3_NEWS_1"] = "Wähle, was der Guide listet"
 L["T3_NEWS_1_D"] = "Drei Schalter unter der Kopfzeile des Guides: abgeben, in Arbeit, annehmen. In einer Hauptstadt lässt du die Questgeber einfach weg."
 L["T3_NEWS_2"] = "Drei neue Designs"
 L["T3_NEWS_2_D"] = "Klassisches Questjournal, offene Fantasy-Oberfläche, helles Kartografen-Journal - für Tracker, Guide, Pfeil und Weltmarker. Einstellungen > Allgemein > Design; dein bisheriger Look bleibt, wie er ist."
 L["T3_NEWS_3"] = "Deine Ideen zählen"
-L["T3_NEWS_3_D"] = "Ein Feature fehlt oder du hast eine Idee? Schreib es auf Discord oder in die CurseForge-Kommentare - du wirst dauerhaft in den Credits genannt."
+L["T3_NEWS_3_D"] = "Wähle, wie weit vorne der Tracker liegt: hinter deinen anderen Fenstern oder davor."
 L["T3_NEWS_4"] = "Ein übersichtlicheres Einstellungsfenster"
 L["T3_NEWS_4_D"] = "In der Größe veränderbar wie der Tracker. Jeder Tab ist in Abschnitte geteilt, Karten lassen sich einklappen, nichts wurde entfernt."
 L["T3_NEWS_CREDITS"] = "Danke an alle, die geholfen haben, QuestMaster besser zu machen - und an das Questie-Projekt, SushiCodes QuestMasterCompanion und die RestedXP Guides, auf deren Erkenntnissen und Ideen diese Version aufbaut:"
@@ -1782,7 +1782,7 @@ L["SETTINGS_RESIZE"] = "Ziehen, um die Fenstergröße zu ändern"
 L["MARKER_ETA"] = "Ankunftszeit anzeigen"
 L["MARKER_ETA_DESC"] = "Unter der Entfernung am Marker: wie lange es bei deinem Tempo dauert (Stunden, Minuten, Sekunden)."
 
--- CurseForge round: combat rules, tooltip side, timed quests, best reward
+-- Player report round: combat rules, tooltip side, timed quests, best reward
 L["QUEST_TIME_LEFT"] = "Verbleibende Zeit: %s"
 L["REWARD_BEST"] = "Wertvollste Belohnung markieren"
 L["REWARD_BEST_DESC"] = "Setzt eine Münze und einen goldenen Rahmen auf die Belohnung, die beim Händler am meisten einbringt. Es wird nur markiert – du wählst weiterhin selbst."
@@ -1815,7 +1815,7 @@ L["CL_13"] = "Höhe an die Liste angepasst; keine Größenecke bei gesperrtem Fe
 L["CL_14"] = "Schalter in den Einstellungen wachsen mit langen Texten"
 
 -- The version's changelog in the settings, in every language
-L["CL_TITLE"] = "Jetzt auf Wago und GitHub"
+L["CL_TITLE"] = "Kostenlos auf Wago"
 L["T3_CL_OLDER"] = "Frühere Versionen (auf Englisch):"
 L["CL_15"] = "Ein kleines Fenster beim Spielstart fragt nach deinen Ideen (Einstellungen > Allgemein)"
 
@@ -3093,7 +3093,7 @@ L["CL_178"] = "Quests vorlesen ist jetzt von Anfang an eingeschaltet, bis du es 
 L["CL_179"] = "Das Bild für QuestMaster Voices erscheint jetzt für alle Spieler: in der Einführung, auf dieser Seite, in einem Tipp und in der Box beim Spielstart. Das Kreuz entfernt es überall dauerhaft; den Schalter findest du unter Einstellungen > Allgemein"
 L["TIP_VOICES"] = "Quests können sprechen - und jetzt auch Orte, Bücher und Bosse: QuestMaster Voices liest sie vor."
 -- Where the voices are (2.56.0)
-L["CL_180"] = "QuestMaster Voices sind auf CurseForge: Ein Klick auf ihr Bild listet die vier Packs auf, jedes mit seinem Link zum Kopieren. Auch über einen Button unter Einstellungen > Allgemein > Quests vorlesen"
+L["CL_180"] = "QuestMaster Voices haben eigene Download-Seiten: Ein Klick auf ihr Bild listet die Packs auf, jedes mit seinem Link zum Kopieren. Auch über einen Button unter Einstellungen > Allgemein > Quests vorlesen"
 L["VOICE_LINK_SHARED"] = "Shared: Quests beider Fraktionen"
 L["VOICE_LINK_ALLIANCE"] = "Alliance: Quests der Allianz"
 L["VOICE_LINK_HORDE"] = "Horde: Quests der Horde"
@@ -4257,5 +4257,6 @@ L["LINK_GITHUB_TIP"] = "Fehlerberichte und Ideen"
 L["CREDITS_BUGS_VIA"] = "Fehlerberichte über GitHub oder Discord"
 L["FONT_SHARED"] = "aus einem anderen Addon"
 L["FONT_NOT_FOR_LANGUAGE"] = "nicht für diese Sprache"
-L["CL_317"] = "QuestMaster ist umgezogen: Downloads und Updates auf Wago (addons.wago.io), Fehlerberichte und Ideen auf GitHub (JugoBetrugoTV/QuestMaster) oder Discord. Alle Links, der Hinweis auf eine neuere Version, das Community-Fenster und die Seiten der Sprachpakete zeigen jetzt dorthin - nicht mehr auf CurseForge"
+L["CL_317"] = "QuestMaster ist umgezogen: Downloads und Updates auf Wago (addons.wago.io), Fehlerberichte und Ideen auf GitHub (JugoBetrugoTV/QuestMaster) oder Discord. Alle Links, der Hinweis auf eine neuere Version, das Community-Fenster und die Seiten der Sprachpakete zeigen jetzt dorthin"
 L["CL_318"] = "Die Schriftliste nennt Schriften aus anderen Addons und solche, die deine Sprache nicht darstellen können, statt einen Code zu zeigen; das Tagebuch schreibt dein erstes Erbstück mit Namen"
+L["CL_319"] = "Das Bild der QuestMaster Voices zeigt jetzt Free on Wago, und Texte und Änderungsverlauf nennen die alte Download-Seite nicht mehr"

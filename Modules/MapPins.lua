@@ -1443,7 +1443,7 @@ function QM:CanAcceptQuest(questData, playerLevel, playerFaction, playerRace, pl
 
     -- A quest of the same name in the log: the same quest from another
     -- giver or for another race, or another step of it - the game will not
-    -- offer it (CurseForge: "The Ashenvale Hunt" offered while one was in
+    -- offer it (report: "The Ashenvale Hunt" offered while one was in
     -- the log under another ID)
     if self:HasQuestNamed(questData[DB.questKeys.name]) then return false end
 
@@ -2654,7 +2654,7 @@ function QM:PrintMapPinReport()
     Say(P .. string.format("map %s (%s), world map pins %s, objectives %s, only tracked %s, near only %s, every place %s",
         tostring(mapId), tostring(name), tostring(s.enableWorldMap ~= false), tostring(s.showObjectivePins ~= false),
         tostring(s.onlyTrackedQuests == true), tostring(s.pinMaxDistance or 0), tostring(s.allSpawnPoints ~= false)))
-    -- 2.80.0 (CurseForge: quest givers on the map, no objectives at all): every switch that
+    -- 2.80.0 (report: quest givers on the map, no objectives at all): every switch that
     -- leaves the objectives out while the quest givers stay
     do
         local inLog, drawnQuests = 0, 0

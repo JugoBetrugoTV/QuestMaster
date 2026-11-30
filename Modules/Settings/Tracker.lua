@@ -211,7 +211,7 @@ function QM:CreateTrackerTab(content)
     cy = CreateToggle(card.content, cy, L["GROUP_BY_ZONE"], L["GROUP_BY_ZONE_DESC"],
         function() return T.groupByZone end,
         function(v) T.groupByZone = v; Refresh() end)
-    -- 3.3.0 (CurseForge): dungeon quests as the quest log groups them, or by where their goals are
+    -- 3.3.0: dungeon quests as the quest log groups them, or by where their goals are
     cy = CreateDropdown(card.content, cy, L["DUNGEON_GROUPS"],
         {
             {value = "log", text = L["DUNGEON_GROUPS_LOG"]},
