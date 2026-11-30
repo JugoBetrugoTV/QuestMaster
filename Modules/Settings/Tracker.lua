@@ -188,8 +188,8 @@ function QM:CreateTrackerTab(content)
         function(v) T.collapseCompleted = v; Refresh() end)
     -- The goal as a card, what follows as medium rows, the rest as lines
     cy = CreateToggle(card.content, cy, L["FOCUS_LAYOUT"], L["FOCUS_LAYOUT_DESC"],
-        function() return T.focusLayout == true end,
-        function(v) T.focusLayout = v; Refresh() end)
+        function() return QM:FocusLayoutOn() end,
+        function(v) QM:SetFocusLayout(v); Refresh() end)
     cy = CreateSlider(card.content, cy, L["FOCUS_NEXT"], 0, 5, 1,
         function() return T.focusNext or 2 end,
         function(v) T.focusNext = v; Refresh() end,

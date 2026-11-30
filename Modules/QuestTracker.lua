@@ -184,11 +184,33 @@ end
 -- Whether the active design lays the list out as the mockups do: a goal
 -- card, what comes next, the other quests as lines. Without a design - or
 -- with one that says nothing - the list is what it always was.
+--
+-- 3.25.0: the focus switch holds in those designs too. Off there is a key of
+-- its own (focusDesignOff), so a player who never touched the switch keeps the
+-- design's goal card; focusLayout stays the switch for the look without one.
+local function DesignJournal()
+    return QM.UI and QM.UI.Look and QM.UI.Look("listLayout", nil) == "journal" or false
+end
+
 local function JournalLayout()
-    if QM.UI and QM.UI.Look and QM.UI.Look("listLayout", nil) == "journal" then return true end
-    -- The same layout for the look without a design: Settings > Tracker > Display options
     local t = QM.db and QM.db.profile and QM.db.profile.tracker
+    if DesignJournal() then return not (t and t.focusDesignOff == true) end
+    -- The same layout for the look without a design: Settings > Tracker > Display options
     return t and t.focusLayout == true or false
+end
+
+-- What the focus switches show and set (the settings, the tracker's view menu, the tour)
+function QM:FocusLayoutOn()
+    return JournalLayout()
+end
+
+function QM:SetFocusLayout(on)
+    local t = self.db and self.db.profile and self.db.profile.tracker
+    if not t then return end
+    t.focusLayout = on and true or false
+    if DesignJournal() then
+        t.focusDesignOff = (not on) or nil
+    end
 end
 
 -- 1929 -> "1,929"
@@ -5956,8 +5978,8 @@ function QM:ViewMenuItems()
     end
     -- The goal as a card, the next ones under it, the rest as lines
     if p.tracker then
-        items[#items + 1] = Switch(L["VIEW_FOCUS"], p.tracker.focusLayout == true, function(v)
-            p.tracker.focusLayout = v
+        items[#items + 1] = Switch(L["VIEW_FOCUS"], QM:FocusLayoutOn(), function(v)
+            QM:SetFocusLayout(v)
             if QM.UpdateTracker then QM:UpdateTracker() end
         end)
     end

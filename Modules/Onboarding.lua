@@ -55,12 +55,14 @@ local TOUR_VERSION = 6
 -- Each update: rewrite the page's texts
 -- (T3_NEWS_*), thank every other addon or project whose findings it uses,
 -- and set the new id.
-Tour.NEWS_ID = "3.24.1"
+Tour.NEWS_ID = "3.25.0"
 
 -- The changes of this version, for the news page: {kind, text key}. "new" is
 -- a green plus, "fix" an orange star. Renewed with every update, like the
 -- page's tiles (the texts are CL_<n> in the locale files).
 Tour.CHANGES = {
+    {"new", "CL_321"},
+    {"new", "CL_320"},
     {"new", "CL_319"},
     {"new", "CL_317"},
     {"fix", "CL_318"},
@@ -498,8 +500,14 @@ Tour.OPTIONS = {
             function(v) TrackerSettings().accordion = v; Redraw("UpdateTracker") end},
         {"toggle", "FOLD_OTHERS", function() return TrackerSettings().foldOthers == true end,
             function(v) TrackerSettings().foldOthers = v; Redraw("UpdateTracker") end},
-        {"toggle", "FOCUS_LAYOUT", function() return TrackerSettings().focusLayout == true end,
-            function(v) TrackerSettings().focusLayout = v; Redraw("UpdateTracker") end},
+        {"toggle", "FOCUS_LAYOUT", function()
+                if QM.FocusLayoutOn then return QM:FocusLayoutOn() end
+                return TrackerSettings().focusLayout == true
+            end,
+            function(v)
+                if QM.SetFocusLayout then QM:SetFocusLayout(v) else TrackerSettings().focusLayout = v end
+                Redraw("UpdateTracker")
+            end},
     },
     looks = {
         {"dropdown", "DESIGN_TITLE", DesignChoices,

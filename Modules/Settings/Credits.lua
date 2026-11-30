@@ -541,6 +541,8 @@ function QM:CreateCreditsTab(content)
         "  WoW Forever: the newest quest data (QuestieDB 1.1.6) with the XP measured in the game and its own drop chances\n\n" ..
         "|cFFFFD700v3.24.0|r |cFF888888- Now on Wago and GitHub|r\n" ..
         "  QuestMaster has moved: downloads and updates on Wago, bug reports and ideas on GitHub or Discord\n\n" ..
+        "|cFFFFD700v3.24.1|r |cFF888888- No old download site|r\n" ..
+        "  The QuestMaster Voices picture and the texts no longer name the old download site\n\n" ..
         "|cFFFFD700v2.6.3|r |cFF888888- Text on a click|r\n" ..
         "  |cFF00FF00+|r The quest text opens and closes with a click\n" ..
         "  |cFF00FF00+|r Big Navigate and Skip at the foot\n" ..

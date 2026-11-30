@@ -89,14 +89,15 @@ QM.SocialLinks = {
 QM.PageLinks = {
     {key = "wago",   label = "Wago",   url = "https://addons.wago.io/addons/quest-master"},
     {key = "github", label = "GitHub", url = "https://github.com/JugoBetrugoTV/QuestMaster/issues"},
-    -- Where the voice packs are, one page each (Community:ShowVoiceLinks). The
+    -- Where the voice packs are, one page each (Community:ShowVoiceLinks). 3.25.0: their newest
+    -- GitHub release - their files are too large for Wago so far. The
     -- label is a text's key: the link window names the pack with it.
-    {key = "voicesShared",   label = "VOICE_LINK_SHARED",   url = "https://addons.wago.io/addons/questmaster-voices-shared"},
-    {key = "voicesAlliance", label = "VOICE_LINK_ALLIANCE", url = "https://addons.wago.io/addons/questmaster-voices-alliance"},
-    {key = "voicesHorde",    label = "VOICE_LINK_HORDE",    url = "https://addons.wago.io/addons/questmaster-voices-horde"},
-    {key = "voicesGossip",   label = "VOICE_LINK_GOSSIP",   url = "https://addons.wago.io/addons/questmaster-voices-gossip"},
+    {key = "voicesShared",   label = "VOICE_LINK_SHARED",   url = "https://github.com/JugoBetrugoTV/QuestMaster_Voices_Shared/releases/latest"},
+    {key = "voicesAlliance", label = "VOICE_LINK_ALLIANCE", url = "https://github.com/JugoBetrugoTV/QuestMaster_Voices_Alliance/releases/latest"},
+    {key = "voicesHorde",    label = "VOICE_LINK_HORDE",    url = "https://github.com/JugoBetrugoTV/QuestMaster_Voices_Horde/releases/latest"},
+    {key = "voicesGossip",   label = "VOICE_LINK_GOSSIP",   url = "https://github.com/JugoBetrugoTV/QuestMaster_Voices_Gossip/releases/latest"},
     -- 2.93.0: the stories of places, books and bosses (Modules\Places.lua, Readables.lua, Bosses.lua)
-    {key = "voicesPlaces",    label = "VOICE_LINK_PLACES",    url = "https://addons.wago.io/addons/questmaster-voices-zone-lore"},
-    {key = "voicesReadables", label = "VOICE_LINK_READABLES", url = "https://addons.wago.io/addons/questmaster-voices-books-letters"},
-    {key = "voicesBosses",    label = "VOICE_LINK_BOSSES",    url = "https://addons.wago.io/addons/questmaster-voices-boss-legends"},
+    {key = "voicesPlaces",    label = "VOICE_LINK_PLACES",    url = "https://github.com/JugoBetrugoTV/QuestMaster_Voices_ZoneLore/releases/latest"},
+    {key = "voicesReadables", label = "VOICE_LINK_READABLES", url = "https://github.com/JugoBetrugoTV/QuestMaster_Voices_BooksLetters/releases/latest"},
+    {key = "voicesBosses",    label = "VOICE_LINK_BOSSES",    url = "https://github.com/JugoBetrugoTV/QuestMaster_Voices_BossLegends/releases/latest"},
 }
