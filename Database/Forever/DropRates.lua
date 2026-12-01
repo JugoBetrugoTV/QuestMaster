@@ -15,7 +15,5 @@ if not (QM and QM.isForever) then return end -- only WoW Forever reads this
 QMData = QMData or {}
 QMData.dropRates = QMData.dropRates or {}
 for itemId, rates in pairs({
-[5143]={[3238]=0.75,[3239]=14,[3240]=16},
-[5734]={[3988]=29},
 [269715]={[3241]=31,[3416]=4.1},
 }) do QMData.dropRates[itemId] = rates end

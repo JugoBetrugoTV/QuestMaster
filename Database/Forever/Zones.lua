@@ -2019,6 +2019,7 @@ local AREAS = {
     [4913] = 1411, -- Spitescale Cavern -> Durotar
     [6137] = 1426, -- Frostmane Hovel -> Dun Morogh
     [16169] = 1440, -- Ashenvale (SoD map ID) - Ashenvale
+    [16560] = 1416, -- City of Dalaran (outside location) - Alterac Mountains
     [16607] = 2524, -- Ruins -> Darkspear Islands
     [16608] = 2524, -- Camp -> Darkspear Islands
     [16609] = 2524, -- Shipwreck Cove -> Darkspear Islands

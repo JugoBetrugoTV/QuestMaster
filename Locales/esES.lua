@@ -1666,7 +1666,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilidad del marcador al llegar"
 -- ============================================================================
 L["TOUR_NEWS"] = "Novedades"
 L["T3_NEWS_TITLE"] = "Novedades de esta actualización"
-L["T3_NEWS_TEXT"] = "Las QuestMaster Voices se descargan por ahora desde GitHub: sus archivos aún son demasiado grandes para Wago. Los enlaces de los packs llevan a la última versión de cada uno"
+L["T3_NEWS_TEXT"] = "Los datos de misiones de WoW Forever pasan a QuestieDB 1.1.7: misiones nuevas, alrededor de una quinta parte menos de marcas de PNJ donde una criatura aparecía en muchos sitios, las primeras misiones de montura en cuanto conoces Equitación (aprendiz), \"SE BUSCA: Bruuz\" también para la Alianza, valores de PX y traducciones más recientes"
 L["T3_NEWS_1"] = "Elige qué lista la guía"
 L["T3_NEWS_1_D"] = "Tres interruptores bajo el encabezado de la guía: entregar, en curso, aceptar. En una capital, deja fuera a los dadores de misiones."
 L["T3_NEWS_2"] = "Tres diseños nuevos"
@@ -1939,7 +1939,7 @@ L["CL_14"] = "Los interruptores de los ajustes crecen con los textos largos"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Voces en GitHub"
+L["CL_TITLE"] = "Nuevos datos de misiones"
 L["T3_CL_OLDER"] = "Versiones anteriores (en inglés):"
 L["CL_15"] = "Una pequeña ventana al iniciar pide tus ideas (Opciones > General)"
 
@@ -4398,3 +4398,5 @@ L["CL_318"] = "La lista de fuentes indica las de otros addons y las que no puede
 L["CL_319"] = "La imagen de las QuestMaster Voices y los textos ya no nombran el antiguo sitio de descargas; el historial guarda quién informó de un error, no dónde"
 L["CL_320"] = "Las QuestMaster Voices se descargan por ahora desde GitHub: sus archivos aún son demasiado grandes para Wago. Los enlaces de los packs llevan a la última versión de cada uno"
 L["CL_321"] = "El interruptor Vista de enfoque ahora también funciona en los diseños que empiezan con ella: apagado oculta allí también la tarjeta Próximo objetivo. Quien nunca lo tocó conserva la tarjeta del diseño"
+L["CL_322"] = "Los datos de misiones de WoW Forever pasan a QuestieDB 1.1.7: misiones nuevas, alrededor de una quinta parte menos de marcas de PNJ donde una criatura aparecía en muchos sitios, las primeras misiones de montura en cuanto conoces Equitación (aprendiz), \"SE BUSCA: Bruuz\" también para la Alianza, valores de PX y traducciones más recientes"
+L["CL_323"] = "WoW Forever ya no ofrece 102 misiones que no tiene (las de Season of Discovery y algunas que nunca estuvieron en el juego). Todas las versiones: las correcciones de misiones de Questie 12.16, y las misiones de escolta ya no se aceptan automáticamente"

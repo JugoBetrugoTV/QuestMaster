@@ -1515,7 +1515,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilità del segnalino all'arrivo"
 -- ============================================================================
 L["TOUR_NEWS"] = "Novità"
 L["T3_NEWS_TITLE"] = "Novità di questo aggiornamento"
-L["T3_NEWS_TEXT"] = "Le QuestMaster Voices per ora si scaricano da GitHub: i loro file sono ancora troppo grandi per Wago. I link dei pack portano all'ultima versione di ciascuno"
+L["T3_NEWS_TEXT"] = "I dati delle missioni di WoW Forever passano a QuestieDB 1.1.7: nuove missioni, circa un quinto in meno di segni dei PNG dove una creatura stava in molti punti, le prime missioni delle cavalcature appena conosci Equitazione (apprendista), \"WANTED: Bruuz\" anche per l'Alleanza, valori di PE e traduzioni più recenti"
 L["T3_NEWS_1"] = "Scegli cosa elenca la guida"
 L["T3_NEWS_1_D"] = "Tre interruttori sotto l'intestazione della guida: consegna, in corso, da accettare. In una capitale, lascia fuori i PNG delle missioni."
 L["T3_NEWS_2"] = "Tre nuovi design"
@@ -1788,7 +1788,7 @@ L["CL_14"] = "Gli interruttori delle impostazioni crescono con i testi lunghi"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Voci su GitHub"
+L["CL_TITLE"] = "Nuovi dati delle missioni"
 L["T3_CL_OLDER"] = "Versioni precedenti (in inglese):"
 L["CL_15"] = "Una piccola finestra all'avvio chiede le tue idee (Impostazioni > Generale)"
 
@@ -4247,3 +4247,5 @@ L["CL_318"] = "L'elenco dei caratteri indica quelli di altri addon e quelli che 
 L["CL_319"] = "L'immagine delle QuestMaster Voices e i testi non nominano più il vecchio sito di download; la cronologia tiene chi ha segnalato un bug, non dove"
 L["CL_320"] = "Le QuestMaster Voices per ora si scaricano da GitHub: i loro file sono ancora troppo grandi per Wago. I link dei pack portano all'ultima versione di ciascuno"
 L["CL_321"] = "L'interruttore Vista a fuoco ora funziona anche nei design che partono con essa: spento nasconde anche lì la scheda Prossimo obiettivo. Chi non l'ha mai toccato mantiene la scheda del design"
+L["CL_322"] = "I dati delle missioni di WoW Forever passano a QuestieDB 1.1.7: nuove missioni, circa un quinto in meno di segni dei PNG dove una creatura stava in molti punti, le prime missioni delle cavalcature appena conosci Equitazione (apprendista), \"WANTED: Bruuz\" anche per l'Alleanza, valori di PE e traduzioni più recenti"
+L["CL_323"] = "WoW Forever non offre più 102 missioni che non ha (quelle di Season of Discovery e alcune mai esistite nel gioco). Tutte le versioni: le correzioni delle missioni di Questie 12.16, e le missioni di scorta non vengono più accettate automaticamente"

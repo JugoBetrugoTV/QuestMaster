@@ -1665,7 +1665,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilité du marqueur à l'arrivée"
 -- ============================================================================
 L["TOUR_NEWS"] = "Nouveautés"
 L["T3_NEWS_TITLE"] = "Nouveautés de cette mise à jour"
-L["T3_NEWS_TEXT"] = "Les QuestMaster Voices se téléchargent pour l'instant sur GitHub - leurs fichiers sont encore trop gros pour Wago. Les liens des packs mènent à la dernière version de chacun"
+L["T3_NEWS_TEXT"] = "Les données de quêtes de WoW Forever passent à QuestieDB 1.1.7 : nouvelles quêtes, environ un cinquième de marques de PNJ en moins là où une créature apparaissait à de nombreux endroits, les premières quêtes de monture dès que vous connaissez Monte (apprenti), \"ON RECHERCHE : Bruuz\" aussi pour l'Alliance, valeurs d'XP et traductions plus récentes"
 L["T3_NEWS_1"] = "Choisissez ce que le guide liste"
 L["T3_NEWS_1_D"] = "Trois interrupteurs sous l'en-tête du guide : à rendre, en cours, à prendre. Dans une capitale, laissez simplement de côté les donneurs de quêtes."
 L["T3_NEWS_2"] = "Trois nouveaux designs"
@@ -1938,7 +1938,7 @@ L["CL_14"] = "Les interrupteurs des réglages grandissent avec les longs textes"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Les voix sur GitHub"
+L["CL_TITLE"] = "Nouvelles données de quêtes"
 L["T3_CL_OLDER"] = "Versions précédentes (en anglais) :"
 L["CL_15"] = "Une petite fenêtre au lancement demande vos idées (Options > Général)"
 
@@ -4397,3 +4397,5 @@ L["CL_318"] = "La liste des polices indique celles d'autres addons et celles qui
 L["CL_319"] = "L'image des QuestMaster Voices et les textes ne citent plus l'ancien site de téléchargement ; l'historique garde qui a signalé un bug, pas où"
 L["CL_320"] = "Les QuestMaster Voices se téléchargent pour l'instant sur GitHub - leurs fichiers sont encore trop gros pour Wago. Les liens des packs mènent à la dernière version de chacun"
 L["CL_321"] = "L'interrupteur Vue focalisée agit désormais aussi dans les designs qui démarrent avec elle : désactivé, il masque là aussi la carte Prochain objectif. Qui n'y a jamais touché garde la carte du design"
+L["CL_322"] = "Les données de quêtes de WoW Forever passent à QuestieDB 1.1.7 : nouvelles quêtes, environ un cinquième de marques de PNJ en moins là où une créature apparaissait à de nombreux endroits, les premières quêtes de monture dès que vous connaissez Monte (apprenti), \"ON RECHERCHE : Bruuz\" aussi pour l'Alliance, valeurs d'XP et traductions plus récentes"
+L["CL_323"] = "WoW Forever ne propose plus 102 quêtes qu'il n'a pas (celles de Season of Discovery et quelques-unes jamais présentes dans le jeu). Toutes les versions : les corrections de quêtes de Questie 12.16, et les quêtes d'escorte ne sont plus acceptées automatiquement"

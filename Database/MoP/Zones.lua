@@ -193,6 +193,7 @@ local AREAS = {
     [288] = 25, -- Azurelode Mine -> Hillsbrad Foothills
     [289] = 25, -- Nethander Stead -> Hillsbrad Foothills
     [290] = 25, -- Dun Garok -> Hillsbrad Foothills
+    [293] = 25, -- Thoradin's Wall -> Hillsbrad Foothills
     [294] = 25, -- Eastern Strand -> Hillsbrad Foothills
     [295] = 25, -- Western Strand -> Hillsbrad Foothills
     [297] = 50, -- Jaguero Isle -> Stranglethorn Vale

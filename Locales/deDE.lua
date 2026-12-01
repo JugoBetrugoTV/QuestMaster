@@ -1610,7 +1610,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Marker-Sichtbarkeit bei Ankunft"
 -- What's new page (2.5.1)
 L["TOUR_NEWS"] = "Neu in diesem Update"
 L["T3_NEWS_TITLE"] = "Das ist neu in diesem Update"
-L["T3_NEWS_TEXT"] = "QuestMaster Voices gibt es vorerst auf GitHub - ihre Dateien sind Wago bisher zu groß. Die Links der Packs führen dort zum neuesten Release jedes Packs"
+L["T3_NEWS_TEXT"] = "Die Questdaten von WoW Forever auf dem Stand von QuestieDB 1.1.7: neue Quests, etwa ein Fünftel weniger NPC-Markierungen, wo eine Kreatur an vielen Stellen stand, die ersten Reittier-Quests sobald du Reiten (Lehrling) kannst, \"GESUCHT: Bruuz\" auch für die Allianz, neuere EP-Werte und Übersetzungen"
 L["T3_NEWS_1"] = "Wähle, was der Guide listet"
 L["T3_NEWS_1_D"] = "Drei Schalter unter der Kopfzeile des Guides: abgeben, in Arbeit, annehmen. In einer Hauptstadt lässt du die Questgeber einfach weg."
 L["T3_NEWS_2"] = "Drei neue Designs"
@@ -1815,7 +1815,7 @@ L["CL_13"] = "Höhe an die Liste angepasst; keine Größenecke bei gesperrtem Fe
 L["CL_14"] = "Schalter in den Einstellungen wachsen mit langen Texten"
 
 -- The version's changelog in the settings, in every language
-L["CL_TITLE"] = "Stimmen auf GitHub"
+L["CL_TITLE"] = "Neue Questdaten"
 L["T3_CL_OLDER"] = "Frühere Versionen (auf Englisch):"
 L["CL_15"] = "Ein kleines Fenster beim Spielstart fragt nach deinen Ideen (Einstellungen > Allgemein)"
 
@@ -4262,3 +4262,5 @@ L["CL_318"] = "Die Schriftliste nennt Schriften aus anderen Addons und solche, d
 L["CL_319"] = "Das Bild der QuestMaster Voices und die Texte nennen die alte Download-Seite nicht mehr; der Änderungsverlauf nennt, wer einen Fehler gemeldet hat, nicht mehr wo"
 L["CL_320"] = "QuestMaster Voices gibt es vorerst auf GitHub - ihre Dateien sind Wago bisher zu groß. Die Links der Packs führen dort zum neuesten Release jedes Packs"
 L["CL_321"] = "Der Schalter Fokus-Ansicht wirkt jetzt auch in den Designs, die damit starten: Aus blendet die Karte Nächstes Ziel auch dort aus. Wer ihn nie angefasst hat, behält die Karte des Designs"
+L["CL_322"] = "Die Questdaten von WoW Forever auf dem Stand von QuestieDB 1.1.7: neue Quests, etwa ein Fünftel weniger NPC-Markierungen, wo eine Kreatur an vielen Stellen stand, die ersten Reittier-Quests sobald du Reiten (Lehrling) kannst, \"GESUCHT: Bruuz\" auch für die Allianz, neuere EP-Werte und Übersetzungen"
+L["CL_323"] = "WoW Forever bietet 102 Quests nicht mehr an, die es dort nicht gibt (die aus Season of Discovery und ein paar, die nie im Spiel waren). Alle Versionen: die Questkorrekturen von Questie 12.16, und Eskortquests werden nicht mehr automatisch angenommen"

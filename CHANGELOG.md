@@ -4,6 +4,28 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.26.0] - 2026-12-01 — "New quest data"
+
+### Changed
+- The author: "look at Questie and QuestieDB - take the newest versions on GitHub". The bundle of 2026-11-28
+  (Questie 12.16.0 + QuestieDB 1.1.7) read from a copy outside the addon (`QUESTIEDB_DIR`, `QUESTIE_DIR`); the
+  folders beside QuestMaster stay as they were.
+- All five database folders re-imported (`import_questiedb.lua`): Forever 6084 -> 6087 quests (84204, 96915, 97449
+  new), NPC places 138089 -> 107153 (598 NPCs thinned by QuestieDB, none lost all its places, so no quest lost a
+  mark); Classic/TBC/Wrath/MoP small row fixes. "WANTED: Bruuz" (92706) no longer Horde-only. The Forever mount
+  quests (Your First Riding Kodo/Raptor/Wolf/...) carry QuestieDB's required spell 33388 (Apprentice Riding), which
+  `QM:CanAcceptQuest` already reads (field 30): shown once the character knows it.
+- Regenerated: ForeverQuests (1827 -> 1830), DynamicFixes (all versions, SoD, Titan), L10n (9 languages),
+  blacklists (Forever +102 quests from Questie 12.16: Season of Discovery's that WoW Forever does not have and
+  "Not in the game" ones; none removed), Zones (Thoradin's Wall -> Hillsbrad Foothills), QuestXP, DropRates,
+  Forever trainers, AutoBlock (+17 escort and event quests from Questie's DisallowedIDs, e.g. The Missing Diplomat,
+  Krol'dok No More!, Zimmix's Great Escape), Titan zhCN.
+- Tools: the generators read `QUESTIE_DIR` / `QUESTIEDB_DIR` when set; `generate_zones.lua` takes `zoneIds.lua`
+  from the folder beside QuestMaster when QuestieDB no longer ships it there (1.1.7 moved it);
+  `generate_titan_l10n.lua` skips the NPC/item/object rows QuestieDB 1.1.7 added to its Titan file (quests only, as
+  before).
+- Tests: test_forever, test_achievements (the new counts).
+
 ## [3.25.0] - 2026-11-30 — "Voices on GitHub"
 
 ### Changed

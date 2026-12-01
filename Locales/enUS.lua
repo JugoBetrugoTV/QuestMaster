@@ -1637,7 +1637,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Marker visibility on arrival"
 -- What's new page (2.5.1)
 L["TOUR_NEWS"] = "What's new"
 L["T3_NEWS_TITLE"] = "What's new in this update"
-L["T3_NEWS_TEXT"] = "QuestMaster Voices download from GitHub for now - their files are too large for Wago so far. The pack links lead to each pack's newest release there"
+L["T3_NEWS_TEXT"] = "WoW Forever's quest data brought up to QuestieDB 1.1.7: new quests, about a fifth fewer NPC marks where one creature stood on many spots, the first mount quests once you know Apprentice Riding, \"WANTED: Bruuz\" for the Alliance too, newer XP values and translations"
 L["T3_NEWS_1"] = "Open the quest log"
 L["T3_NEWS_1_D"] = "Ctrl+click a quest in the tracker to open the quest log with its map. Every click, or never - your choice in the tracker settings."
 L["T3_NEWS_2"] = "Click to complete"
@@ -1842,7 +1842,7 @@ L["CL_13"] = "Height fitted to the list; no sizing corner when locked"
 L["CL_14"] = "Switches in the settings grow with long texts"
 
 -- The version's changelog in the settings, in every language
-L["CL_TITLE"] = "Voices on GitHub"
+L["CL_TITLE"] = "New quest data"
 L["T3_CL_OLDER"] = "Earlier versions (in English):"
 L["CL_15"] = "A small box at game start asks for your ideas (Settings > General)"
 
@@ -4289,3 +4289,5 @@ L["CL_318"] = "The font list names fonts from other addons and fonts that cannot
 L["CL_319"] = "The QuestMaster Voices picture and the texts no longer name the old download site; the change history keeps who reported a bug, not where"
 L["CL_320"] = "QuestMaster Voices download from GitHub for now - their files are too large for Wago so far. The pack links lead to each pack's newest release there"
 L["CL_321"] = "The Focus layout switch now also works in the designs that start with it: off hides the Next goal card there too. Who never touched it keeps the design's card"
+L["CL_322"] = "WoW Forever's quest data brought up to QuestieDB 1.1.7: new quests, about a fifth fewer NPC marks where one creature stood on many spots, the first mount quests once you know Apprentice Riding, \"WANTED: Bruuz\" for the Alliance too, newer XP values and translations"
+L["CL_323"] = "WoW Forever no longer offers 102 quests it does not have (Season of Discovery's and a few that were never in the game). All versions: Questie 12.16's quest fixes, and escort quests are no longer accepted automatically"

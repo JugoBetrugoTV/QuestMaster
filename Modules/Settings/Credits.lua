@@ -543,6 +543,8 @@ function QM:CreateCreditsTab(content)
         "  QuestMaster has moved: downloads and updates on Wago, bug reports and ideas on GitHub or Discord\n\n" ..
         "|cFFFFD700v3.24.1|r |cFF888888- No old download site|r\n" ..
         "  The QuestMaster Voices picture and the texts no longer name the old download site\n\n" ..
+        "|cFFFFD700v3.25.0|r |cFF888888- Voices on GitHub|r\n" ..
+        "  QuestMaster Voices download from GitHub for now; the Focus layout switch also works in the designs that start with it\n\n" ..
         "|cFFFFD700v2.6.3|r |cFF888888- Text on a click|r\n" ..
         "  |cFF00FF00+|r The quest text opens and closes with a click\n" ..
         "  |cFF00FF00+|r Big Navigate and Skip at the foot\n" ..
