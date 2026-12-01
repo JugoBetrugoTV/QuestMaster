@@ -1666,7 +1666,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilidad del marcador al llegar"
 -- ============================================================================
 L["TOUR_NEWS"] = "Novedades"
 L["T3_NEWS_TITLE"] = "Novedades de esta actualización"
-L["T3_NEWS_TEXT"] = "Servicios en el mapa: vendedores de comida para mascotas para cazadores (según lo que come y su nivel) y estaciones de artesanía (yunques, forjas, laboratorios de alquimia de tus profesiones), desactivados hasta que los actives en Opciones > Mapa. Los vendedores de eventos (Festival de Invierno, Halloween, Semana de los Niños, las bebidas de la Feria) solo aparecen mientras dura su evento"
+L["T3_NEWS_TEXT"] = "Vendedores de munición para el arma de tu ranura a distancia: flechas para arco o ballesta, balas para un arma de fuego (ambas sin arma); Wrath añade Terrorshaft Arrow y Frostbite Bullets. Proteger objetos de misión también guarda los objetos que QuestieDB relaciona con una misión de tu registro. Titan Reforged: nombres en chino de sus propios PNJ, objetos y objetos del mundo"
 L["T3_NEWS_1"] = "Elige qué lista la guía"
 L["T3_NEWS_1_D"] = "Tres interruptores bajo el encabezado de la guía: entregar, en curso, aceptar. En una capital, deja fuera a los dadores de misiones."
 L["T3_NEWS_2"] = "Tres diseños nuevos"
@@ -1939,7 +1939,7 @@ L["CL_14"] = "Los interruptores de los ajustes crecen con los textos largos"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Comida de mascota y yunques"
+L["CL_TITLE"] = "Munición para tu arma"
 L["T3_CL_OLDER"] = "Versiones anteriores (en inglés):"
 L["CL_15"] = "Una pequeña ventana al iniciar pide tus ideas (Opciones > General)"
 
@@ -4409,3 +4409,5 @@ L["TOWN_STATIONS"] = "Estaciones de artesanía"
 L["TOWN_STATIONS_DESC"] = "Yunques, forjas y laboratorios de alquimia: solo los que usan tus profesiones."
 L["CL_324"] = "Servicios en el mapa: vendedores de comida para mascotas para cazadores (según lo que come y su nivel) y estaciones de artesanía (yunques, forjas, laboratorios de alquimia de tus profesiones), desactivados hasta que los actives en Opciones > Mapa. Los vendedores de eventos (Festival de Invierno, Halloween, Semana de los Niños, las bebidas de la Feria) solo aparecen mientras dura su evento"
 L["CL_325"] = "Rastreador: orden Última aceptada, y un interruptor que oculta todo el rastreador mientras el ratón no está encima (Opciones > Rastreador, apagado). Una segunda comprobación un segundo después de entregar quita del mapa las misiones que el juego completó con ella"
+L["CL_326"] = "Los datos de WoW Forever de la versión más reciente de QuestieDB (después de 1.1.7): 7 misiones más, adónde ir en \"Blood of My Blood\", \"This Light of Mine\" y \"No Honor Among Thieves\", la red para insectos como botón, valores de PX y traducciones más recientes"
+L["CL_327"] = "Vendedores de munición para el arma de tu ranura a distancia: flechas para arco o ballesta, balas para un arma de fuego (ambas sin arma); Wrath añade Terrorshaft Arrow y Frostbite Bullets. Proteger objetos de misión también guarda los objetos que QuestieDB relaciona con una misión de tu registro. Titan Reforged: nombres en chino de sus propios PNJ, objetos y objetos del mundo"

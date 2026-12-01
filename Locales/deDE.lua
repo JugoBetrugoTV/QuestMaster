@@ -1610,7 +1610,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Marker-Sichtbarkeit bei Ankunft"
 -- What's new page (2.5.1)
 L["TOUR_NEWS"] = "Neu in diesem Update"
 L["T3_NEWS_TITLE"] = "Das ist neu in diesem Update"
-L["T3_NEWS_TEXT"] = "Dienstleister auf der Karte: Futterhändler für Jäger (nach dem, was das Tier frisst, und seiner Stufe) und Handwerksstationen (Ambosse, Schmieden, Alchemielabore für deine Berufe) - beide aus, bis du sie in Einstellungen > Karte einschaltest. Händler von Festen (Winterhauch, Schlotternächte, Kinderwoche, die Getränke des Jahrmarkts) erscheinen nur, solange ihr Fest läuft"
+L["T3_NEWS_TEXT"] = "Munitionshändler für die Waffe im Fernkampfplatz: Pfeile für Bogen oder Armbrust, Kugeln für ein Gewehr (ohne Waffe beide); in Wrath kommen Terrorshaft Arrow und Frostbite Bullets dazu. Questgegenstände schützen hält jetzt auch die Gegenstände, die QuestieDB einer Quest in deinem Log zuordnet. Titan Reforged: chinesische Namen seiner eigenen NPCs, Gegenstände und Objekte"
 L["T3_NEWS_1"] = "Wähle, was der Guide listet"
 L["T3_NEWS_1_D"] = "Drei Schalter unter der Kopfzeile des Guides: abgeben, in Arbeit, annehmen. In einer Hauptstadt lässt du die Questgeber einfach weg."
 L["T3_NEWS_2"] = "Drei neue Designs"
@@ -1815,7 +1815,7 @@ L["CL_13"] = "Höhe an die Liste angepasst; keine Größenecke bei gesperrtem Fe
 L["CL_14"] = "Schalter in den Einstellungen wachsen mit langen Texten"
 
 -- The version's changelog in the settings, in every language
-L["CL_TITLE"] = "Tierfutter und Ambosse"
+L["CL_TITLE"] = "Munition für deine Waffe"
 L["T3_CL_OLDER"] = "Frühere Versionen (auf Englisch):"
 L["CL_15"] = "Ein kleines Fenster beim Spielstart fragt nach deinen Ideen (Einstellungen > Allgemein)"
 
@@ -4273,3 +4273,5 @@ L["TOWN_STATIONS"] = "Handwerksstationen"
 L["TOWN_STATIONS_DESC"] = "Ambosse, Schmieden und Alchemielabore - nur die, an denen deine Berufe arbeiten."
 L["CL_324"] = "Dienstleister auf der Karte: Futterhändler für Jäger (nach dem, was das Tier frisst, und seiner Stufe) und Handwerksstationen (Ambosse, Schmieden, Alchemielabore für deine Berufe) - beide aus, bis du sie in Einstellungen > Karte einschaltest. Händler von Festen (Winterhauch, Schlotternächte, Kinderwoche, die Getränke des Jahrmarkts) erscheinen nur, solange ihr Fest läuft"
 L["CL_325"] = "Tracker: Sortierung Zuletzt angenommen, und ein Schalter, der den ganzen Tracker ausblendet, solange die Maus nicht über ihm ist (Einstellungen > Tracker, aus). Eine zweite Prüfung eine Sekunde nach dem Abgeben nimmt Quests von der Karte, die das Spiel gleich mit abgeschlossen hat"
+L["CL_326"] = "Die Daten von WoW Forever aus dem neuesten Stand von QuestieDB (nach 1.1.7): 7 weitere Quests, wohin es bei \"Blood of My Blood\", \"This Light of Mine\" und \"No Honor Among Thieves\" geht, das Insektennetz als Knopf, neuere EP-Werte und Übersetzungen"
+L["CL_327"] = "Munitionshändler für die Waffe im Fernkampfplatz: Pfeile für Bogen oder Armbrust, Kugeln für ein Gewehr (ohne Waffe beide); in Wrath kommen Terrorshaft Arrow und Frostbite Bullets dazu. Questgegenstände schützen hält jetzt auch die Gegenstände, die QuestieDB einer Quest in deinem Log zuordnet. Titan Reforged: chinesische Namen seiner eigenen NPCs, Gegenstände und Objekte"

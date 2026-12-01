@@ -1515,7 +1515,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilità del segnalino all'arrivo"
 -- ============================================================================
 L["TOUR_NEWS"] = "Novità"
 L["T3_NEWS_TITLE"] = "Novità di questo aggiornamento"
-L["T3_NEWS_TEXT"] = "Servizi sulla mappa: venditori di cibo per famigli per i cacciatori (in base a cosa mangia e al livello) e stazioni di artigianato (incudini, forge, laboratori alchemici delle tue professioni), spenti finché non li attivi in Impostazioni > Mappa. I venditori degli eventi (Vigilia di Grande Inverno, Veglia delle Ombre, Settimana dei Bambini, le bevande della Fiera) compaiono solo durante il loro evento"
+L["T3_NEWS_TEXT"] = "Venditori di munizioni per l'arma nello slot a distanza: frecce per arco o balestra, proiettili per un'arma da fuoco (entrambi senza arma); Wrath aggiunge Terrorshaft Arrow e Frostbite Bullets. Proteggi oggetti delle missioni tiene anche gli oggetti che QuestieDB collega a una missione del tuo registro. Titan Reforged: nomi cinesi dei suoi PNG, oggetti e oggetti del mondo"
 L["T3_NEWS_1"] = "Scegli cosa elenca la guida"
 L["T3_NEWS_1_D"] = "Tre interruttori sotto l'intestazione della guida: consegna, in corso, da accettare. In una capitale, lascia fuori i PNG delle missioni."
 L["T3_NEWS_2"] = "Tre nuovi design"
@@ -1788,7 +1788,7 @@ L["CL_14"] = "Gli interruttori delle impostazioni crescono con i testi lunghi"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Cibo per famigli e incudini"
+L["CL_TITLE"] = "Munizioni per la tua arma"
 L["T3_CL_OLDER"] = "Versioni precedenti (in inglese):"
 L["CL_15"] = "Una piccola finestra all'avvio chiede le tue idee (Impostazioni > Generale)"
 
@@ -4258,3 +4258,5 @@ L["TOWN_STATIONS"] = "Stazioni di artigianato"
 L["TOWN_STATIONS_DESC"] = "Incudini, forge e laboratori alchemici: solo quelli usati dalle tue professioni."
 L["CL_324"] = "Servizi sulla mappa: venditori di cibo per famigli per i cacciatori (in base a cosa mangia e al livello) e stazioni di artigianato (incudini, forge, laboratori alchemici delle tue professioni), spenti finché non li attivi in Impostazioni > Mappa. I venditori degli eventi (Vigilia di Grande Inverno, Veglia delle Ombre, Settimana dei Bambini, le bevande della Fiera) compaiono solo durante il loro evento"
 L["CL_325"] = "Tracker: ordinamento Ultima accettata, e un interruttore che nasconde l'intero tracker finché il mouse non è sopra (Impostazioni > Tracker, spento). Un secondo controllo un secondo dopo una consegna toglie dalla mappa le missioni che il gioco ha completato insieme"
+L["CL_326"] = "I dati di WoW Forever dalla versione più recente di QuestieDB (dopo la 1.1.7): 7 missioni in più, dove andare per \"Blood of My Blood\", \"This Light of Mine\" e \"No Honor Among Thieves\", la rete per insetti come pulsante, valori di PE e traduzioni più recenti"
+L["CL_327"] = "Venditori di munizioni per l'arma nello slot a distanza: frecce per arco o balestra, proiettili per un'arma da fuoco (entrambi senza arma); Wrath aggiunge Terrorshaft Arrow e Frostbite Bullets. Proteggi oggetti delle missioni tiene anche gli oggetti che QuestieDB collega a una missione del tuo registro. Titan Reforged: nomi cinesi dei suoi PNG, oggetti e oggetti del mondo"

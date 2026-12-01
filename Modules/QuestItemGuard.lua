@@ -5,7 +5,9 @@
     the code is QuestMaster's own.
 
     An item a quest in the log still needs - one it asks for, the one it hands
-    out to use, one it requires to be handed in:
+    out to use, one it requires to be handed in, and (3.28.0) one QuestieDB
+    relates to it otherwise (the item data's related quests, field 15: a keg to
+    deliver, a gem to fill):
       sold      at a vendor, the bags are counted when the window opens and after
                 each change; an item that went and stands in the vendor's
                 buyback list brings a question: buy it back? Yes buys it back
@@ -50,6 +52,26 @@ local function AddItem(map, itemId, questId, title)
     list[#list + 1] = {questId = questId, title = title}
 end
 
+-- questId -> {itemId, ...} from the items' related quests (item field 15), built once
+function G:RelatedItems()
+    if self.related then return self.related end
+    local index = {}
+    local items = QM.DB and QM.DB.items
+    if type(items) ~= "table" then return index end
+    for itemId, row in pairs(items) do
+        local quests = type(row) == "table" and row[15]
+        if type(quests) == "table" then
+            for _, questId in ipairs(quests) do
+                local list = index[questId]
+                if not list then list = {}; index[questId] = list end
+                list[#list + 1] = itemId
+            end
+        end
+    end
+    self.related = index
+    return index
+end
+
 -- itemId -> {{questId, title}, ...}
 function G:NeededItems()
     local map = {}
@@ -66,6 +88,9 @@ function G:NeededItems()
             end
             AddItem(map, q.startItem, questId, title)
             for _, id in ipairs(type(q.requiredItems) == "table" and q.requiredItems or {}) do
+                AddItem(map, id, questId, title)
+            end
+            for _, id in ipairs(self:RelatedItems()[questId] or {}) do
                 AddItem(map, id, questId, title)
             end
         end

@@ -1665,7 +1665,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilidade do marcador na chegada"
 -- ============================================================================
 L["TOUR_NEWS"] = "Novidades"
 L["T3_NEWS_TITLE"] = "Novidades desta atualização"
-L["T3_NEWS_TEXT"] = "Serviços no mapa: vendedores de comida de mascote para caçadores (pelo que o mascote come e pelo nível) e estações de criação (bigornas, forjas, laboratórios de alquimia das suas profissões) - desligados até você ativá-los em Configurações > Mapa. Vendedores de eventos (Festival do Inverno, Noturnália, Semana das Crianças, as bebidas da Feira) só aparecem enquanto o evento acontece"
+L["T3_NEWS_TEXT"] = "Vendedores de munição para a arma do seu espaço de longo alcance: flechas para arco ou besta, balas para arma de fogo (ambas sem arma); o Wrath acrescenta Terrorshaft Arrow e Frostbite Bullets. Proteger itens de missão também guarda os itens que o QuestieDB liga a uma missão do seu registro. Titan Reforged: nomes chineses dos seus próprios PNJs, itens e objetos"
 L["T3_NEWS_1"] = "Escolha o que o guia lista"
 L["T3_NEWS_1_D"] = "Três chaves sob o cabeçalho do guia: entregar, em andamento, aceitar. Numa capital, deixe de fora os doadores de missões."
 L["T3_NEWS_2"] = "Três novos designs"
@@ -1938,7 +1938,7 @@ L["CL_14"] = "Os interruptores das configurações crescem com textos longos"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Comida de mascote e bigornas"
+L["CL_TITLE"] = "Munição para sua arma"
 L["T3_CL_OLDER"] = "Versões anteriores (em inglês):"
 L["CL_15"] = "Uma pequena janela ao iniciar pede suas ideias (Opções > Geral)"
 
@@ -4408,3 +4408,5 @@ L["TOWN_STATIONS"] = "Estações de criação"
 L["TOWN_STATIONS_DESC"] = "Bigornas, forjas e laboratórios de alquimia - só os que suas profissões usam."
 L["CL_324"] = "Serviços no mapa: vendedores de comida de mascote para caçadores (pelo que o mascote come e pelo nível) e estações de criação (bigornas, forjas, laboratórios de alquimia das suas profissões) - desligados até você ativá-los em Configurações > Mapa. Vendedores de eventos (Festival do Inverno, Noturnália, Semana das Crianças, as bebidas da Feira) só aparecem enquanto o evento acontece"
 L["CL_325"] = "Rastreador: ordenação Última aceita, e um interruptor que esconde o rastreador inteiro enquanto o mouse não está sobre ele (Configurações > Rastreador, desligado). Uma segunda verificação um segundo após a entrega tira do mapa as missões que o jogo concluiu junto"
+L["CL_326"] = "Os dados do WoW Forever da versão mais recente do QuestieDB (depois da 1.1.7): 7 missões a mais, aonde ir em \"Blood of My Blood\", \"This Light of Mine\" e \"No Honor Among Thieves\", a rede de insetos como botão, valores de XP e traduções mais recentes"
+L["CL_327"] = "Vendedores de munição para a arma do seu espaço de longo alcance: flechas para arco ou besta, balas para arma de fogo (ambas sem arma); o Wrath acrescenta Terrorshaft Arrow e Frostbite Bullets. Proteger itens de missão também guarda os itens que o QuestieDB liga a uma missão do seu registro. Titan Reforged: nomes chineses dos seus próprios PNJs, itens e objetos"

@@ -130,7 +130,16 @@ local REAGENTS = {
 }
 local POISONS_CLASSIC = {5140, 2928, 8924, 5173, 2930, 8923}
 local POISONS_WRATH = {2892}      -- from Wrath on every poison vendor sells every rank
-local AMMO = {11285, 3030, 19316, 2515, 2512, 11284, 19317, 2519, 2516, 3033, 28056, 28053, 28061, 28060}
+-- Ammunition by kind (3.28.0: the vendors of the kind the ranged weapon shoots; Wrath's
+-- Terrorshaft Arrow and Frostbite Bullets added - the data's projectiles sold by the ordinary
+-- ammunition vendors, not the few reputation and badge ones)
+local ARROWS = {2512, 2515, 3030, 11285, 19316, 28053, 28056, 41586}
+local BULLETS = {2516, 2519, 3033, 11284, 19317, 28060, 28061, 41584}
+Town.AMMO = {arrows = ARROWS, bullets = BULLETS}
+-- The weapon's ammunition type in the data (item field 11) and the weapon subclasses
+-- (GetItemInfoInstant) of bows, crossbows and guns
+local AMMO_TYPES = {[2] = "arrows", [3] = "bullets"}
+local RANGED_SUBCLASSES = {[2] = "arrows", [18] = "arrows", [3] = "bullets"}
 local BAGS = {4496, 4497, 4498, 4499, 30744}
 local TRADE_GOODS = {
     14256, 12810, 13463, 8845, 8846, 4234, 3713, 8170, 14341, 4389, 3357, 2453, 13464,
@@ -375,6 +384,38 @@ function Town:SetShown(key, on)
 end
 
 -- ============================================================================
+-- The ranged weapon's ammunition (3.28.0)
+-- ============================================================================
+
+-- "arrows" or "bullets" for the weapon in the ranged slot (18); nil without one, for a thrown
+-- weapon or a wand, or when the game cannot tell yet: then both kinds' vendors
+function Town:AmmoKind()
+    local id = GetInventoryItemID and GetInventoryItemID("player", 18)
+    if type(id) ~= "number" then return nil end
+    local row = QM.DB and QM.DB.items and QM.DB.items[id]
+    local kind = row and AMMO_TYPES[tonumber(row[11]) or 0]
+    if kind then return kind end
+    if GetItemInfoInstant then
+        local ok, _, _, _, _, _, classId, subclassId = pcall(GetItemInfoInstant, id)
+        if ok and classId == 2 then return RANGED_SUBCLASSES[subclassId] end
+    end
+    return nil
+end
+
+-- Another weapon in the ranged slot: the vendors again when the kind changed
+function Town:RangedChanged()
+    if not self.index then return false end
+    local kind = self:AmmoKind() or "both"
+    if kind == self.ammoKind then return false end
+    self:Invalidate()
+    if self:IsShown("ammo") then
+        self:ClearMinimap()
+        self:Refresh()
+    end
+    return true
+end
+
+-- ============================================================================
 -- The hunter's pet: what it eats (3.27.0)
 -- ============================================================================
 
@@ -595,7 +636,11 @@ function Town:CollectIds()
     if classFile == "HUNTER" then Vendors("petfood", {self:PetFoodItems()}, false) end
     Vendors("reagents", {REAGENTS[classFile or ""] or {}}, false)
     Vendors("poisons", {flavor == "Wrath" and POISONS_WRATH or (flavor ~= "MoP" and POISONS_CLASSIC or {})}, false)
-    if flavor ~= "MoP" then Vendors("ammo", {AMMO}, true) end      -- no ammunition from Cataclysm on
+    if flavor ~= "MoP" then                                         -- no ammunition from Cataclysm on
+        local kind = self:AmmoKind()
+        self.ammoKind = kind or "both"
+        Vendors("ammo", kind and {self.AMMO[kind]} or {ARROWS, BULLETS}, true)
+    end
     Vendors("bags", {BAGS}, false)
     Vendors("tradegoods", {TRADE_GOODS}, false)
     Vendors("potions", {POTIONS}, false)
@@ -1077,10 +1122,15 @@ function QM:InitializeTownsfolk()
     if Town.frame or type(CreateFrame) ~= "function" then return end
     local frame = CreateFrame("Frame")
     for _, event in ipairs({"PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA",
-            "UNIT_PET", "UNIT_LEVEL", "PET_UI_UPDATE"}) do
+            "UNIT_PET", "UNIT_LEVEL", "PET_UI_UPDATE", "PLAYER_EQUIPMENT_CHANGED"}) do
         pcall(frame.RegisterEvent, frame, event)
     end
     frame:SetScript("OnEvent", function(_, event, unit)
+        -- 3.28.0: a weapon in the ranged slot (18)
+        if event == "PLAYER_EQUIPMENT_CHANGED" then
+            if unit == 18 then Town:RangedChanged() end
+            return
+        end
         -- 3.27.0: another pet, or the pet a level up: what it eats may have changed
         if event == "UNIT_PET" or event == "UNIT_LEVEL" or event == "PET_UI_UPDATE" then
             if (event == "UNIT_PET" and unit ~= "player") or (event == "UNIT_LEVEL" and unit ~= "pet") then return end

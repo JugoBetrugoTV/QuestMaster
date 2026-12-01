@@ -4,6 +4,32 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.28.0] - 2026-12-01 — "Ammo for your weapon"
+
+### Changed
+- The author: "what else can we take from QuestieDB - do 1-4".
+- WoW Forever's data from QuestieDB's rolling build 1.1.7-dev.3d6ad7a (master of 2026-11-29, the "preview"
+  pre-release's Forever package laid over 1.1.7; the author asked for it): `import_questiedb.lua Forever Forever`
+  - 6087 -> 6094 quests (84197, 84205, 84207, 95818, 97414, 99366, 99367), 4 objects, objective places for
+  79242 "No Honor Among Thieves" and two more, the Bug Catching Net (213562) as a quest's usable item, NPC places
+  107186 -> 106519 (none lost all), quest tags. Regenerated: ForeverQuests (1830 -> 1837), DynamicFixes, L10n,
+  blacklists, Zones, QuestXP (1312 differ from Classic).
+- Ammunition (`Modules/Townsfolk.lua`): the vendors of the kind the weapon in the ranged slot shoots - the data's
+  ammunition type of the weapon (item field 11: 2 arrows, 3 bullets), else the game's weapon subclass (bow,
+  crossbow, gun); no weapon, a thrown one or a wand: both kinds as before. Read again on
+  `PLAYER_EQUIPMENT_CHANGED` for slot 18, drawn again only when the kind changed. Wrath's Terrorshaft Arrow
+  (41586) and Frostbite Bullets (41584) added - the projectiles (item class 6) the ordinary ammunition vendors sell
+  (56 each); the few reputation and badge ones stay out.
+
+### Added
+- Protect quest items (`Modules/QuestItemGuard.lua`) also keeps the items QuestieDB relates to a quest in the log
+  (item field 15, so far unused: on WoW Forever 33 links no objective names, e.g. the Keg of Thunderbrew). The
+  index quest -> items is built once.
+- Titan Reforged's Chinese names of its own NPCs (6), items (5) and objects (1) - new in QuestieDB 1.1.7's Titan
+  file; `generate_titan_l10n.lua` writes them after the quests (an NPC Wrath knows keeps its subtitle).
+- Tests: test_townsfolk (ammunition by weapon), test_questitemguard (related items), test_questiedb_more (the
+  Titan names), test_forever and test_achievements (the new counts).
+
 ## [3.27.0] - 2026-12-01 — "Pet food and anvils"
 
 ### Added

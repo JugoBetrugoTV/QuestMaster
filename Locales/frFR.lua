@@ -1665,7 +1665,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilité du marqueur à l'arrivée"
 -- ============================================================================
 L["TOUR_NEWS"] = "Nouveautés"
 L["T3_NEWS_TITLE"] = "Nouveautés de cette mise à jour"
-L["T3_NEWS_TEXT"] = "Services sur la carte : marchands de nourriture pour familier pour les chasseurs (selon ce qu'il mange et son niveau) et stations d'artisanat (enclumes, forges, laboratoires d'alchimie de vos métiers) - désactivés jusqu'à ce que vous les activiez dans Options > Carte. Les marchands d'événements (Voile d'hiver, Sanssaint, Semaine des enfants, boissons de la Foire) n'apparaissent que pendant leur événement"
+L["T3_NEWS_TEXT"] = "Marchands de munitions pour l'arme de votre emplacement à distance : flèches pour un arc ou une arbalète, balles pour un fusil (les deux sans arme) ; Wrath ajoute Terrorshaft Arrow et Frostbite Bullets. Protéger les objets de quête garde aussi les objets que QuestieDB associe à une quête de votre journal. Titan Reforged : noms chinois de ses propres PNJ, objets et objets du monde"
 L["T3_NEWS_1"] = "Choisissez ce que le guide liste"
 L["T3_NEWS_1_D"] = "Trois interrupteurs sous l'en-tête du guide : à rendre, en cours, à prendre. Dans une capitale, laissez simplement de côté les donneurs de quêtes."
 L["T3_NEWS_2"] = "Trois nouveaux designs"
@@ -1938,7 +1938,7 @@ L["CL_14"] = "Les interrupteurs des réglages grandissent avec les longs textes"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Nourriture de familier et enclumes"
+L["CL_TITLE"] = "Munitions pour votre arme"
 L["T3_CL_OLDER"] = "Versions précédentes (en anglais) :"
 L["CL_15"] = "Une petite fenêtre au lancement demande vos idées (Options > Général)"
 
@@ -4408,3 +4408,5 @@ L["TOWN_STATIONS"] = "Stations d'artisanat"
 L["TOWN_STATIONS_DESC"] = "Enclumes, forges et laboratoires d'alchimie - seulement ceux qu'utilisent vos métiers."
 L["CL_324"] = "Services sur la carte : marchands de nourriture pour familier pour les chasseurs (selon ce qu'il mange et son niveau) et stations d'artisanat (enclumes, forges, laboratoires d'alchimie de vos métiers) - désactivés jusqu'à ce que vous les activiez dans Options > Carte. Les marchands d'événements (Voile d'hiver, Sanssaint, Semaine des enfants, boissons de la Foire) n'apparaissent que pendant leur événement"
 L["CL_325"] = "Suivi : tri Dernière acceptée, et un interrupteur qui fait disparaître tout le suivi tant que la souris n'est pas dessus (Options > Suivi, désactivé). Une seconde vérification une seconde après un rendu retire de la carte les quêtes que le jeu a terminées avec elle"
+L["CL_326"] = "Les données de WoW Forever issues de la dernière version de QuestieDB (après 1.1.7) : 7 quêtes de plus, où aller pour \"Blood of My Blood\", \"This Light of Mine\" et \"No Honor Among Thieves\", le filet à insectes en bouton, valeurs d'XP et traductions plus récentes"
+L["CL_327"] = "Marchands de munitions pour l'arme de votre emplacement à distance : flèches pour un arc ou une arbalète, balles pour un fusil (les deux sans arme) ; Wrath ajoute Terrorshaft Arrow et Frostbite Bullets. Protéger les objets de quête garde aussi les objets que QuestieDB associe à une quête de votre journal. Titan Reforged : noms chinois de ses propres PNJ, objets et objets du monde"

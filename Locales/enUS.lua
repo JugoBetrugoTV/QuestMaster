@@ -1637,7 +1637,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Marker visibility on arrival"
 -- What's new page (2.5.1)
 L["TOUR_NEWS"] = "What's new"
 L["T3_NEWS_TITLE"] = "What's new in this update"
-L["T3_NEWS_TEXT"] = "Map services: pet food vendors for hunters (by what the pet eats and its level) and crafting stations (anvils, forges, alchemy labs for your professions) - both off until switched on in Settings > Map. Event vendors (Winter Veil, Hallow's End, Children's Week, the Faire's drinks) only show while their event runs"
+L["T3_NEWS_TEXT"] = "Ammunition vendors for the weapon in your ranged slot: arrows for a bow or crossbow, bullets for a gun (both without one); Wrath adds Terrorshaft Arrow and Frostbite Bullets. Protect quest items also keeps the items QuestieDB relates to a quest in your log. Titan Reforged: Chinese names of its own NPCs, items and objects"
 L["T3_NEWS_1"] = "Open the quest log"
 L["T3_NEWS_1_D"] = "Ctrl+click a quest in the tracker to open the quest log with its map. Every click, or never - your choice in the tracker settings."
 L["T3_NEWS_2"] = "Click to complete"
@@ -1842,7 +1842,7 @@ L["CL_13"] = "Height fitted to the list; no sizing corner when locked"
 L["CL_14"] = "Switches in the settings grow with long texts"
 
 -- The version's changelog in the settings, in every language
-L["CL_TITLE"] = "Pet food and anvils"
+L["CL_TITLE"] = "Ammo for your weapon"
 L["T3_CL_OLDER"] = "Earlier versions (in English):"
 L["CL_15"] = "A small box at game start asks for your ideas (Settings > General)"
 
@@ -4300,3 +4300,5 @@ L["TOWN_STATIONS"] = "Crafting stations"
 L["TOWN_STATIONS_DESC"] = "Anvils, forges and alchemy labs - only those your professions work at."
 L["CL_324"] = "Map services: pet food vendors for hunters (by what the pet eats and its level) and crafting stations (anvils, forges, alchemy labs for your professions) - both off until switched on in Settings > Map. Event vendors (Winter Veil, Hallow's End, Children's Week, the Faire's drinks) only show while their event runs"
 L["CL_325"] = "Tracker: sort by Latest accepted, and a switch to fade the whole tracker while the mouse is not over it (Settings > Tracker, off). A second look a second after a hand-in takes quests the game completed with it off the map"
+L["CL_326"] = "WoW Forever's data from QuestieDB's newest build (after 1.1.7): 7 more quests, where to go for \"Blood of My Blood\", \"This Light of Mine\" and \"No Honor Among Thieves\", the Bug Catching Net as a button, newer XP values and translations"
+L["CL_327"] = "Ammunition vendors for the weapon in your ranged slot: arrows for a bow or crossbow, bullets for a gun (both without one); Wrath adds Terrorshaft Arrow and Frostbite Bullets. Protect quest items also keeps the items QuestieDB relates to a quest in your log. Titan Reforged: Chinese names of its own NPCs, items and objects"

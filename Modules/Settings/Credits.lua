@@ -547,6 +547,8 @@ function QM:CreateCreditsTab(content)
         "  QuestMaster Voices download from GitHub for now; the Focus layout switch also works in the designs that start with it\n\n" ..
         "|cFFFFD700v3.26.0|r |cFF888888- New quest data|r\n" ..
         "  WoW Forever's quest data from QuestieDB 1.1.7; 102 quests Forever does not have no longer offered\n\n" ..
+        "|cFFFFD700v3.27.0|r |cFF888888- Pet food and anvils|r\n" ..
+        "  Pet food vendors and crafting stations on the map, event vendors only during their event, tracker order Latest accepted, the whole tracker fading\n\n" ..
         "|cFFFFD700v2.6.3|r |cFF888888- Text on a click|r\n" ..
         "  |cFF00FF00+|r The quest text opens and closes with a click\n" ..
         "  |cFF00FF00+|r Big Navigate and Skip at the foot\n" ..
