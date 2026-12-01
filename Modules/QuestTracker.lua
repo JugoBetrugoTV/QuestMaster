@@ -5005,6 +5005,9 @@ QM.TRACKER_SORTS = {
     {key = "level", label = "SORT_LEVEL"},
     {key = "zone", label = "SORT_ZONE"},
     {key = "progress", label = "SORT_PROGRESS"},
+    -- 3.27.0 (Questie 12.15's "By Latest"): the quest taken last first; when each was taken is
+    -- the journal's record (Modules\Journal.lua), a quest it has no date for counts as the oldest
+    {key = "latest", label = "SORT_LATEST"},
 }
 
 function QM:SortName(key)
@@ -5059,6 +5062,17 @@ function QM:TrackerComparator(field)
         compare = function(a, b)
             local shareA, shareB = Share(a), Share(b)
             if shareA ~= shareB then return shareA > shareB end
+            return Nearer(a, b)
+        end
+    elseif sortBy == "latest" then
+        local journal = self.db and self.db.char and self.db.char.journal or {}
+        local function Taken(quest)
+            local entry = quest and quest.id and journal[quest.id]
+            return type(entry) == "table" and tonumber(entry.accepted) or 0
+        end
+        compare = function(a, b)
+            local takenA, takenB = Taken(a), Taken(b)
+            if takenA ~= takenB then return takenA > takenB end
             return Nearer(a, b)
         end
     else

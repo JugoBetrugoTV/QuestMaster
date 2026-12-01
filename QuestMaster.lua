@@ -3324,6 +3324,8 @@ function addon:QUEST_TURNED_IN(event, questId, xpReward, moneyReward)
 
     QM:UntrackQuest(questId)
     ScheduleUpdate()
+    -- 3.27.0: and again in a second, for the quests the game completed with this one
+    if QM.RecheckAfterTurnIn then QM:RecheckAfterTurnIn() end
     -- Then on to the nearest next thing - a follow-up quest too
     QM:NavigateAfterQuestEvent()
 end

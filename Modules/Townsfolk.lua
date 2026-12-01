@@ -20,6 +20,11 @@
     The idea, the NPC flag values per expansion and the food and drink item
     lists come from the Questie project (GPL-3.0, Modules/QuestieMenu and
     QuestieDB's expansion constants); this file is QuestMaster's own code.
+
+    3.27.0 (ideas from Questie 12.12-12.16): vendors of what a hunter's pet eats
+    (Database\<flavor>\PetFood.lua, from QuestieDB), the crafting stations of the
+    player's professions (anvils, forges, alchemy labs - world objects by name), and
+    the vendors of a world event only while it runs.
 ]]
 
 local addonName, QM = ...
@@ -48,10 +53,16 @@ Town.CATEGORIES = {
         classes = {MAGE = true, SHAMAN = true, PRIEST = true, PALADIN = true, DEATHKNIGHT = true, WARLOCK = true, DRUID = true}},
     {key = "poisons",      label = "TOWN_POISONS",      icon = TRACKING .. "poisons",      default = false, classes = {ROGUE = true}},
     {key = "ammo",         label = "TOWN_AMMO",         icon = TRACKING .. "ammunition",   default = false, classes = {HUNTER = true}},
+    -- 3.27.0: what the hunter's pet eats (off until switched on; nothing for other classes)
+    {key = "petfood",      label = "TOWN_PETFOOD",      icon = TRACKING .. "food",         default = false, onlyClass = "HUNTER",
+        desc = "TOWN_PETFOOD_DESC"},
     {key = "bags",         label = "TOWN_BAGS",         icon = "Interface\\Icons\\INV_Misc_Bag_08",        default = false},
     {key = "tradegoods",   label = "TOWN_TRADEGOODS",   icon = "Interface\\Icons\\INV_Fabric_Linen_01",    default = false},
     {key = "potions",      label = "TOWN_POTIONS",      icon = "Interface\\Icons\\INV_Potion_51",          default = false},
     {key = "weaponmaster", label = "TOWN_WEAPONMASTER", icon = "Interface\\Icons\\INV_Sword_04",           default = false},
+    -- 3.27.0: anvils, forges and alchemy labs - those the player's professions work at
+    {key = "stations",     label = "TOWN_STATIONS",     icon = "Interface\\Icons\\Trade_BlackSmithing",    default = false,
+        desc = "TOWN_STATIONS_DESC"},
     {key = "meetingstone", label = "TOWN_MEETINGSTONE", icon = "Interface\\Icons\\INV_Misc_StoneTablet_05", default = true},
     -- Moonwells (Questie's Moonwell.lua): mooncloth, night elf and druid quests
     {key = "moonwell",     label = "TOWN_MOONWELL",     icon = "Interface\\Icons\\INV_Fabric_MoonRag_01", default = false},
@@ -72,7 +83,8 @@ Town.SYMBOLS = {
     bags = {"mark_bag", {0.85, 0.60, 0.35}}, tradegoods = {"svc_crate", {0.85, 0.70, 0.50}},
     potions = {"svc_flask", {1.00, 0.40, 0.60}}, weaponmaster = {"svc_sword", {0.85, 0.90, 1.00}},
     meetingstone = {"svc_stone", {0.60, 0.80, 1.00}}, dungeon = {"svc_door", {1.00, 0.45, 0.30}},
-    moonwell = {"svc_flask", {0.45, 0.75, 1.00}},
+    moonwell = {"svc_flask", {0.45, 0.75, 1.00}}, petfood = {"svc_apple", {0.85, 0.55, 0.30}},
+    stations = {"svc_anvil", {1.00, 0.60, 0.25}},
 }
 -- The medallions (the default look): the picture on its dark disc, the kind's ring around it
 -- (gold, but where one picture serves several kinds - a flask, a bag - another colour)
@@ -84,7 +96,8 @@ Town.MEDALS = {
     ammo = {"medal_arrow"}, bags = {"medal_collect", {0.85, 0.65, 0.40}}, tradegoods = {"medal_crate"},
     potions = {"medal_flask", {1.00, 0.50, 0.70}}, weaponmaster = {"medal_sword"},
     meetingstone = {"medal_stone", {0.55, 0.80, 1.00}}, dungeon = {"medal_door", {1.00, 0.45, 0.30}},
-    moonwell = {"medal_flask", {0.45, 0.75, 1.00}},
+    moonwell = {"medal_flask", {0.45, 0.75, 1.00}}, petfood = {"medal_apple", {0.85, 0.55, 0.30}},
+    stations = {"medal_anvil", {1.00, 0.55, 0.25}},
 }
 Town.BY_KEY = {}
 for _, c in ipairs(Town.CATEGORIES) do Town.BY_KEY[c.key] = c end
@@ -158,6 +171,43 @@ for _, objectId in ipairs({19549, 19550, 19551, 19552, 20806, 148501, 174795, 17
     MOONWELLS[objectId] = true
 end
 Town.MOONWELLS = MOONWELLS
+
+-- The crafting stations: world objects by their (English) name, and the professions that
+-- work at each (Questie's ProfessionStations: blacksmiths and engineers at an anvil, and
+-- jewelcrafters from Cataclysm on; miners at a forge, and engineers and jewelcrafters from
+-- TBC on; alchemists at an alchemy lab up to TBC)
+Town.STATIONS = {
+    ["Anvil"] = "anvil", ["Forge"] = "forge", ["Alchemy Lab"] = "alchemylab",
+}
+function Town.StationProfessions(station, flavor)
+    local classic = flavor == nil or flavor == "Classic"
+    if station == "anvil" then
+        return flavor == "MoP" and {"blacksmithing", "engineering", "jewelcrafting"} or {"blacksmithing", "engineering"}
+    elseif station == "forge" then
+        return classic and {"mining"} or {"mining", "engineering", "jewelcrafting"}
+    elseif station == "alchemylab" then
+        return (classic or flavor == "TBC") and {"alchemy"} or nil
+    end
+    return nil
+end
+
+-- The vendors of a world event, hidden while it does not run (Questie 12.13: the Smokywood
+-- Pastures, Hallow's End, Children's Week and the Faire's drink vendors; names as
+-- Modules\Events.lua knows the events)
+Town.EVENT_VENDORS = {}
+for event, npcs in pairs({
+    ["Winter Veil"] = {13418, 13420, 13429, 13430, 13431, 13432, 13433, 13434, 13435, 13436,
+        14961, 14962, 14963, 14964, 15124, 15125, 15732},
+    ["Hallow's End"] = {15353, 15354},
+    ["Children's Week"] = {14480, 14481},
+    ["Darkmoon Faire"] = {14844},
+}) do
+    for _, npcId in ipairs(npcs) do Town.EVENT_VENDORS[npcId] = event end
+end
+
+-- A pet refuses food far below its level (Questie: 30 levels, as Feed-O-Matic and
+-- TrinityCore have it)
+Town.PET_REFUSES_BELOW = 30
 
 -- The database's (English) trainer titles for each class
 local CLASS_TITLES = {
@@ -267,8 +317,27 @@ function Town:KnownProfessions()
     return set
 end
 
--- A point that the profession choices leave out
+-- A crafting station none of the player's professions works at. Professions the game cannot
+-- tell (the skill list not loaded) count as known: a station is never hidden on a guess.
+local function StationFiltered(point)
+    local professions = point.station and Town.StationProfessions(point.station,
+        (QM.DB and QM.DB.dataFlavor) or (QMData and QMData.dataFlavor))
+    if not professions then return true end
+    local known = Town:KnownProfessions()
+    for _, profession in ipairs(professions) do
+        if known[profession] ~= nil then return false end
+    end
+    return true
+end
+
+-- A point that the profession choices leave out, or an event's vendor while the event
+-- does not run
 local function Filtered(point)
+    if point.event then
+        local events = QM.Events
+        if events and events.IsRunning and not events:IsRunning(point.event) then return true end
+    end
+    if point.key == "stations" then return StationFiltered(point) end
     if point.key ~= "profession" then return false end
     local wanted = Town:ProfessionFilter()
     if wanted ~= nil and point.profession ~= wanted then return true end
@@ -280,6 +349,13 @@ local function Filtered(point)
         if state == nil then return true end        -- not learned
     end
     return false
+end
+
+-- A kind for this character at all (pet food: hunters only)
+function Town:IsForPlayer(c)
+    if not c.onlyClass then return true end
+    local classFile = UnitClass and select(2, UnitClass("player"))
+    return classFile == c.onlyClass
 end
 
 function Town:IsShown(key)
@@ -296,6 +372,102 @@ end
 function Town:SetShown(key, on)
     Settings().show[key] = on and true or false
     self:Refresh()
+end
+
+-- ============================================================================
+-- The hunter's pet: what it eats (3.27.0)
+-- ============================================================================
+
+local function PetFoodData() return QMData and QMData.petFood end
+
+-- A number the game answers that may be read (WoW Forever can answer with a secret value)
+local function Plain(value)
+    if issecretvalue and issecretvalue(value) then return nil end
+    return value
+end
+
+-- The food types of the pet that is out, and its level; nil when no hunter pet is out or the
+-- game says nothing. The game's own answer first, the family's table when that is empty.
+function Town:ReadPet()
+    local data = PetFoodData()
+    if not data then return nil end
+    if not (HasPetUI and select(2, HasPetUI())) then return nil end
+    local types, seen = {}, {}
+    local function Take(foodType)
+        if foodType and not seen[foodType] then seen[foodType] = true; types[#types + 1] = foodType end
+    end
+    local names
+    if C_PetInfo and C_PetInfo.GetPetFoodTypes then
+        local ok, list = pcall(C_PetInfo.GetPetFoodTypes)
+        names = ok and type(list) == "table" and list or nil
+    elseif GetPetFoodTypes then
+        names = {pcall(GetPetFoodTypes)}
+        if table.remove(names, 1) ~= true then names = nil end
+    end
+    for _, name in ipairs(names or {}) do
+        if type(Plain(name)) == "string" then Take(data.names[name]) end
+    end
+    if #types == 0 and UnitCreatureFamily then
+        local ok, _, family = pcall(UnitCreatureFamily, "pet")
+        family = ok and Plain(family) or nil
+        for _, foodType in ipairs(type(family) == "number" and data.families[family] or {}) do Take(foodType) end
+    end
+    if #types == 0 then return nil end
+    table.sort(types)
+    local level = UnitLevel and Plain(UnitLevel("pet"))
+    return types, type(level) == "number" and level or 0
+end
+
+-- The pet's diet as remembered for this character: the last pet that was out (a dismissed or
+-- stabled pet keeps its vendors on the map). Nothing known yet: every food type, no level.
+function Town:PetDiet()
+    local char = QM.db and QM.db.char
+    local saved = char and char.petDiet
+    if type(saved) == "table" and type(saved.types) == "table" and #saved.types > 0 then
+        return saved.types, tonumber(saved.level) or 0
+    end
+    local all = {}
+    for foodType in pairs((PetFoodData() or {}).items or {}) do all[#all + 1] = foodType end
+    table.sort(all)
+    return all, 0
+end
+
+-- The pet may have changed: remember its diet, and draw again when that changed
+function Town:PetChanged()
+    local types, level = self:ReadPet()
+    if not types then return false end
+    local char = QM.db and QM.db.char
+    if not char then return false end
+    local before = char.petDiet
+    local same = type(before) == "table" and before.level == level and type(before.types) == "table"
+        and table.concat(before.types, ",") == table.concat(types, ",")
+    if same then return false end
+    char.petDiet = {types = types, level = level}
+    if self:IsShown("petfood") then
+        self:Invalidate()
+        self:ClearMinimap()
+        self:Refresh()
+    end
+    return true
+end
+
+-- The food the pet eats and will not refuse, that the player may buy
+function Town:PetFoodItems()
+    local data, DB = PetFoodData(), QM.DB
+    local list = {}
+    if not (data and DB and DB.items) then return list end
+    local types, petLevel = self:PetDiet()
+    local playerLevel = UnitLevel and UnitLevel("player") or 1
+    for _, foodType in ipairs(types) do
+        for _, itemId in ipairs(data.items[foodType] or {}) do
+            local row = DB.items[itemId]
+            local itemLevel, need = row and tonumber(row[9]), row and tonumber(row[10]) or 0
+            if itemLevel and itemLevel + self.PET_REFUSES_BELOW > petLevel and need <= playerLevel then
+                list[#list + 1] = itemId
+            end
+        end
+    end
+    return list
 end
 
 -- ============================================================================
@@ -420,6 +592,7 @@ function Town:CollectIds()
     end
     local flavor = (DB and DB.dataFlavor) or (QMData and QMData.dataFlavor)
     Vendors("food", {FOOD, DRINK}, true)
+    if classFile == "HUNTER" then Vendors("petfood", {self:PetFoodItems()}, false) end
     Vendors("reagents", {REAGENTS[classFile or ""] or {}}, false)
     Vendors("poisons", {flavor == "Wrath" and POISONS_WRATH or (flavor ~= "MoP" and POISONS_CLASSIC or {})}, false)
     if flavor ~= "MoP" then Vendors("ammo", {AMMO}, true) end      -- no ammunition from Cataclysm on
@@ -493,22 +666,30 @@ function Town:Build()
                         DB.NPCSubName and DB:NPCSubName(npcId, c[14]) or c[14], false,
                         key == "profession" and professionOf[npcId] or nil)
                     if point and key == "profession" then point.profession = professionOf[npcId] end
+                    if point and self.EVENT_VENDORS[npcId] then point.event = self.EVENT_VENDORS[npcId] end
                 end
             end
         end
     end
     local mailboxFaction, myLetter = DB.mailboxFaction or {}, PlayerFactionLetter()
     for objectId, o in pairs(DB.objects or {}) do
+        local station = self.STATIONS[o[1]]
         local kind = (o[1] == "Mailbox" and "mailbox") or (o[1] == "Meeting Stone" and "meetingstone")
-            or (MOONWELLS[objectId] and "moonwell") or nil
+            or (MOONWELLS[objectId] and "moonwell") or (station and "stations") or nil
         -- the other faction's mailbox (one of a neutral character's: kept)
         if kind == "mailbox" and myLetter and mailboxFaction[objectId] and mailboxFaction[objectId] ~= myLetter then kind = nil end
         if kind then
             -- A meeting stone says which dungeon it is for and the levels
             local stone = kind == "meetingstone" and QM.MeetingStones and QM.MeetingStones[objectId]
             local title = stone and string.format("%s (%s)", stone[1], stone[2]) or nil
+            -- a station keeps its name (several kinds share the one switch); two
+            -- stations of a kind side by side are one symbol, an anvil beside a forge two
+            local name = station and (DB.ObjectName and DB:ObjectName(objectId, o[1]) or o[1]) or nil
             for _, loc in ipairs(DB:GetObjectSpawnLocations(objectId) or {}) do
-                if loc.x >= 0 and loc.y >= 0 then Add(kind, loc, objectId, nil, title, true) end
+                if loc.x >= 0 and loc.y >= 0 then
+                    local point = Add(kind, loc, objectId, name, title, true, station)
+                    if point and station then point.station = station end
+                end
             end
         end
     end
@@ -566,7 +747,7 @@ function Town:Nearest(key)
 end
 
 local function PointName(point)
-    if point.isObject then return L[Town.BY_KEY[point.key].label] end
+    if point.isObject then return point.name or L[Town.BY_KEY[point.key].label] end
     return point.name or L[Town.BY_KEY[point.key].label]
 end
 
@@ -895,15 +1076,24 @@ end
 function QM:InitializeTownsfolk()
     if Town.frame or type(CreateFrame) ~= "function" then return end
     local frame = CreateFrame("Frame")
-    for _, event in ipairs({"PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA"}) do
+    for _, event in ipairs({"PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA",
+            "UNIT_PET", "UNIT_LEVEL", "PET_UI_UPDATE"}) do
         pcall(frame.RegisterEvent, frame, event)
     end
-    frame:SetScript("OnEvent", function(_, event)
+    frame:SetScript("OnEvent", function(_, event, unit)
+        -- 3.27.0: another pet, or the pet a level up: what it eats may have changed
+        if event == "UNIT_PET" or event == "UNIT_LEVEL" or event == "PET_UI_UPDATE" then
+            if (event == "UNIT_PET" and unit ~= "player") or (event == "UNIT_LEVEL" and unit ~= "pet") then return end
+            Town:PetChanged()
+            return
+        end
         if event == "PLAYER_LEVEL_UP" then
             -- Food changes with the level
             Town:Invalidate()
             Town:ClearMinimap()
         end
+        -- the pet that is out at login (or after a loading screen)
+        if event == "PLAYER_ENTERING_WORLD" then Town:PetChanged() end
         Town.nextMinimap = 0
         Town.lastMiniX = nil
     end)

@@ -1610,7 +1610,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Marker-Sichtbarkeit bei Ankunft"
 -- What's new page (2.5.1)
 L["TOUR_NEWS"] = "Neu in diesem Update"
 L["T3_NEWS_TITLE"] = "Das ist neu in diesem Update"
-L["T3_NEWS_TEXT"] = "Die Questdaten von WoW Forever auf dem Stand von QuestieDB 1.1.7: neue Quests, etwa ein Fünftel weniger NPC-Markierungen, wo eine Kreatur an vielen Stellen stand, die ersten Reittier-Quests sobald du Reiten (Lehrling) kannst, \"GESUCHT: Bruuz\" auch für die Allianz, neuere EP-Werte und Übersetzungen"
+L["T3_NEWS_TEXT"] = "Dienstleister auf der Karte: Futterhändler für Jäger (nach dem, was das Tier frisst, und seiner Stufe) und Handwerksstationen (Ambosse, Schmieden, Alchemielabore für deine Berufe) - beide aus, bis du sie in Einstellungen > Karte einschaltest. Händler von Festen (Winterhauch, Schlotternächte, Kinderwoche, die Getränke des Jahrmarkts) erscheinen nur, solange ihr Fest läuft"
 L["T3_NEWS_1"] = "Wähle, was der Guide listet"
 L["T3_NEWS_1_D"] = "Drei Schalter unter der Kopfzeile des Guides: abgeben, in Arbeit, annehmen. In einer Hauptstadt lässt du die Questgeber einfach weg."
 L["T3_NEWS_2"] = "Drei neue Designs"
@@ -1815,7 +1815,7 @@ L["CL_13"] = "Höhe an die Liste angepasst; keine Größenecke bei gesperrtem Fe
 L["CL_14"] = "Schalter in den Einstellungen wachsen mit langen Texten"
 
 -- The version's changelog in the settings, in every language
-L["CL_TITLE"] = "Neue Questdaten"
+L["CL_TITLE"] = "Tierfutter und Ambosse"
 L["T3_CL_OLDER"] = "Frühere Versionen (auf Englisch):"
 L["CL_15"] = "Ein kleines Fenster beim Spielstart fragt nach deinen Ideen (Einstellungen > Allgemein)"
 
@@ -4264,3 +4264,12 @@ L["CL_320"] = "QuestMaster Voices gibt es vorerst auf GitHub - ihre Dateien sind
 L["CL_321"] = "Der Schalter Fokus-Ansicht wirkt jetzt auch in den Designs, die damit starten: Aus blendet die Karte Nächstes Ziel auch dort aus. Wer ihn nie angefasst hat, behält die Karte des Designs"
 L["CL_322"] = "Die Questdaten von WoW Forever auf dem Stand von QuestieDB 1.1.7: neue Quests, etwa ein Fünftel weniger NPC-Markierungen, wo eine Kreatur an vielen Stellen stand, die ersten Reittier-Quests sobald du Reiten (Lehrling) kannst, \"GESUCHT: Bruuz\" auch für die Allianz, neuere EP-Werte und Übersetzungen"
 L["CL_323"] = "WoW Forever bietet 102 Quests nicht mehr an, die es dort nicht gibt (die aus Season of Discovery und ein paar, die nie im Spiel waren). Alle Versionen: die Questkorrekturen von Questie 12.16, und Eskortquests werden nicht mehr automatisch angenommen"
+L["SORT_LATEST"] = "Zuletzt angenommen"
+L["TRACKER_FADE_ALL"] = "Ganzer Tracker nur unter der Maus"
+L["TRACKER_FADE_ALL_DESC"] = "Der Tracker blendet ganz aus, solange die Maus nicht über ihm ist; fahr mit der Maus an seine Stelle und er kommt zurück."
+L["TOWN_PETFOOD"] = "Tierfutter"
+L["TOWN_PETFOOD_DESC"] = "Händler, die Futter verkaufen, das dein Tier frisst und für seine Stufe nicht verweigert. Ruf dein Tier einmal, damit QuestMaster weiß, was es frisst; bis dahin zählt jedes Futter."
+L["TOWN_STATIONS"] = "Handwerksstationen"
+L["TOWN_STATIONS_DESC"] = "Ambosse, Schmieden und Alchemielabore - nur die, an denen deine Berufe arbeiten."
+L["CL_324"] = "Dienstleister auf der Karte: Futterhändler für Jäger (nach dem, was das Tier frisst, und seiner Stufe) und Handwerksstationen (Ambosse, Schmieden, Alchemielabore für deine Berufe) - beide aus, bis du sie in Einstellungen > Karte einschaltest. Händler von Festen (Winterhauch, Schlotternächte, Kinderwoche, die Getränke des Jahrmarkts) erscheinen nur, solange ihr Fest läuft"
+L["CL_325"] = "Tracker: Sortierung Zuletzt angenommen, und ein Schalter, der den ganzen Tracker ausblendet, solange die Maus nicht über ihm ist (Einstellungen > Tracker, aus). Eine zweite Prüfung eine Sekunde nach dem Abgeben nimmt Quests von der Karte, die das Spiel gleich mit abgeschlossen hat"

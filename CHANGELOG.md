@@ -4,6 +4,45 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.27.0] - 2026-12-01 — "Pet food and anvils"
+
+### Added
+- The author: the ideas from Questie 12.7-12.16 that QuestMaster did not have yet (ideas only, own code).
+- Services on the map (`Modules/Townsfolk.lua`, Settings > Map), both new kinds off until switched on:
+  - **Pet food** (`petfood`, hunters only - the switch and the "nearest" entry show for hunters alone): vendors of
+    food the pet eats and does not refuse. New `Database/<Classic|TBC|Wrath|Forever>/PetFood.lua` by the new
+    `Tools/generate_petfood.lua` from QuestieDB 1.1.7's pet food tables (items by food type, food types by
+    creature family, the food type names in every language); none for Mists (no pet happiness). The diet:
+    `GetPetFoodTypes` / `C_PetInfo.GetPetFoodTypes` names, else the family (`UnitCreatureFamily`'s ID) - remembered
+    per character (`char.petDiet`), so a dismissed pet keeps its vendors; never known yet: every food type.
+    Food more than 30 levels below the pet (Questie's number) and food the player may not buy yet are left out.
+    Read again on `UNIT_PET`, the pet's `UNIT_LEVEL`, `PET_UI_UPDATE` and entering the world; the symbols are
+    drawn again only when the diet changed.
+  - **Crafting stations** (`stations`): anvils, forges and alchemy labs - world objects by their name, one switch,
+    each with its own name in the tooltip. Shown only where one of the player's professions works (Questie's
+    ProfessionStations: anvil = blacksmithing, engineering, and jewelcrafting on Mists; forge = mining, and
+    engineering and jewelcrafting from TBC on; alchemy lab = alchemy up to TBC). A profession the game cannot tell
+    counts as known. Cooking fires are left out: the data's hundreds of campfires are mostly decoration.
+- The tracker's order **Latest accepted** (`sortBy = "latest"`, Questie 12.15): when each quest was taken is the
+  journal's record (`char.journal[id].accepted`), a quest without one counts as the oldest; turned round as the
+  others. In the view menu and Settings > Tracker.
+- **The whole tracker only under the mouse** (`tracker.fadeTracker`, Questie 12.16, off): the window fades out
+  completely with the mouse elsewhere and comes back over its place (`Modules/TrackerExtras.lua`). A fight that
+  made the window invisible keeps it so; switched off, the window is whole at once.
+
+### Changed
+- An event's vendors only show while the event runs (Questie 12.13): Winter Veil's Smokywood Pastures (17), Hallow's
+  End (2), Children's Week (2) and the Faire's drink vendor - `Town.EVENT_VENDORS`, asked of `QM.Events:IsRunning`
+  at each drawing. Without an event calendar nothing is hidden.
+
+### Fixed
+- Quests the game completes together with a turned in one (the other versions of "Call of Earth", Questie 12.15):
+  the game marks them a moment after the hand-in, and the quest offers worked out at the hand-in still showed
+  them for up to a minute. `QM:RecheckAfterTurnIn()` works them out again a second later (once per burst):
+  the offers' cache, the guide's scan, the map.
+- Tests: test_townsfolk (pet food, stations, event vendors), test_patrols (the fifth order), test_reports (the
+  whole tracker fading, the second look after a hand-in).
+
 ## [3.26.0] - 2026-12-01 — "New quest data"
 
 ### Changed

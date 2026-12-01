@@ -403,6 +403,10 @@ function QM:CreateTrackerTab(content)
     cy = CreateToggle(card.content, cy, L["TRACKER_FADE_FOLD"], L["TRACKER_FADE_DESC"],
         function() return T.fadeFoldButtons == true end,
         function(v) T.fadeFoldButtons = v; ExtrasChanged() end)
+    -- 3.27.0: the whole window, not only its buttons
+    cy = CreateToggle(card.content, cy, L["TRACKER_FADE_ALL"], L["TRACKER_FADE_ALL_DESC"],
+        function() return T.fadeTracker == true end,
+        function(v) T.fadeTracker = v; ExtrasChanged() end)
     cy = CreateToggle(card.content, cy, L["TRACKER_DOCK_DURABILITY"], L["TRACKER_DOCK_DURABILITY_DESC"],
         function() return T.dockDurability == true end,
         function(v) T.dockDurability = v; ExtrasChanged() end)

@@ -1515,7 +1515,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilità del segnalino all'arrivo"
 -- ============================================================================
 L["TOUR_NEWS"] = "Novità"
 L["T3_NEWS_TITLE"] = "Novità di questo aggiornamento"
-L["T3_NEWS_TEXT"] = "I dati delle missioni di WoW Forever passano a QuestieDB 1.1.7: nuove missioni, circa un quinto in meno di segni dei PNG dove una creatura stava in molti punti, le prime missioni delle cavalcature appena conosci Equitazione (apprendista), \"WANTED: Bruuz\" anche per l'Alleanza, valori di PE e traduzioni più recenti"
+L["T3_NEWS_TEXT"] = "Servizi sulla mappa: venditori di cibo per famigli per i cacciatori (in base a cosa mangia e al livello) e stazioni di artigianato (incudini, forge, laboratori alchemici delle tue professioni), spenti finché non li attivi in Impostazioni > Mappa. I venditori degli eventi (Vigilia di Grande Inverno, Veglia delle Ombre, Settimana dei Bambini, le bevande della Fiera) compaiono solo durante il loro evento"
 L["T3_NEWS_1"] = "Scegli cosa elenca la guida"
 L["T3_NEWS_1_D"] = "Tre interruttori sotto l'intestazione della guida: consegna, in corso, da accettare. In una capitale, lascia fuori i PNG delle missioni."
 L["T3_NEWS_2"] = "Tre nuovi design"
@@ -1788,7 +1788,7 @@ L["CL_14"] = "Gli interruttori delle impostazioni crescono con i testi lunghi"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Nuovi dati delle missioni"
+L["CL_TITLE"] = "Cibo per famigli e incudini"
 L["T3_CL_OLDER"] = "Versioni precedenti (in inglese):"
 L["CL_15"] = "Una piccola finestra all'avvio chiede le tue idee (Impostazioni > Generale)"
 
@@ -4249,3 +4249,12 @@ L["CL_320"] = "Le QuestMaster Voices per ora si scaricano da GitHub: i loro file
 L["CL_321"] = "L'interruttore Vista a fuoco ora funziona anche nei design che partono con essa: spento nasconde anche lì la scheda Prossimo obiettivo. Chi non l'ha mai toccato mantiene la scheda del design"
 L["CL_322"] = "I dati delle missioni di WoW Forever passano a QuestieDB 1.1.7: nuove missioni, circa un quinto in meno di segni dei PNG dove una creatura stava in molti punti, le prime missioni delle cavalcature appena conosci Equitazione (apprendista), \"WANTED: Bruuz\" anche per l'Alleanza, valori di PE e traduzioni più recenti"
 L["CL_323"] = "WoW Forever non offre più 102 missioni che non ha (quelle di Season of Discovery e alcune mai esistite nel gioco). Tutte le versioni: le correzioni delle missioni di Questie 12.16, e le missioni di scorta non vengono più accettate automaticamente"
+L["SORT_LATEST"] = "Ultima accettata"
+L["TRACKER_FADE_ALL"] = "L'intero tracker solo sotto il mouse"
+L["TRACKER_FADE_ALL_DESC"] = "Il tracker scompare del tutto finché il mouse non è sopra; passa il mouse sul suo posto e ritorna."
+L["TOWN_PETFOOD"] = "Cibo per famiglio"
+L["TOWN_PETFOOD_DESC"] = "Venditori di cibo che il tuo famiglio mangia e non rifiuta per il suo livello. Evoca il famiglio una volta perché QuestMaster sappia cosa mangia; fino ad allora conta ogni cibo."
+L["TOWN_STATIONS"] = "Stazioni di artigianato"
+L["TOWN_STATIONS_DESC"] = "Incudini, forge e laboratori alchemici: solo quelli usati dalle tue professioni."
+L["CL_324"] = "Servizi sulla mappa: venditori di cibo per famigli per i cacciatori (in base a cosa mangia e al livello) e stazioni di artigianato (incudini, forge, laboratori alchemici delle tue professioni), spenti finché non li attivi in Impostazioni > Mappa. I venditori degli eventi (Vigilia di Grande Inverno, Veglia delle Ombre, Settimana dei Bambini, le bevande della Fiera) compaiono solo durante il loro evento"
+L["CL_325"] = "Tracker: ordinamento Ultima accettata, e un interruttore che nasconde l'intero tracker finché il mouse non è sopra (Impostazioni > Tracker, spento). Un secondo controllo un secondo dopo una consegna toglie dalla mappa le missioni che il gioco ha completato insieme"

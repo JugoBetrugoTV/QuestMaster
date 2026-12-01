@@ -1665,7 +1665,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilidade do marcador na chegada"
 -- ============================================================================
 L["TOUR_NEWS"] = "Novidades"
 L["T3_NEWS_TITLE"] = "Novidades desta atualização"
-L["T3_NEWS_TEXT"] = "Os dados de missões do WoW Forever passam para o QuestieDB 1.1.7: missões novas, cerca de um quinto a menos de marcas de PNJ onde uma criatura aparecia em muitos lugares, as primeiras missões de montaria assim que você conhece Montaria (aprendiz), \"PROCURA-SE: Bruuz\" também para a Aliança, valores de XP e traduções mais recentes"
+L["T3_NEWS_TEXT"] = "Serviços no mapa: vendedores de comida de mascote para caçadores (pelo que o mascote come e pelo nível) e estações de criação (bigornas, forjas, laboratórios de alquimia das suas profissões) - desligados até você ativá-los em Configurações > Mapa. Vendedores de eventos (Festival do Inverno, Noturnália, Semana das Crianças, as bebidas da Feira) só aparecem enquanto o evento acontece"
 L["T3_NEWS_1"] = "Escolha o que o guia lista"
 L["T3_NEWS_1_D"] = "Três chaves sob o cabeçalho do guia: entregar, em andamento, aceitar. Numa capital, deixe de fora os doadores de missões."
 L["T3_NEWS_2"] = "Três novos designs"
@@ -1938,7 +1938,7 @@ L["CL_14"] = "Os interruptores das configurações crescem com textos longos"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Novos dados de missões"
+L["CL_TITLE"] = "Comida de mascote e bigornas"
 L["T3_CL_OLDER"] = "Versões anteriores (em inglês):"
 L["CL_15"] = "Uma pequena janela ao iniciar pede suas ideias (Opções > Geral)"
 
@@ -4399,3 +4399,12 @@ L["CL_320"] = "As QuestMaster Voices são baixadas do GitHub por enquanto: seus 
 L["CL_321"] = "O interruptor Visão de foco agora também funciona nos designs que começam com ela: desligado esconde ali também o cartão Próximo objetivo. Quem nunca mexeu nele mantém o cartão do design"
 L["CL_322"] = "Os dados de missões do WoW Forever passam para o QuestieDB 1.1.7: missões novas, cerca de um quinto a menos de marcas de PNJ onde uma criatura aparecia em muitos lugares, as primeiras missões de montaria assim que você conhece Montaria (aprendiz), \"PROCURA-SE: Bruuz\" também para a Aliança, valores de XP e traduções mais recentes"
 L["CL_323"] = "O WoW Forever não oferece mais 102 missões que não tem (as de Season of Discovery e algumas que nunca estiveram no jogo). Todas as versões: as correções de missões do Questie 12.16, e as missões de escolta não são mais aceitas automaticamente"
+L["SORT_LATEST"] = "Última aceita"
+L["TRACKER_FADE_ALL"] = "Rastreador inteiro só sob o mouse"
+L["TRACKER_FADE_ALL_DESC"] = "O rastreador some por completo enquanto o mouse não está sobre ele; passe o mouse no lugar dele e ele volta."
+L["TOWN_PETFOOD"] = "Comida de mascote"
+L["TOWN_PETFOOD_DESC"] = "Vendedores de comida que seu mascote come e não recusa pelo nível dele. Invoque o mascote uma vez para o QuestMaster saber o que ele come; até lá vale qualquer comida."
+L["TOWN_STATIONS"] = "Estações de criação"
+L["TOWN_STATIONS_DESC"] = "Bigornas, forjas e laboratórios de alquimia - só os que suas profissões usam."
+L["CL_324"] = "Serviços no mapa: vendedores de comida de mascote para caçadores (pelo que o mascote come e pelo nível) e estações de criação (bigornas, forjas, laboratórios de alquimia das suas profissões) - desligados até você ativá-los em Configurações > Mapa. Vendedores de eventos (Festival do Inverno, Noturnália, Semana das Crianças, as bebidas da Feira) só aparecem enquanto o evento acontece"
+L["CL_325"] = "Rastreador: ordenação Última aceita, e um interruptor que esconde o rastreador inteiro enquanto o mouse não está sobre ele (Configurações > Rastreador, desligado). Uma segunda verificação um segundo após a entrega tira do mapa as missões que o jogo concluiu junto"

@@ -11,7 +11,9 @@
                 when it is on and a pack is there (Modules\Voice.lua, 2.48.0).
     Fading      the quest item buttons and the fold buttons of the rows only
                 show while the mouse is over the tracker (Questie:
-                trackerFadeQuestItemButtons, trackerFadeMinMaxButtons).
+                trackerFadeQuestItemButtons, trackerFadeMinMaxButtons); since
+                3.27.0 also the whole tracker (Questie 12.16: fully fade the
+                tracker) - the mouse over its place brings it back.
     Durability  the game's armour figure (shown when gear is damaged) docked
                 beside the tracker (Questie: stickyDurabilityFrame).
     All three are switched in Settings > Tracker; the fading and the docking are
@@ -226,7 +228,14 @@ function Extras.ApplyAlpha(rows, alpha)
     end
 end
 
--- Every few hundredths of a second while either switch is on: towards 1 with the
+-- The whole window at an alpha (3.27.0). A fight that made it invisible (QM:SetCombatLook
+-- "hide") keeps it so: that alpha is the fight's, the fading takes over after it.
+function Extras.ApplyFrameAlpha(frame, alpha)
+    if not (frame and frame.SetAlpha) or frame.combatHidden then return end
+    frame:SetAlpha(T().fadeTracker and alpha or 1)
+end
+
+-- Every few hundredths of a second while a switch is on: towards 1 with the
 -- mouse over the tracker, towards 0 without (as Questie's fade ticker does)
 function Extras:FadeStep(over, rows, elapsed)
     local target = over and 1 or 0
@@ -234,16 +243,24 @@ function Extras:FadeStep(over, rows, elapsed)
     if self.alpha < target then self.alpha = math.min(target, self.alpha + step)
     elseif self.alpha > target then self.alpha = math.max(target, self.alpha - step) end
     Extras.ApplyAlpha(rows, self.alpha)
+    Extras.ApplyFrameAlpha(self.fadeTracker, self.alpha)
     return self.alpha
 end
 
 function Extras:StartFade(trackerFrame, rows)
     local t = T()
-    if not (t.fadeItemButtons or t.fadeFoldButtons) then
+    if not (t.fadeItemButtons or t.fadeFoldButtons or t.fadeTracker) then
         if self.fader then self.fader:Hide() end
         if self.alpha ~= 1 then self.alpha = 1; Extras.ApplyAlpha(rows, 1) end
+        -- the window back to full, once, when the switch went off
+        if self.frameFaded then
+            self.frameFaded = nil
+            Extras.ApplyFrameAlpha(trackerFrame, 1)
+        end
         return
     end
+    self.frameFaded = t.fadeTracker or nil
+    if not t.fadeTracker then Extras.ApplyFrameAlpha(trackerFrame, 1) end
     if not self.fader then
         self.fader = CreateFrame("Frame")
         self.fader:SetScript("OnUpdate", function(_, elapsed)

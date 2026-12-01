@@ -1665,7 +1665,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilité du marqueur à l'arrivée"
 -- ============================================================================
 L["TOUR_NEWS"] = "Nouveautés"
 L["T3_NEWS_TITLE"] = "Nouveautés de cette mise à jour"
-L["T3_NEWS_TEXT"] = "Les données de quêtes de WoW Forever passent à QuestieDB 1.1.7 : nouvelles quêtes, environ un cinquième de marques de PNJ en moins là où une créature apparaissait à de nombreux endroits, les premières quêtes de monture dès que vous connaissez Monte (apprenti), \"ON RECHERCHE : Bruuz\" aussi pour l'Alliance, valeurs d'XP et traductions plus récentes"
+L["T3_NEWS_TEXT"] = "Services sur la carte : marchands de nourriture pour familier pour les chasseurs (selon ce qu'il mange et son niveau) et stations d'artisanat (enclumes, forges, laboratoires d'alchimie de vos métiers) - désactivés jusqu'à ce que vous les activiez dans Options > Carte. Les marchands d'événements (Voile d'hiver, Sanssaint, Semaine des enfants, boissons de la Foire) n'apparaissent que pendant leur événement"
 L["T3_NEWS_1"] = "Choisissez ce que le guide liste"
 L["T3_NEWS_1_D"] = "Trois interrupteurs sous l'en-tête du guide : à rendre, en cours, à prendre. Dans une capitale, laissez simplement de côté les donneurs de quêtes."
 L["T3_NEWS_2"] = "Trois nouveaux designs"
@@ -1938,7 +1938,7 @@ L["CL_14"] = "Les interrupteurs des réglages grandissent avec les longs textes"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Nouvelles données de quêtes"
+L["CL_TITLE"] = "Nourriture de familier et enclumes"
 L["T3_CL_OLDER"] = "Versions précédentes (en anglais) :"
 L["CL_15"] = "Une petite fenêtre au lancement demande vos idées (Options > Général)"
 
@@ -4399,3 +4399,12 @@ L["CL_320"] = "Les QuestMaster Voices se téléchargent pour l'instant sur GitHu
 L["CL_321"] = "L'interrupteur Vue focalisée agit désormais aussi dans les designs qui démarrent avec elle : désactivé, il masque là aussi la carte Prochain objectif. Qui n'y a jamais touché garde la carte du design"
 L["CL_322"] = "Les données de quêtes de WoW Forever passent à QuestieDB 1.1.7 : nouvelles quêtes, environ un cinquième de marques de PNJ en moins là où une créature apparaissait à de nombreux endroits, les premières quêtes de monture dès que vous connaissez Monte (apprenti), \"ON RECHERCHE : Bruuz\" aussi pour l'Alliance, valeurs d'XP et traductions plus récentes"
 L["CL_323"] = "WoW Forever ne propose plus 102 quêtes qu'il n'a pas (celles de Season of Discovery et quelques-unes jamais présentes dans le jeu). Toutes les versions : les corrections de quêtes de Questie 12.16, et les quêtes d'escorte ne sont plus acceptées automatiquement"
+L["SORT_LATEST"] = "Dernière acceptée"
+L["TRACKER_FADE_ALL"] = "Tout le suivi seulement sous la souris"
+L["TRACKER_FADE_ALL_DESC"] = "Le suivi disparaît complètement tant que la souris n'est pas dessus ; passez la souris à son emplacement et il revient."
+L["TOWN_PETFOOD"] = "Nourriture pour familier"
+L["TOWN_PETFOOD_DESC"] = "Marchands qui vendent de la nourriture que votre familier mange et ne refuse pas à son niveau. Invoquez-le une fois pour que QuestMaster connaisse son régime ; d'ici là, toute nourriture compte."
+L["TOWN_STATIONS"] = "Stations d'artisanat"
+L["TOWN_STATIONS_DESC"] = "Enclumes, forges et laboratoires d'alchimie - seulement ceux qu'utilisent vos métiers."
+L["CL_324"] = "Services sur la carte : marchands de nourriture pour familier pour les chasseurs (selon ce qu'il mange et son niveau) et stations d'artisanat (enclumes, forges, laboratoires d'alchimie de vos métiers) - désactivés jusqu'à ce que vous les activiez dans Options > Carte. Les marchands d'événements (Voile d'hiver, Sanssaint, Semaine des enfants, boissons de la Foire) n'apparaissent que pendant leur événement"
+L["CL_325"] = "Suivi : tri Dernière acceptée, et un interrupteur qui fait disparaître tout le suivi tant que la souris n'est pas dessus (Options > Suivi, désactivé). Une seconde vérification une seconde après un rendu retire de la carte les quêtes que le jeu a terminées avec elle"

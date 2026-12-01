@@ -3389,6 +3389,25 @@ function QM:InvalidateAvailableQuestCache()
     wipe(availableQuestCacheTime)
 end
 
+-- 3.27.0 (Questie 12.15): a hand-in can complete other quests with it - the other versions of
+-- "Call of Earth" (1517) - and the game marks those a moment later, mostly within a second
+-- (Questie counted 181,671 hand-ins on WoW Forever). The quest offers worked out at the
+-- hand-in itself still had them: they are worked out again a second later, once per burst.
+QM.TURNIN_RECHECK = 1
+function QM:RecheckAfterTurnIn()
+    if self._turnInRecheck or not (C_Timer and C_Timer.After) then return end
+    self._turnInRecheck = true
+    C_Timer.After(self.TURNIN_RECHECK, function()
+        QM._turnInRecheck = nil
+        QM:InvalidateAvailableQuestCache()
+        if QM.Guide and QM.Guide.InvalidateScan then
+            QM.Guide:InvalidateScan()
+            if QM.Guide.Rebuild then QM.Guide:Rebuild() end
+        end
+        if QM.UpdateMapPins then QM:UpdateMapPins() end
+    end)
+end
+
 local AVAILABLE_PIN_BUDGET_MS = 10   -- 3.22.1: placed per frame at most, then on in the next
 
 -- list, from, generation: the rest of a drawing begun a frame earlier (3.22.1)

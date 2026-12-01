@@ -357,10 +357,12 @@ function QM:CreateMapTab(content)
             function(v) Town:SetMinimapEnabled(v) end,
             TownOn)
         for _, c in ipairs(Town.CATEGORIES) do
-            cy = CreateToggle(card.content, cy, L[c.label], nil,
+          if not Town.IsForPlayer or Town:IsForPlayer(c) then
+            cy = CreateToggle(card.content, cy, L[c.label], c.desc and L[c.desc] or nil,
                 function() return Town:IsShown(c.key) end,
                 function(v) Town:SetShown(c.key, v) end,
                 TownOn)
+          end
         end
         -- Which profession's trainers: for the symbols and for "Arrow to the
         -- nearest ... profession trainer" (AlteredIgor: the Leatherworking one)
@@ -377,7 +379,9 @@ function QM:CreateMapTab(content)
             if not QM.ShowContextMenu then return end
             local items = {{text = L["TOWN_NEAREST_TITLE"], isTitle = true}}
             for _, c in ipairs(Town.CATEGORIES) do
-                items[#items + 1] = {text = L[c.label], func = function() Town:GoToNearest(c.key) end}
+                if not Town.IsForPlayer or Town:IsForPlayer(c) then
+                    items[#items + 1] = {text = L[c.label], func = function() Town:GoToNearest(c.key) end}
+                end
             end
             QM:ShowContextMenu(items)
         end)

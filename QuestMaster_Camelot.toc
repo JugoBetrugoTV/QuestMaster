@@ -5,12 +5,12 @@
 # The Classic Era numbers are kept in the list so this file also stays valid
 # if a future build reuses the Vanilla suffix.
 ## Interface: 16000, 16001, 11508, 11509
-## Title: QuestMaster |cFF9D9D9Dv3.26.0|r
+## Title: QuestMaster |cFF9D9D9Dv3.27.0|r
 ## IconTexture: Interface\AddOns\QuestMaster\Media\Icons\logo
 ## Category: Quests
 ## Notes: Quest tracker with a step-by-step guide, navigation arrow, world marker, map pins and level splits - all in one
 ## Author: QuestMaster Team
-## Version: 3.26.0
+## Version: 3.27.0
 ## X-Date: 2026-12-01
 ## SavedVariables: QuestMasterSavedDB
 ## SavedVariablesPerCharacter: QuestMasterCharDB
@@ -66,6 +66,8 @@ Database\Classic\QuestXP.lua
 Database\Forever\QuestXP.lua
 Database\Classic\DropRates.lua
 Database\Forever\DropRates.lua
+Database\Classic\PetFood.lua
+Database\Forever\PetFood.lua
 Database\Classic\L10n_deDE.lua
 Database\Classic\L10n_esES.lua
 Database\Classic\L10n_esMX.lua

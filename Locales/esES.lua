@@ -1666,7 +1666,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilidad del marcador al llegar"
 -- ============================================================================
 L["TOUR_NEWS"] = "Novedades"
 L["T3_NEWS_TITLE"] = "Novedades de esta actualización"
-L["T3_NEWS_TEXT"] = "Los datos de misiones de WoW Forever pasan a QuestieDB 1.1.7: misiones nuevas, alrededor de una quinta parte menos de marcas de PNJ donde una criatura aparecía en muchos sitios, las primeras misiones de montura en cuanto conoces Equitación (aprendiz), \"SE BUSCA: Bruuz\" también para la Alianza, valores de PX y traducciones más recientes"
+L["T3_NEWS_TEXT"] = "Servicios en el mapa: vendedores de comida para mascotas para cazadores (según lo que come y su nivel) y estaciones de artesanía (yunques, forjas, laboratorios de alquimia de tus profesiones), desactivados hasta que los actives en Opciones > Mapa. Los vendedores de eventos (Festival de Invierno, Halloween, Semana de los Niños, las bebidas de la Feria) solo aparecen mientras dura su evento"
 L["T3_NEWS_1"] = "Elige qué lista la guía"
 L["T3_NEWS_1_D"] = "Tres interruptores bajo el encabezado de la guía: entregar, en curso, aceptar. En una capital, deja fuera a los dadores de misiones."
 L["T3_NEWS_2"] = "Tres diseños nuevos"
@@ -1939,7 +1939,7 @@ L["CL_14"] = "Los interruptores de los ajustes crecen con los textos largos"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Nuevos datos de misiones"
+L["CL_TITLE"] = "Comida de mascota y yunques"
 L["T3_CL_OLDER"] = "Versiones anteriores (en inglés):"
 L["CL_15"] = "Una pequeña ventana al iniciar pide tus ideas (Opciones > General)"
 
@@ -4400,3 +4400,12 @@ L["CL_320"] = "Las QuestMaster Voices se descargan por ahora desde GitHub: sus a
 L["CL_321"] = "El interruptor Vista de enfoque ahora también funciona en los diseños que empiezan con ella: apagado oculta allí también la tarjeta Próximo objetivo. Quien nunca lo tocó conserva la tarjeta del diseño"
 L["CL_322"] = "Los datos de misiones de WoW Forever pasan a QuestieDB 1.1.7: misiones nuevas, alrededor de una quinta parte menos de marcas de PNJ donde una criatura aparecía en muchos sitios, las primeras misiones de montura en cuanto conoces Equitación (aprendiz), \"SE BUSCA: Bruuz\" también para la Alianza, valores de PX y traducciones más recientes"
 L["CL_323"] = "WoW Forever ya no ofrece 102 misiones que no tiene (las de Season of Discovery y algunas que nunca estuvieron en el juego). Todas las versiones: las correcciones de misiones de Questie 12.16, y las misiones de escolta ya no se aceptan automáticamente"
+L["SORT_LATEST"] = "Última aceptada"
+L["TRACKER_FADE_ALL"] = "Todo el rastreador solo bajo el ratón"
+L["TRACKER_FADE_ALL_DESC"] = "El rastreador desaparece por completo mientras el ratón no está encima; pasa el ratón por su sitio y vuelve."
+L["TOWN_PETFOOD"] = "Comida para mascota"
+L["TOWN_PETFOOD_DESC"] = "Vendedores de comida que tu mascota come y no rechaza por su nivel. Invoca a tu mascota una vez para que QuestMaster sepa qué come; hasta entonces cuenta toda la comida."
+L["TOWN_STATIONS"] = "Estaciones de artesanía"
+L["TOWN_STATIONS_DESC"] = "Yunques, forjas y laboratorios de alquimia: solo los que usan tus profesiones."
+L["CL_324"] = "Servicios en el mapa: vendedores de comida para mascotas para cazadores (según lo que come y su nivel) y estaciones de artesanía (yunques, forjas, laboratorios de alquimia de tus profesiones), desactivados hasta que los actives en Opciones > Mapa. Los vendedores de eventos (Festival de Invierno, Halloween, Semana de los Niños, las bebidas de la Feria) solo aparecen mientras dura su evento"
+L["CL_325"] = "Rastreador: orden Última aceptada, y un interruptor que oculta todo el rastreador mientras el ratón no está encima (Opciones > Rastreador, apagado). Una segunda comprobación un segundo después de entregar quita del mapa las misiones que el juego completó con ella"
