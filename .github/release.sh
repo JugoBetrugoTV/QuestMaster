@@ -31,6 +31,25 @@ ZIP="$RUNNER_TEMP/$ADDON-$TAG.zip"
 (cd "$PKG" && zip -q -r -X "$ZIP" "$ADDON")
 echo "Packed $(find "$PKG/$ADDON" -type f | wc -l) files: $(du -h "$ZIP" | cut -f1)"
 
+# release.json in the BigWigs packager's format: the game versions the zip is for, from every TOC's
+# interface numbers. WowUp (and its Hub) read it to pick the file for Classic Era, TBC Anniversary,
+# MoP Classic and WoW Forever; without it they go by the file's name, which names no game version.
+RELEASE_JSON="$RUNNER_TEMP/release.json"
+grep -h '^## Interface:' ./*.toc | tr -d '\r' | sed 's/^## Interface://' | tr ',' '\n' | tr -d ' ' | sort -un \
+    | jq -R -s --arg name "$ADDON" --arg version "$TAG" --arg file "$(basename "$ZIP")" '
+        def flavor:
+            if . >= 11000 and . < 12000 then "classic"
+            elif . >= 16000 and . < 17000 then "forever"
+            elif . >= 20000 and . < 30000 then "bcc"
+            elif . >= 30000 and . < 40000 then "wrath"
+            elif . >= 40000 and . < 50000 then "cata"
+            elif . >= 50000 and . < 60000 then "mists"
+            else "mainline" end;
+        split("\n") | map(select(length > 0) | tonumber)
+        | {releases: [{name: $name, version: $version, filename: $file, nolib: false,
+                       metadata: map({flavor: flavor, interface: .})}]}' > "$RELEASE_JSON"
+echo "release.json: $(jq -c '[.releases[0].metadata[].flavor] | unique' "$RELEASE_JSON")"
+
 # The game versions, from every TOC's interface numbers, as Wago names them
 GAME="$(curl -sSf --retry 3 https://addons.wago.io/api/data/game | jq -c '.patches')"
 PAIRS=""
@@ -69,13 +88,14 @@ if [[ -n "$DRY_RUN" ]]; then
     echo "Top of the package:"; (cd "$PKG/$ADDON" && ls -A | head -n 40)
     echo "Metadata (without the notes): $(jq -c 'del(.changelog)' <<< "$METADATA")"
     echo "Notes: $(printf '%s' "$NOTES" | head -n 1)"
+    echo "release.json: $(jq -c . "$RELEASE_JSON")"
     exit 0
 fi
 
 if gh release view "$TAG" >/dev/null 2>&1; then
-    gh release upload "$TAG" "$ZIP" --clobber
+    gh release upload "$TAG" "$ZIP" "$RELEASE_JSON" --clobber
 else
-    gh release create "$TAG" "$ZIP" --title "$ADDON $TAG" --notes-file .release-notes.md
+    gh release create "$TAG" "$ZIP" "$RELEASE_JSON" --title "$ADDON $TAG" --notes-file .release-notes.md
 fi
 echo "GitHub release: done."
 
