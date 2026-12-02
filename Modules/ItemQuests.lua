@@ -117,9 +117,11 @@ function Items:Scan()
     local changed = now ~= signature
     signature = now
 
+    local news = false
     for _, entry in ipairs(list) do
         if not announced[entry.questId] then
             announced[entry.questId] = true
+            news = news or self.announce == true
             if QM.db and QM.db.profile and QM.db.profile.itemQuests ~= false and self.announce then
                 print(L["MSG_PREFIX"] .. " " .. string.format(L["MSG_ITEM_STARTS_QUEST"],
                     entry.link or "?", entry.title))
@@ -136,6 +138,8 @@ function Items:Scan()
             end
         end
     end
+    -- 3.29.0: a sound for it, once however many came at the same time (Settings > General > Sounds)
+    if news and QM.PlayItemStartSound then QM:PlayItemStartSound() end
     return list, changed
 end
 

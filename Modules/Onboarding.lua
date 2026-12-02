@@ -55,12 +55,15 @@ local TOUR_VERSION = 6
 -- Each update: rewrite the page's texts
 -- (T3_NEWS_*), thank every other addon or project whose findings it uses,
 -- and set the new id.
-Tour.NEWS_ID = "3.28.0"
+Tour.NEWS_ID = "3.29.0"
 
 -- The changes of this version, for the news page: {kind, text key}. "new" is
 -- a green plus, "fix" an orange star. Renewed with every update, like the
 -- page's tiles (the texts are CL_<n> in the locale files).
 Tour.CHANGES = {
+    {"new", "CL_328"},
+    {"new", "CL_329"},
+    {"new", "CL_330"},
     {"new", "CL_327"},
     {"new", "CL_326"},
     {"new", "CL_325"},

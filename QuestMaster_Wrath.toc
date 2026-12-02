@@ -1,11 +1,11 @@
 ## Interface: 30405, 38000, 38001, 38002
-## Title: QuestMaster |cFF9D9D9Dv3.28.0|r
+## Title: QuestMaster |cFF9D9D9Dv3.29.0|r
 ## IconTexture: Interface\AddOns\QuestMaster\Media\Icons\logo
 ## Category: Quests
 ## Notes: Quest tracker with a step-by-step guide, navigation arrow, world marker, map pins and level splits - all in one
 ## Author: QuestMaster Team
-## Version: 3.28.0
-## X-Date: 2026-12-01
+## Version: 3.29.0
+## X-Date: 2026-12-02
 ## SavedVariables: QuestMasterSavedDB
 ## SavedVariablesPerCharacter: QuestMasterCharDB
 ## X-Category: Quests
@@ -122,6 +122,7 @@ Modules\ItemQuests.lua
 Modules\Gamepad.lua
 Modules\MapCanvasPins.lua
 Modules\MapPins.lua
+Modules\ItemStarters.lua
 Modules\MapReveal.lua
 Modules\TargetLine.lua
 Modules\Townsfolk.lua

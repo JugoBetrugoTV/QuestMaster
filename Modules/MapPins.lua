@@ -552,6 +552,9 @@ function QM:AddQuestGiverTooltip(pinData, tooltip)
     tooltip = tooltip or GameTooltip
     tooltip:AddLine(L["PIN_TOOLTIP_AVAILABLE_QUEST"], 1, 0.82, 0)
     tooltip:AddLine(self:WithQuestId(pinData.title or "?", pinData.questId), 1, 1, 1)
+    if pinData.starter and self.ItemStarters then
+        pcall(self.ItemStarters.AddTooltip, self.ItemStarters, pinData.starter, tooltip)
+    end
     if pinData.lockReason == "level" then
         tooltip:AddLine(L["PIN_LOCKED_LEVEL"], 0.85, 0.55, 0.3)
     elseif pinData.lockReason == "prerequisite" then
@@ -911,6 +914,7 @@ function QM:ReleaseWorldMapPin(pin)
     GiveBack(worldMapPinPool, pin)
     pin:Hide()
     pin.pinData = nil
+    pin.qmHover = nil
     pin.elite:Hide()
     pin.rare:Hide()
     if HBDPins then
@@ -964,6 +968,7 @@ function QM:ReleaseMinimapPin(pin)
     GiveBack(minimapPinPool, pin)
     pin:Hide()
     pin.pinData = nil
+    pin.qmHover = nil
     if pin.qmGlow then pin.qmGlow:Hide() end
     if HBDPins then
         HBDPins:RemoveMinimapIcon("QuestMaster", pin)
@@ -2084,6 +2089,9 @@ function QM:UpdateWorldMapPins()
 
     -- 6. Services: flight masters, inns, mailboxes, trainers (Townsfolk.lua)
     if QM.Townsfolk then QM.Townsfolk:UpdateWorldMap(currentMapId) end
+
+    -- 3.29.0: the quest under the mouse in the tracker stays lit
+    if self.hoverMarks then self:LightHoverMarks("world") end
 end
 
 -- ============================================================================
@@ -2452,6 +2460,58 @@ function QM:ClearPatrolHighlight()
     self.patrolLit = nil
     for _, frame in ipairs(activePatrolLines) do StylePatrol(frame, false) end
     for _, frame in ipairs(activePatrolDots) do StylePatrol(frame, false) end
+end
+
+-- ============================================================================
+-- The marks of the quest under the mouse in the tracker (3.29.0; Questie 12.17's idea)
+-- ============================================================================
+
+-- objectiveIndex: only that objective's marks; nil: all of the quest's
+function QM:HighlightQuestMarks(questId, objectiveIndex)
+    local map = self.db and self.db.profile and self.db.profile.map
+    if not map or map.hoverHighlight == false or not questId then return end
+    if self.hoverMarks then self:ClearQuestMarks() end
+    self.hoverMarks = {questId = questId, index = objectiveIndex}
+    self:LightHoverMarks("world")
+    self:LightHoverMarks("minimap")
+end
+
+-- which: "world" or "minimap". Called again after a redrawing, which begins with plain pins
+function QM:LightHoverMarks(which)
+    local hover = self.hoverMarks
+    if not hover then return end
+    for _, pin in ipairs(which == "world" and activeWorldPins or activeMinimapPins) do
+        local data = pin.pinData
+        if data and data.questId == hover.questId and data.pinType ~= "party"
+                and (not hover.index or not data.objectiveIndex or data.objectiveIndex == hover.index) then
+            if which == "world" then
+                if pin.glow then
+                    pin.glow:SetAlpha(0.9)
+                    pin.qmHover = true
+                end
+            elseif not (pin.qmGlow and pin.qmGlow:IsShown()) then
+                self:MinimapGlow(pin, data.questId)
+                pin.qmHover = true
+            end
+        end
+    end
+end
+
+function QM:ClearQuestMarks()
+    if not self.hoverMarks then return end
+    self.hoverMarks = nil
+    for _, pin in ipairs(activeWorldPins) do
+        if pin.qmHover then
+            pin.qmHover = nil
+            if pin.glow then pin.glow:SetAlpha(pin.restGlow or 0) end
+        end
+    end
+    for _, pin in ipairs(activeMinimapPins) do
+        if pin.qmHover then
+            pin.qmHover = nil
+            self:MinimapGlow(pin, nil)
+        end
+    end
 end
 
 -- ============================================================================
@@ -3419,10 +3479,18 @@ function QM:AddAvailableQuestPins(currentMapId, scale, alpha, list, from, genera
     -- a cache entry of their own)
     local withLocked = QM.db.profile.map.showLockedQuests == true
     local cacheKey = withLocked and (tostring(currentMapId) .. "L") or currentMapId
+    -- 3.29.0: the quests an item starts (Modules\\ItemStarters.lua), on a zone's map only - in a
+    -- cache entry of their own, the minimap reads the plain one
+    local withItems = self.ItemStarters and self.ItemStarters:Enabled() and not self:IsWideMap(currentMapId)
+    if withItems then cacheKey = tostring(cacheKey) .. "I" end
     local cached = availableQuestCache[cacheKey]
     if not cached or not availableQuestCacheTime[cacheKey]
        or (now - availableQuestCacheTime[cacheKey]) > AVAILABLE_QUEST_CACHE_TTL then
         cached = self:ScanAvailableQuestsForMap(currentMapId, withLocked, self:IsWideMap(currentMapId))
+        if withItems then
+            local ok, more = pcall(self.ItemStarters.ForMap, self.ItemStarters, currentMapId)
+            for _, entry in ipairs(ok and more or {}) do cached[#cached + 1] = entry end
+        end
         availableQuestCache[cacheKey] = cached
         availableQuestCacheTime[cacheKey] = now
     end
@@ -3460,12 +3528,18 @@ function QM:PlaceAvailableQuestPins(currentMapId, scale, alpha, cached, from, ge
                 level = data.level,
                 pinType = "available",
                 lockReason = data.lockReason,
+                starter = data.starter,     -- 3.29.0: an item starts it
             }
 
             -- Daily, weekly and repeatable quests: a blue "!", as the game draws them
             local repeats = self:GetQuestRepeat(data.questId) ~= nil
             local bangArt = self:OwnSymbol("quest_bang")
             local medalBang = self:MedalArt("medal_bang")
+            -- 3.29.0: an item starts it - a bag instead of the "!", in the look chosen
+            if data.starter then
+                if medalBang then medalBang = self:MedalArt("medal_collect") or medalBang
+                else bangArt = (QM.UI and QM.UI.Icon and QM.UI.Icon("mark_bag")) or bangArt end
+            end
             if medalBang and self:MedalArt("medal_crest") then
                 -- a medallion: the "!" on its disc, the ring gold, blue (repeats) or grey (not yet)
                 local r, g, b = 1, 0.82, 0.2
@@ -4159,6 +4233,7 @@ function QM:UpdateMinimapPins()
 
     -- The patrols of the quests' creatures, dotted
     pcall(self.UpdatePatrolMinimap, self)
+    if self.hoverMarks then self:LightHoverMarks("minimap") end     -- 3.29.0
 end
 
 -- ============================================================================

@@ -1663,6 +1663,7 @@ local function QuestRow_OnEnter(self)
     if not q then return end
     -- Hidden by the combat rule (alpha only, in a fight): no tooltip either
     if TrackerFrame and TrackerFrame.combatHidden then return end
+    if QM.HighlightQuestMarks then QM:HighlightQuestMarks(q.id) end     -- 3.29.0: its marks on the maps lit
     GameTooltip:SetOwner(self, UI.TooltipAnchor(self))
     local lv = q.level and ("  |cFF888888[" .. q.level .. "]|r") or ""
     local shownTitle = (QM.ShownTitle and QM:ShownTitle(q.id, q.title)) or q.title
@@ -1744,6 +1745,7 @@ local function CreateQuestRow()
     f:SetScript("OnLeave", function(self)
         PaintCard(self.card, false)
         GameTooltip:Hide()
+        if QM.ClearQuestMarks then QM:ClearQuestMarks() end
     end)
 
     f.highlight = f:CreateTexture(nil, "HIGHLIGHT")
@@ -2762,6 +2764,9 @@ local function CreateLineRow()
             QM:AddQuestTaskLines(self.questId, self.objectiveData.index)
             AddClickHints(true)
             GameTooltip:Show()
+            if QM.HighlightQuestMarks and not (TrackerFrame and TrackerFrame.combatHidden) then
+                QM:HighlightQuestMarks(self.questId, self.objectiveData.index)
+            end
         elseif self.card and self.card.row and self.card.row.questData then
             -- a line of the quest's own: the quest's tooltip
             QuestRow_OnEnter(self.card.row)
@@ -2771,6 +2776,7 @@ local function CreateLineRow()
         PaintCard(self.card, false)
         LineColour(self)
         GameTooltip:Hide()
+        if QM.ClearQuestMarks then QM:ClearQuestMarks() end
     end)
     return f
 end
@@ -4427,6 +4433,8 @@ function QM:UpdateTracker()
                 end
                 table.insert(byZone[zone], quest)
             end
+            -- 3.29.0: an order of the zones' own, whatever the quests are sorted by
+            if QM.OrderZoneGroups then order = QM:OrderZoneGroups(order, byZone, here, t.zoneOrder) end
             for _, zone in ipairs(order) do
                 local quests = byZone[zone]
                 local label = (zone == here) and (UI.AccentCode() .. zone .. "|r") or ("|cFFCCCCCC" .. zone .. "|r")
@@ -5009,6 +5017,31 @@ QM.TRACKER_SORTS = {
     -- the journal's record (Modules\Journal.lua), a quest it has no date for counts as the oldest
     {key = "latest", label = "SORT_LATEST"},
 }
+
+-- 3.29.0 (Questie's next version sorts zones and quests apart): the order of the zone groups.
+-- "auto": as their quests come (what it always was); "near": the zone with the nearest quest
+-- first; "here": the player's own zone first, the others by name; "name": by name.
+QM.ZONE_ORDERS = {"auto", "near", "here", "name"}
+function QM:OrderZoneGroups(order, byZone, here, how)
+    if how ~= "near" and how ~= "here" and how ~= "name" then return order end
+    local sorted, nearest = {}, {}
+    for i, zone in ipairs(order) do
+        sorted[i] = zone
+        local best = 999999
+        for _, quest in ipairs(byZone[zone] or {}) do
+            local d = tonumber(quest.objectiveDistance) or 999999
+            if d < best then best = d end
+        end
+        nearest[zone] = best
+    end
+    table.sort(sorted, function(a, b)
+        if a == b then return false end
+        if how == "near" and nearest[a] ~= nearest[b] then return nearest[a] < nearest[b] end
+        if how == "here" and (a == here) ~= (b == here) then return a == here end
+        return a < b
+    end)
+    return sorted
+end
 
 function QM:SortName(key)
     for _, sort in ipairs(QM.TRACKER_SORTS) do

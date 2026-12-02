@@ -66,6 +66,7 @@ Simple.SETTINGS = {
     {"coordinates.enabled", false},
     {"map.showPatrolPaths", false}, {"map.showDangerZones", false}, {"map.rareMarks", false},
     {"map.zoneLevels", false}, {"map.showPartyObjectives", false}, {"map.showLockedQuests", false},
+    {"map.itemStarters", false},
     -- the small extras on what stays
     {"tracker.focusButton", false},       -- the focus button on each quest's row
     {"nameplates.categoryIcons", false},  -- over enemies: the count alone, no drawing before it

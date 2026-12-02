@@ -216,6 +216,15 @@ function QM:CreateMapTab(content)
             end,
             function() return QM.db.profile.map.showLockedQuests == true end)
     end
+    -- 3.29.0: the quests only an item starts, where it drops (Modules\\ItemStarters.lua)
+    if QM.ItemStarters then
+        cy = CreateToggle(card.content, cy, L["MAP_ITEM_STARTERS"], L["MAP_ITEM_STARTERS_DESC"],
+            function() return QM.db.profile.map.itemStarters == true end,
+            function(v)
+                QM.db.profile.map.itemStarters = v
+                if QM.UpdateMapPins then QM:UpdateMapPins() end
+            end)
+    end
     -- Quest givers where the map is still dark (QM:HiddenUnexplored)
     cy = CreateToggle(card.content, cy, L["MAP_HIDE_UNEXPLORED"], L["MAP_HIDE_UNEXPLORED_DESC"],
         function() return QM.db.profile.map.hideUnexploredGivers == true end,

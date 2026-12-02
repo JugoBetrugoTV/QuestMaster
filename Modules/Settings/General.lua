@@ -124,6 +124,9 @@ function QM:CreateGeneralTab(content)
     cy = CreateToggle(card.content, cy, L["QUEST_COMPLETE_SOUND"], L["QUEST_COMPLETE_SOUND_DESC"],
         function() return QM.db.profile.sounds.complete ~= false end,
         function(v) QM.db.profile.sounds.complete = v end)
+    cy = CreateToggle(card.content, cy, L["ITEM_START_SOUND"], L["ITEM_START_SOUND_DESC"],
+        function() return QM.db.profile.sounds.itemStart == true end,
+        function(v) QM.db.profile.sounds.itemStart = v end)
     -- Which sound, and on which channel (Questie's sound choices; chosen, it plays once)
     local soundChoices = {}
     for _, entry in ipairs(QM.SOUND_CHOICES or {{"default"}}) do
@@ -131,7 +134,8 @@ function QM:CreateGeneralTab(content)
             text = QM.SoundChoiceLabel and QM:SoundChoiceLabel(entry) or (entry[1] == "default" and L["SOUND_DEFAULT"] or entry[1])}
     end
     for _, spec in ipairs({{"progressSound", "progress", "SOUND_PROGRESS_CHOICE"},
-            {"objectiveSound", "objectiveComplete", "SOUND_OBJECTIVE_CHOICE"}, {"completeSound", "complete", "SOUND_COMPLETE_CHOICE"}}) do
+            {"objectiveSound", "objectiveComplete", "SOUND_OBJECTIVE_CHOICE"}, {"completeSound", "complete", "SOUND_COMPLETE_CHOICE"},
+            {"itemStartSound", "itemStart", "SOUND_ITEM_START_CHOICE"}}) do
         local key, kind = spec[1], spec[2]
         cy = CreateDropdown(card.content, cy, L[spec[3]], soundChoices,
             function() return QM.db.profile.sounds[key] or "default" end,

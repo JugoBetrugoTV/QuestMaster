@@ -408,6 +408,8 @@ local defaults = {
             progressSound = "default",
             completeSound = "default",
             objectiveSound = "default",
+            itemStart = false,              -- 3.29.0: an item that starts a quest was looted
+            itemStartSound = "default",
             channel = "Master",
         },
         -- Reading the quest text aloud (Modules\Voice.lua; the voices are in the
@@ -736,6 +738,7 @@ local defaults = {
             fadeFoldButtons = false,
             dockDurability = false,
             groupByZone = false,     -- one header per quest-log zone (current zone first)
+            zoneOrder = "auto",      -- 3.29.0: the order of those groups (QM.ZONE_ORDERS)
             -- 3.3.0: dungeon quests grouped as the quest log groups them ("log"), or by
             -- the dungeon their goals are in ("goals", as before)
             dungeonGroups = "log",
@@ -837,6 +840,8 @@ local defaults = {
             showTurnInPins = true,
             showAvailablePins = true,
             showLockedQuests = false,   -- also the quest givers of quests not yet available (greyed)
+            itemStarters = false,       -- 3.29.0: quests only an item starts, where it drops (Modules/ItemStarters.lua)
+            hoverHighlight = true,      -- 3.29.0: the marks of the quest under the mouse in the tracker lit
             hideUnexploredGivers = false, -- quest givers in parts of a zone not explored yet left out
             continentIcons = true,      -- zoomed out to a continent: the marks of its zones (Questie's)
             zoneLevels = true,          -- 2.88.0: each zone's level band on a continent map (Modules/ZoneLevels.lua)
@@ -4535,6 +4540,7 @@ local SOUNDS = {
     progress = SOUNDKIT.UI_BONUS_EVENT_SYSTEM_VIGNETTES or 888,   -- Quest progress
     complete = SOUNDKIT.ALARM_CLOCK_WARNING_3 or 12867,           -- Quest ready to turn in
     objectiveComplete = SOUNDKIT.UI_QUEST_ROLLING_FORWARD_01 or 618, -- Objective done
+    itemStart = SOUNDKIT.IG_QUEST_LIST_OPEN or 875,               -- An item that starts a quest (3.29.0)
 }
 
 -- Sounds to choose from (Settings > General > Sounds), as Questie offers them (Modules\Sounds.lua,
@@ -4609,6 +4615,12 @@ end
 function QM:PlayObjectiveCompleteSound()
     if QM.db.profile.sounds.objectiveComplete then
         QM:PlayEventSound("objectiveComplete", QM.db.profile.sounds.objectiveSound)
+    end
+end
+
+function QM:PlayItemStartSound()
+    if QM.db.profile.sounds.itemStart then
+        QM:PlayEventSound("itemStart", QM.db.profile.sounds.itemStartSound)
     end
 end
 

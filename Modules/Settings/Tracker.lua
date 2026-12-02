@@ -211,6 +211,15 @@ function QM:CreateTrackerTab(content)
     cy = CreateToggle(card.content, cy, L["GROUP_BY_ZONE"], L["GROUP_BY_ZONE_DESC"],
         function() return T.groupByZone end,
         function(v) T.groupByZone = v; Refresh() end)
+    -- 3.29.0: the order of the zones' groups, apart from the quests'
+    local zoneOrders = {}
+    for _, key in ipairs(QM.ZONE_ORDERS or {"auto"}) do
+        zoneOrders[#zoneOrders + 1] = {value = key, text = L["ZONE_ORDER_" .. key:upper()]}
+    end
+    cy = CreateDropdown(card.content, cy, L["ZONE_ORDER"], zoneOrders,
+        function() return T.zoneOrder or "auto" end,
+        function(v) T.zoneOrder = v; Refresh() end,
+        function() return T.groupByZone == true end)
     -- 3.3.0: dungeon quests as the quest log groups them, or by where their goals are
     cy = CreateDropdown(card.content, cy, L["DUNGEON_GROUPS"],
         {
@@ -391,6 +400,9 @@ function QM:CreateTrackerTab(content)
     cy = CreateToggle(card.content, cy, L["TRACKER_FOCUS_BUTTON"], L["TRACKER_FOCUS_BUTTON_DESC"],
         function() return T.focusButton ~= false end,
         function(v) T.focusButton = v; ExtrasChanged() end)
+    cy = CreateToggle(card.content, cy, L["MAP_HOVER_HIGHLIGHT"], L["MAP_HOVER_HIGHLIGHT_DESC"],
+        function() return QM.db.profile.map.hoverHighlight ~= false end,
+        function(v) QM.db.profile.map.hoverHighlight = v end)
     cy = CreateToggle(card.content, cy, L["MAP_FOCUS_ONLY"], L["MAP_FOCUS_ONLY_DESC"],
         function() return QM.db.profile.map.focusOnly ~= false end,
         function(v) QM.db.profile.map.focusOnly = v; if QM.UpdateMapPins then QM:UpdateMapPins() end end)

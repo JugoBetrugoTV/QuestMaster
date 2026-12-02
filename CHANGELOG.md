@@ -4,6 +4,31 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.29.0] - 2026-12-02 — "Quests in your loot"
+
+### Added
+- Quests an item starts, on a zone's world map (`Modules/ItemStarters.lua`, `map.itemStarters`, off): the quests
+  whose only starter is an item - the map had those of NPCs and objects only. One mark per quest and map, a bag in
+  the look chosen, at the real place nearest to the middle of all of them; the tooltip says the item, who has it
+  and how many places there are. Left out: items more than 10 sources have (world drops), creatures that are not
+  in the game, places in dungeons without coordinates. The guide, the minimap and the overview maps are unchanged.
+- The marks of the quest under the mouse in the tracker glow on the world map and the minimap, on an objective's
+  line only that objective's (`map.hoverHighlight`, on; Settings > Tracker). The idea is Questie 12.17's.
+- A sound when an item that starts a quest comes into the bags (`sounds.itemStart`, off), with a choice of its own.
+- The zones' order in the tracker grouped by zone (`tracker.zoneOrder`: as the quests are sorted - the default,
+  as ever -, the nearest quest's first, the own zone first, by name).
+
+### Changed
+- The data from QuestieDB 1.1.9 (bundle Questie 12.17.1). WoW Forever: 6094 -> 6098 quests (96601, 98685, 98918,
+  100282), ForeverQuests 1837 -> 1841, quest givers and hand-ins by faction in `DynamicFixes.lua`. No objective lost
+  its last place, 4 that had none have one. Nine herbs' places are gone in QuestieDB (no quest objective needs them).
+  Classic Era, TBC, Wrath and MoP: three quests, one NPC and one item differ.
+- The release has a `release.json` (which game versions the zip is for; WowUp reads it) and the repository a
+  `FUNDING.yml`.
+- Tests: test_itemstarters (new), test_forever and test_achievements (the new counts).
+
+Not seen in the game yet.
+
 ## [3.28.0] - 2026-12-01 — "Ammo for your weapon"
 
 ### Changed
@@ -131,7 +156,7 @@ All notable changes to QuestMaster will be documented in this file.
   "at the start" switch's, are now translated in all ten languages (they were English everywhere).
 - The note about a newer version, the bug line at login, the "Not here" report, the tour's voice tile and the
   compendium's missing-pack notes say Wago or GitHub; the old credits window's bug line is a text of its own.
-- All six TOCs: `X-Wago-ID: BNBw9L6x` instead of `X-Curse-Project-ID`; `X-Website` is the GitHub repository.
+- All six TOCs: `X-Wago-ID: BNBw9L6x`; `X-Website` is the GitHub repository.
 - LICENSE: distribution through Wago and the GitHub repository; permissions through GitHub or Discord.
 - README: where to download, report and talk.
 - Removed ~20 MB that no TOC loaded: `Database/CoreData/` (old TBC data from October; `Database/TBC/` is the
