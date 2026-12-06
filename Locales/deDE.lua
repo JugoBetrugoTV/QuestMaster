@@ -1610,7 +1610,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Marker-Sichtbarkeit bei Ankunft"
 -- What's new page (2.5.1)
 L["TOUR_NEWS"] = "Neu in diesem Update"
 L["T3_NEWS_TITLE"] = "Das ist neu in diesem Update"
-L["T3_NEWS_TEXT"] = "Quests, die ein Gegenstand startet, auf der Weltkarte: ein Beutel an einem der Orte, an denen er zu finden ist, mit der Quelle im Tooltip (Einstellungen > Karte, aus, bis du es einschaltest). Ein Ton, wenn du so einen Gegenstand erbeutest (Einstellungen > Allgemein > Töne, ebenfalls aus)"
+L["T3_NEWS_TEXT"] = "Die Daten von WoW Forever aus QuestieDB 1.1.11: die Tier-0.5-Questreihe (Dungeon-Set 2) mit Forevers eigenen Mokvar und Deliana und den Abgaben der Klassen, 8 weitere Quests, Essen und Trinken, das Händler verkaufen, nur noch bei den Händlern, neuere Orte und Übersetzungen"
 L["T3_NEWS_1"] = "Wähle, was der Guide listet"
 L["T3_NEWS_1_D"] = "Drei Schalter unter der Kopfzeile des Guides: abgeben, in Arbeit, annehmen. In einer Hauptstadt lässt du die Questgeber einfach weg."
 L["T3_NEWS_2"] = "Drei neue Designs"
@@ -1815,7 +1815,7 @@ L["CL_13"] = "Höhe an die Liste angepasst; keine Größenecke bei gesperrtem Fe
 L["CL_14"] = "Schalter in den Einstellungen wachsen mit langen Texten"
 
 -- The version's changelog in the settings, in every language
-L["CL_TITLE"] = "Quests in deiner Beute"
+L["CL_TITLE"] = "Das neue Tier 0.5"
 L["T3_CL_OLDER"] = "Frühere Versionen (auf Englisch):"
 L["CL_15"] = "Ein kleines Fenster beim Spielstart fragt nach deinen Ideen (Einstellungen > Allgemein)"
 
@@ -4293,3 +4293,4 @@ L["ZONE_ORDER_NAME"] = "Nach Namen"
 L["CL_328"] = "Quests, die ein Gegenstand startet, auf der Weltkarte: ein Beutel an einem der Orte, an denen er zu finden ist, mit der Quelle im Tooltip (Einstellungen > Karte, aus, bis du es einschaltest). Ein Ton, wenn du so einen Gegenstand erbeutest (Einstellungen > Allgemein > Töne, ebenfalls aus)"
 L["CL_329"] = "Mit der Maus auf einer Quest im Tracker leuchten ihre Zeichen auf Weltkarte und Minimap (Einstellungen > Tracker). Ist der Tracker nach Zonen gruppiert, haben die Zonen eine eigene Reihenfolge: nächste Quest zuerst, deine Zone zuerst oder nach Namen"
 L["CL_330"] = "Die Daten von WoW Forever aus QuestieDB 1.1.9: 4 weitere Quests, Questgeber und Abgaben, die sich für Allianz und Horde unterscheiden, neuere Orte und Übersetzungen"
+L["CL_331"] = "Die Daten von WoW Forever aus QuestieDB 1.1.11: die Tier-0.5-Questreihe (Dungeon-Set 2) mit Forevers eigenen Mokvar und Deliana und den Abgaben der Klassen, 8 weitere Quests, Essen und Trinken, das Händler verkaufen, nur noch bei den Händlern, neuere Orte und Übersetzungen"

@@ -1666,7 +1666,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilidad del marcador al llegar"
 -- ============================================================================
 L["TOUR_NEWS"] = "Novedades"
 L["T3_NEWS_TITLE"] = "Novedades de esta actualización"
-L["T3_NEWS_TEXT"] = "Las misiones que inicia un objeto en el mapa del mundo: una bolsa en uno de los lugares donde se consigue, con la fuente en la descripción (Ajustes > Mapa, desactivado hasta que lo actives). Un sonido al conseguir ese objeto (Ajustes > General > Sonidos, también desactivado)"
+L["T3_NEWS_TEXT"] = "Los datos de WoW Forever de QuestieDB 1.1.11: la cadena de misiones del Tier 0.5 (conjunto de mazmorra 2) con Mokvar y Deliana propios de Forever y las entregas por clase, 8 misiones más, la comida y bebida que venden los vendedores solo en los vendedores, lugares y traducciones más recientes"
 L["T3_NEWS_1"] = "Elige qué lista la guía"
 L["T3_NEWS_1_D"] = "Tres interruptores bajo el encabezado de la guía: entregar, en curso, aceptar. En una capital, deja fuera a los dadores de misiones."
 L["T3_NEWS_2"] = "Tres diseños nuevos"
@@ -1939,7 +1939,7 @@ L["CL_14"] = "Los interruptores de los ajustes crecen con los textos largos"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Misiones en tu botín"
+L["CL_TITLE"] = "El nuevo Tier 0.5"
 L["T3_CL_OLDER"] = "Versiones anteriores (en inglés):"
 L["CL_15"] = "Una pequeña ventana al iniciar pide tus ideas (Opciones > General)"
 
@@ -4429,3 +4429,4 @@ L["ZONE_ORDER_NAME"] = "Por nombre"
 L["CL_328"] = "Las misiones que inicia un objeto en el mapa del mundo: una bolsa en uno de los lugares donde se consigue, con la fuente en la descripción (Ajustes > Mapa, desactivado hasta que lo actives). Un sonido al conseguir ese objeto (Ajustes > General > Sonidos, también desactivado)"
 L["CL_329"] = "Con el ratón sobre una misión del rastreador, sus marcas brillan en el mapa del mundo y el minimapa (Ajustes > Rastreador). Si el rastreador se agrupa por zona, las zonas tienen su propio orden: la misión más cercana primero, tu zona primero o por nombre"
 L["CL_330"] = "Los datos de WoW Forever de QuestieDB 1.1.9: 4 misiones más, quién las da y quién las recibe cuando difiere entre Alianza y Horda, lugares y traducciones más recientes"
+L["CL_331"] = "Los datos de WoW Forever de QuestieDB 1.1.11: la cadena de misiones del Tier 0.5 (conjunto de mazmorra 2) con Mokvar y Deliana propios de Forever y las entregas por clase, 8 misiones más, la comida y bebida que venden los vendedores solo en los vendedores, lugares y traducciones más recientes"

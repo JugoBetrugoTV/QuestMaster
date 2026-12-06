@@ -1515,7 +1515,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilità del segnalino all'arrivo"
 -- ============================================================================
 L["TOUR_NEWS"] = "Novità"
 L["T3_NEWS_TITLE"] = "Novità di questo aggiornamento"
-L["T3_NEWS_TEXT"] = "Le missioni avviate da un oggetto sulla mappa del mondo: una borsa in uno dei luoghi in cui si trova, con la fonte nel suggerimento (Impostazioni > Mappa, spento finché non lo attivi). Un suono quando ottieni un oggetto simile (Impostazioni > Generale > Suoni, anch'esso spento)"
+L["T3_NEWS_TEXT"] = "I dati di WoW Forever da QuestieDB 1.1.11: la catena di missioni del Tier 0.5 (set da spedizione 2) con Mokvar e Deliana propri di Forever e le consegne per classe, 8 missioni in più, cibo e bevande venduti dai mercanti solo presso i mercanti, luoghi e traduzioni più recenti"
 L["T3_NEWS_1"] = "Scegli cosa elenca la guida"
 L["T3_NEWS_1_D"] = "Tre interruttori sotto l'intestazione della guida: consegna, in corso, da accettare. In una capitale, lascia fuori i PNG delle missioni."
 L["T3_NEWS_2"] = "Tre nuovi design"
@@ -1788,7 +1788,7 @@ L["CL_14"] = "Gli interruttori delle impostazioni crescono con i testi lunghi"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Missioni nel tuo bottino"
+L["CL_TITLE"] = "Il nuovo Tier 0.5"
 L["T3_CL_OLDER"] = "Versioni precedenti (in inglese):"
 L["CL_15"] = "Una piccola finestra all'avvio chiede le tue idee (Impostazioni > Generale)"
 
@@ -4278,3 +4278,4 @@ L["ZONE_ORDER_NAME"] = "Per nome"
 L["CL_328"] = "Le missioni avviate da un oggetto sulla mappa del mondo: una borsa in uno dei luoghi in cui si trova, con la fonte nel suggerimento (Impostazioni > Mappa, spento finché non lo attivi). Un suono quando ottieni un oggetto simile (Impostazioni > Generale > Suoni, anch'esso spento)"
 L["CL_329"] = "Con il mouse su una missione nel tracciatore, i suoi segni brillano sulla mappa del mondo e sulla minimappa (Impostazioni > Tracciatore). Se il tracciatore è raggruppato per zona, le zone hanno un ordine proprio: prima la missione più vicina, prima la tua zona o per nome"
 L["CL_330"] = "I dati di WoW Forever da QuestieDB 1.1.9: 4 missioni in più, chi le assegna e chi le riceve quando differisce tra Alleanza e Orda, luoghi e traduzioni più recenti"
+L["CL_331"] = "I dati di WoW Forever da QuestieDB 1.1.11: la catena di missioni del Tier 0.5 (set da spedizione 2) con Mokvar e Deliana propri di Forever e le consegne per classe, 8 missioni in più, cibo e bevande venduti dai mercanti solo presso i mercanti, luoghi e traduzioni più recenti"

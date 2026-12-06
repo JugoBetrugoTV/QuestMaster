@@ -4,6 +4,25 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.30.0] - 2026-12-06 — "The new Tier 0.5"
+
+### Changed
+- The data from QuestieDB 1.1.11 (bundle Questie 12.18.0 + QuestieDB 1.1.11). WoW Forever: 6098 -> 6106 quests
+  (84185, 84199, 84201, 84206, 84209, 95820, 95821, 97450), ForeverQuests 1841 -> 1849.
+  - The Tier 0.5 chain (Dungeon Set 2): Forever's own Mokvar (230317, Orgrimmar) and Deliana (230319, Ironforge)
+    give and take it, with the class hand-ins 84147-84210, 97411-97414, 97447-97450. The Era Mokvar (16012) and
+    Deliana (16013) no longer have a place - QuestieDB: no one meets them on Forever.
+  - Food, drink and trade goods that vendors sell are no longer shown at every creature that may drop them
+    (QuestieDB: "only show vendors"). Seven objectives lose those marks: Applejack Still, The Touch of Zanzil,
+    Fishin' Time, Clamlette Surprise and the two Great-father Winter milk quests; Three Kings of Flame asks for the
+    Ash of Asharell instead of the Cinder of Cynders.
+  - Full patrols of some rare creatures in one zone, the altar of "The Curse of the Tides", the Silithyst Mound,
+    "The Lost Magic of the Runemasters" in Scarlet Monastery, newer race and class requirements and translations.
+  - Classic Era, TBC, Wrath and MoP: the full patrols of some rare creatures; no objective lost a place.
+- Tests: test_forever and test_achievements (the new counts).
+
+Not seen in the game yet.
+
 ## [3.29.0] - 2026-12-02 — "Quests in your loot"
 
 ### Added

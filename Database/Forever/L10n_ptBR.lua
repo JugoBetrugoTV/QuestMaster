@@ -9200,6 +9200,8 @@ parts[#parts + 1] = {"ptBR", "objects", [=[return {
 [441948]="Altar do Guardião",
 [442688]="Caixote Velho",
 [457387]="Herança Enânica",
+[460001]="Convergência Elemental",
+[460002]="Meridiano",
 [463206]="Livro",
 [463207]="Livro",
 [463208]="Livro",

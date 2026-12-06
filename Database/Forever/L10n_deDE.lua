@@ -10403,6 +10403,8 @@ parts[#parts + 1] = {"deDE", "objects", [=[return {
 [457056]="Rote Tasche",
 [457387]="Zwergisches Erbstück",
 [459259]="Mecharm",
+[460001]="Elementarkonvergenz",
+[460002]="Leylinie",
 [461155]="Konsole",
 [461639]="Orthas' Hammer",
 [462236]="Mysteriöse Truhe",

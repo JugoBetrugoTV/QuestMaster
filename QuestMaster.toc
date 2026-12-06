@@ -1,11 +1,11 @@
 ## Interface: 50503, 50504
-## Title: QuestMaster |cFF9D9D9Dv3.29.0|r
+## Title: QuestMaster |cFF9D9D9Dv3.30.0|r
 ## IconTexture: Interface\AddOns\QuestMaster\Media\Icons\logo
 ## Category: Quests
 ## Notes: Quest tracker with a step-by-step guide, navigation arrow, world marker, map pins and level splits - all in one
 ## Author: QuestMaster Team
-## Version: 3.29.0
-## X-Date: 2026-12-02
+## Version: 3.30.0
+## X-Date: 2026-12-06
 ## SavedVariables: QuestMasterSavedDB
 ## SavedVariablesPerCharacter: QuestMasterCharDB
 ## X-Category: Quests

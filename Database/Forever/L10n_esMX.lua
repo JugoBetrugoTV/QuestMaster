@@ -10725,6 +10725,8 @@ parts[#parts + 1] = {"esMX", "objects", [=[return {
 [456685]="Trampilla de acceso",
 [457056]="Bolsa roja",
 [457387]="Reliquia de los enanos",
+[460001]="Convergencia elemental",
+[460002]="Línea ley",
 [463206]="Libro",
 [463207]="Libro",
 [463209]="Libro",

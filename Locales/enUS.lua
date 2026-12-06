@@ -1637,7 +1637,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Marker visibility on arrival"
 -- What's new page (2.5.1)
 L["TOUR_NEWS"] = "What's new"
 L["T3_NEWS_TITLE"] = "What's new in this update"
-L["T3_NEWS_TEXT"] = "Quests an item starts on the world map: a bag at one of the places where the item drops, with who has it in the tooltip (Settings > Map, off until you switch it on). A sound when you loot such an item (Settings > General > Sounds, off too)"
+L["T3_NEWS_TEXT"] = "WoW Forever's data from QuestieDB 1.1.11: the Tier 0.5 quest chain (Dungeon Set 2) with Forever's own Mokvar and Deliana and the class hand-ins, 8 more quests, food and drink that vendors sell shown at the vendors only, newer places and translations"
 L["T3_NEWS_1"] = "Open the quest log"
 L["T3_NEWS_1_D"] = "Ctrl+click a quest in the tracker to open the quest log with its map. Every click, or never - your choice in the tracker settings."
 L["T3_NEWS_2"] = "Click to complete"
@@ -1842,7 +1842,7 @@ L["CL_13"] = "Height fitted to the list; no sizing corner when locked"
 L["CL_14"] = "Switches in the settings grow with long texts"
 
 -- The version's changelog in the settings, in every language
-L["CL_TITLE"] = "Quests in your loot"
+L["CL_TITLE"] = "The new Tier 0.5"
 L["T3_CL_OLDER"] = "Earlier versions (in English):"
 L["CL_15"] = "A small box at game start asks for your ideas (Settings > General)"
 
@@ -4320,3 +4320,4 @@ L["ZONE_ORDER_NAME"] = "By name"
 L["CL_328"] = "Quests an item starts on the world map: a bag at one of the places where the item drops, with who has it in the tooltip (Settings > Map, off until you switch it on). A sound when you loot such an item (Settings > General > Sounds, off too)"
 L["CL_329"] = "With the mouse on a quest in the tracker, its marks on the world map and the minimap glow (Settings > Tracker). With the tracker grouped by zone, the zones have an order of their own: nearest quest first, your zone first or by name"
 L["CL_330"] = "WoW Forever's data from QuestieDB 1.1.9: 4 more quests, quest givers and hand-ins that differ for Alliance and Horde, newer places and translations"
+L["CL_331"] = "WoW Forever's data from QuestieDB 1.1.11: the Tier 0.5 quest chain (Dungeon Set 2) with Forever's own Mokvar and Deliana and the class hand-ins, 8 more quests, food and drink that vendors sell shown at the vendors only, newer places and translations"

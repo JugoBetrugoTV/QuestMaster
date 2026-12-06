@@ -11451,6 +11451,8 @@ parts[#parts + 1] = {"esES", "objects", [=[return {
 [456685]="Trampilla de acceso",
 [457056]="Bolsa roja",
 [457387]="Reliquia enana",
+[460001]="Convergencia elemental",
+[460002]="Línea Ley",
 [463206]="Libro",
 [463207]="Libro",
 [463208]="Libro",

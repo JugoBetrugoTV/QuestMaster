@@ -1665,7 +1665,7 @@ L["MARKER_ARRIVAL_OPACITY"] = "Visibilité du marqueur à l'arrivée"
 -- ============================================================================
 L["TOUR_NEWS"] = "Nouveautés"
 L["T3_NEWS_TITLE"] = "Nouveautés de cette mise à jour"
-L["T3_NEWS_TEXT"] = "Les quêtes lancées par un objet sur la carte du monde : un sac à l'un des endroits où on le trouve, avec la source dans l'infobulle (Options > Carte, désactivé par défaut). Un son quand vous ramassez un tel objet (Options > Général > Sons, désactivé aussi)"
+L["T3_NEWS_TEXT"] = "Les données de WoW Forever issues de QuestieDB 1.1.11 : la suite de quêtes du Tier 0.5 (ensemble de donjon 2) avec Mokvar et Deliana propres à Forever et les remises par classe, 8 quêtes de plus, la nourriture et les boissons vendues par les marchands seulement chez les marchands, lieux et traductions plus récents"
 L["T3_NEWS_1"] = "Choisissez ce que le guide liste"
 L["T3_NEWS_1_D"] = "Trois interrupteurs sous l'en-tête du guide : à rendre, en cours, à prendre. Dans une capitale, laissez simplement de côté les donneurs de quêtes."
 L["T3_NEWS_2"] = "Trois nouveaux designs"
@@ -1938,7 +1938,7 @@ L["CL_14"] = "Les interrupteurs des réglages grandissent avec les longs textes"
 -- Added 2026-10: translated by Claude (AI) from the English text - a native
 -- speaker's review is welcome. Missing keys fall back to English.
 -- ============================================================================
-L["CL_TITLE"] = "Des quêtes dans votre butin"
+L["CL_TITLE"] = "Le nouveau Tier 0.5"
 L["T3_CL_OLDER"] = "Versions précédentes (en anglais) :"
 L["CL_15"] = "Une petite fenêtre au lancement demande vos idées (Options > Général)"
 
@@ -4428,3 +4428,4 @@ L["ZONE_ORDER_NAME"] = "Par nom"
 L["CL_328"] = "Les quêtes lancées par un objet sur la carte du monde : un sac à l'un des endroits où on le trouve, avec la source dans l'infobulle (Options > Carte, désactivé par défaut). Un son quand vous ramassez un tel objet (Options > Général > Sons, désactivé aussi)"
 L["CL_329"] = "Avec la souris sur une quête du suivi, ses marques brillent sur la carte du monde et la minicarte (Options > Suivi). Si le suivi est groupé par zone, les zones ont leur propre ordre : quête la plus proche d'abord, votre zone d'abord ou par nom"
 L["CL_330"] = "Les données de WoW Forever issues de QuestieDB 1.1.9 : 4 quêtes de plus, donneurs de quête et remises qui diffèrent pour l'Alliance et la Horde, lieux et traductions plus récents"
+L["CL_331"] = "Les données de WoW Forever issues de QuestieDB 1.1.11 : la suite de quêtes du Tier 0.5 (ensemble de donjon 2) avec Mokvar et Deliana propres à Forever et les remises par classe, 8 quêtes de plus, la nourriture et les boissons vendues par les marchands seulement chez les marchands, lieux et traductions plus récents"

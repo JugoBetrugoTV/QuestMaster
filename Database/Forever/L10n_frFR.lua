@@ -11808,6 +11808,8 @@ parts[#parts + 1] = {"frFR", "objects", [=[return {
 [457056]="Sac rouge",
 [457387]="Héritage nain",
 [459259]="Bras de méca",
+[460001]="Convergence élémentaire",
+[460002]="Ligne tellurique",
 [461155]="Console",
 [461639]="Marteau d’Orthas",
 [462236]="Coffre mystérieux",

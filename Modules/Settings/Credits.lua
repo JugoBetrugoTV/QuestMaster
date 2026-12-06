@@ -551,6 +551,8 @@ function QM:CreateCreditsTab(content)
         "  Pet food vendors and crafting stations on the map, event vendors only during their event, tracker order Latest accepted, the whole tracker fading\n\n" ..
         "|cFFFFD700v3.28.0|r |cFF888888- Ammo for your weapon|r\n" ..
         "  Ammunition vendors for the weapon in hand, newer data for WoW Forever, related quest items protected, Chinese names for Titan Reforged\n\n" ..
+        "|cFFFFD700v3.29.0|r |cFF888888- Quests in your loot|r\n" ..
+        "  Quests an item starts on the world map, the hovered quest's marks glow, a sound for items that start quests, the zones' own order in the tracker, QuestieDB 1.1.9\n\n" ..
         "|cFFFFD700v2.6.3|r |cFF888888- Text on a click|r\n" ..
         "  |cFF00FF00+|r The quest text opens and closes with a click\n" ..
         "  |cFF00FF00+|r Big Navigate and Skip at the foot\n" ..
