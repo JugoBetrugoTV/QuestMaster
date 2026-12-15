@@ -4,6 +4,19 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.2] - 2026-12-15 — Astral
+
+- New Astral skin with a mountain skyline, compass rose, deep teal panels and brighter labels.
+- Updated tracker, settings, dashboard and hub layouts, plus new navigation and world marker artwork.
+- Existing skin and illustrated design preferences are preserved. Skin changes that affect protected tracker frames wait until combat ends.
+
+### Testing Astral
+Open `/qm` → Appearance. Select the first design in the list and choose Astral in the skin dropdown. Use `/reload` to refresh existing windows. The Classic arrow keeps its own artwork.
+
+**Deutsch** — Öffne `/qm` → Aussehen. Wähle das erste Design und unter Stil „Astral (Nachthimmel)“. Lade die Oberfläche mit `/reload` neu. Der klassische Pfeil behält seine eigene Grafik.
+
+---
+
 ## [3.31.0-beta.1] - 2026-12-15
 
 ### Interface and navigation
