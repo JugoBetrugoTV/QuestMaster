@@ -2592,7 +2592,13 @@ local function FillQuestRow(f, quest, collapsed, variant)
         if c then f.title:SetTextColor(c[1], c[2], c[3]) else f.title:SetTextColor(UI.Tone(0.55, 0.92, 0.6)) end
     elseif t.titleByDifficulty ~= false and t.colorByDifficulty ~= false then
         local c = QM:GetQuestDifficultyColor(tonumber(quest.level), quest.id)
-        f.title:SetTextColor(UI.Tone(c.r, c.g, c.b))
+        if UI.IsAstral() then
+            -- Keep the exact difficulty colour on the level and stripe.
+            local ink = DESIGN.textWhite
+            f.title:SetTextColor(c.r * 0.45 + ink[1] * 0.55, c.g * 0.45 + ink[2] * 0.55, c.b * 0.45 + ink[3] * 0.55)
+        else
+            f.title:SetTextColor(UI.Tone(c.r, c.g, c.b))
+        end
     else
         local c = UI.Look("titleColor", nil)
         if c then f.title:SetTextColor(c[1], c[2], c[3]) else f.title:SetTextColor(UI.Tone(0.93, 0.93, 0.95)) end
@@ -2819,7 +2825,7 @@ local function FillTextLine(f, text)
     Shadow(f.text)
 end
 
-local function FillObjectiveLine(f, questId, obj)
+local function FillObjectiveLine(f, questId, obj, sharedBar)
     local t = Settings()
     local compact = t.displayMode == "compact"
     local fs = GetFontSize()
@@ -2878,7 +2884,7 @@ local function FillObjectiveLine(f, questId, obj)
         f.progress:SetTextColor(UI.Tone(r, g, b))
         f.progress:Show()
         f.text:SetPoint("RIGHT", f.progress, "LEFT", -4, 0)
-        if t.showProgressBar ~= false and not obj.finished and not compact then
+        if not sharedBar and t.showProgressBar ~= false and not obj.finished and not compact then
             -- Under the count only: a line across every row made a list of
             -- many quests look ruled like paper
             f.bar:ClearAllPoints()
@@ -4127,6 +4133,8 @@ function QM:UpdateTracker()
                 -- The goal's one objective is on its card's second line; several
                 -- all stand here together (2.77.1, the card says how many are done)
                 local onCard = variant == "hero" and #(quest.objectives or {}) <= 1
+                -- Multiple counters share the card footer in Astral.
+                local sharedBar = UI.IsAstral() and #(quest.objectives or {}) > 1
                 for i, obj in ipairs(quest.objectives or {}) do
                     local skip = false
                     if onCard and not obj.finished then onCard = false; skip = true end
@@ -4134,7 +4142,7 @@ function QM:UpdateTracker()
                         obj.index = i
                         local row = Acquire("line", CreateLineRow)
                         Place(row, y, lineHeight, 6, 2)
-                        FillObjectiveLine(row, quest.id, obj)
+                        FillObjectiveLine(row, quest.id, obj, sharedBar)
                         row.card = currentCard
                         y = y + lineHeight
                     end
@@ -4235,7 +4243,7 @@ function QM:UpdateTracker()
             and (#objectives > 1 or collapsed) then
             local done = math.max(0, math.min(1, self:GetQuestProgress(quest) or 0))
             card.progress:SetValue(done)
-            card.progress:SetStatusBarColor(c.r, c.g, c.b, 0.55)
+            card.progress:SetStatusBarColor(c.r, c.g, c.b, UI.IsAstral() and 0.85 or 0.55)
             if card.progress.track then card.progress.track:SetColorTexture(c.r, c.g, c.b, 0.12) end
             card.progress:SetShown(done > 0)
         else

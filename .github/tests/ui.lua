@@ -277,4 +277,38 @@ do
     rows = QM.InfoPanelRows(stats, chips, true, true)
     assert(#rows == 4 and rows[1][2] == "12m") -- short chip omits the ETA
 end
+-- Real German labels at three widths. A resize must also restore hidden text.
+do
+    loadModule("Modules/Guide")
+    loadModule("Modules/TrackerStage")
+    local parent = CreateFrame("Frame")
+    local block = {headerHit = CreateFrame("Button"), filters = {}}
+    for i = 1, 3 do
+        local chip = CreateFrame("Button")
+        chip:SetWidth(90)
+        block.filters[i] = chip
+    end
+    local function layout(w)
+        return QM.Guide.LayoutFilters(block, w, 110, 0, 24, 18, 30)
+    end
+    assert(layout(480) == 30 and block.headerHit:GetWidth() == 188)
+    assert(layout(340) == 52)
+    assert(layout(230) == 74)
+    local guide = QM.Guide
+    QM.Guide = {
+        CountSkipped = function() return 0 end,
+        CurrentStep = function() return {} end,
+        ShowsNotHere = function() return true end,
+    }
+    local actions = QM.Stage.MakeActionRow(parent)
+    actions.alwaysBack = true
+    for _, width in ipairs({640, 300, 220, 640}) do
+        parent:SetWidth(width)
+        QM.Stage.RefreshActionRow(actions, 12)
+        assert(actions.frame:GetWidth() <= width - 8)
+        assert((actions.buttons[1].text:GetText() ~= "") == (width >= 300))
+        assert((actions.buttons[2].text:GetText() ~= "") == (width == 640))
+    end
+    QM.Guide = guide
+end
 print("UI regression checks passed")

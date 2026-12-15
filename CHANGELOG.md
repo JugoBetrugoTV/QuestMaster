@@ -4,6 +4,16 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.5] - 2026-12-15 — Astral
+
+- Guide filters share the header when they fit and wrap below it on narrow trackers.
+- The current stop has a larger title and a blue background. Navigate keeps its label longer as the tracker narrows.
+- Quest titles use softer difficulty colours. Multiple objectives keep their individual counts and share a single progress bar.
+
+**Deutsch** — Die Filter rücken bei ausreichend Platz in die Guide-Kopfzeile. Das aktuelle Ziel und „Navigieren“ sind hervorgehoben. Quests mit mehreren Zielen zeigen die einzelnen Zähler und einen gemeinsamen Fortschrittsbalken.
+
+---
+
 ## [3.31.0-beta.4] - 2026-12-15 — Astral
 
 - The expanded Astral tracker now uses one XP bar. Hover over it for the full breakdown.

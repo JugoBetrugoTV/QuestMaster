@@ -206,7 +206,13 @@ local function Skin(b)
         local r, g, bl = UI.Accent()
         local on = not (b.IsEnabled and not b:IsEnabled())
         local alpha = (not on) and 0.07 or (b.pressed and 0.5) or (b.over and 0.38) or 0.22
-        if on then b.art:SetColor(r, g, bl, alpha) else b.art:SetColor(1, 1, 1, alpha) end
+        if on and UI.IsAstral() and b.def and b.def.key ~= "navigate" then
+            b.art:SetColor(0.55, 0.84, 0.92, alpha * 0.65)
+        elseif on then
+            b.art:SetColor(r, g, bl, alpha)
+        else
+            b.art:SetColor(1, 1, 1, alpha)
+        end
         return
     end
     local row
@@ -351,7 +357,7 @@ local function RefreshActions(row, fs)
     local step = guide and guide:CurrentStep()
     local notHere = guide and guide.ShowsNotHere and guide.ShowsNotHere()
     -- words: "Navigate", "Skip" beside the symbols; without, the symbols alone (the tooltips name them)
-    local function Lay(words)
+    local function Lay(mode)
         local x, previous, shown = 0, nil, 0
         for _, b in ipairs(row.buttons) do
             local key = b.def.key
@@ -360,6 +366,7 @@ local function RefreshActions(row, fs)
             local visible = (key ~= "undo" or skipped or row.alwaysBack) and (key ~= "nothere" or notHere)
             b:SetShown(visible and true or false)
             if visible then
+                local words = mode == "all" or (mode == "primary" and key == "navigate")
                 local colour = (key == "skip" or key == "nothere") and INK or gold
                 SetLabel(b, words and L[b.def.word] or "", fs + 1, colour, UI.Art(b.def.icon))
                 if b.icon then Tint(b.icon, colour[1], colour[2], colour[3]) end
@@ -379,11 +386,14 @@ local function RefreshActions(row, fs)
         end
         return x
     end
-    local x = Lay(true)
+    local x = Lay("all")
     -- A fourth button ("Not here") on a narrow tracker: the symbols alone rather than past the edge
     local parent = row.frame.GetParent and row.frame:GetParent()
     local room = parent and parent.GetWidth and parent:GetWidth() or 0
-    if type(room) == "number" and room > 60 and x > room - 8 then x = Lay(false) end
+    if type(room) == "number" and room > 60 and x > room - 8 then
+        if UI.IsAstral() then x = Lay("primary") end
+        if x > room - 8 then x = Lay("icons") end
+    end
     row.frame:SetWidth(math.max(1, x))
 end
 -- The guide's block uses the same row (Guide.lua, "guide" place)

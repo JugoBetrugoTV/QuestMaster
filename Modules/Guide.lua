@@ -2353,7 +2353,7 @@ local function LineStyle(line, size)
     local s = {indent = 16, size = math.max(8, size - 1), r = 0.9, g = 0.9, b = 0.92}
     local kind = line.kind
     if kind == "stop" or kind == "zone" then
-        s.indent, s.size = 8, size
+        s.indent, s.size = 8, QM.UI.IsAstral() and size + 1 or size
         if kind == "zone" then s.r, s.g, s.b = DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3]
         else s.r, s.g, s.b = 0.97, 0.97, 0.99 end
         s.accent = true
@@ -2512,6 +2512,26 @@ end
 function Guide:HideTrackerBlock()
     self.blockShown = false
     if TrackerBlock then TrackerBlock:Hide() end
+end
+
+-- Keep the collapse target separate from the filters, including after a resize.
+function Guide.LayoutFilters(block, width, titleWidth, linksWidth, headerHeight, chipHeight, used)
+    local total = -4
+    for _, chip in ipairs(block.filters) do total = total + chip:GetWidth() + 4 end
+    local left = width - linksWidth - total - 10
+    local inline = QM.UI.IsAstral() and left >= titleWidth + 8 and chipHeight <= headerHeight
+    local x = inline and left or 10
+    local top = inline and (headerHeight - chipHeight) / 2 or used
+    if inline then block.headerHit:SetWidth(left - 4) end
+    for _, chip in ipairs(block.filters) do
+        if not inline and x > 10 and x + chip:GetWidth() > width - 10 then
+            x, top = 10, top + chipHeight + 4
+        end
+        chip:ClearAllPoints()
+        chip:SetPoint("TOPLEFT", block, "TOPLEFT", x, -top)
+        x = x + chip:GetWidth() + 4
+    end
+    return inline and used or top + chipHeight + 4
 end
 
 function Guide:RenderInTracker(parent, yOffset)
@@ -2729,7 +2749,6 @@ function Guide:RenderInTracker(parent, yOffset)
             for _, chip in ipairs(block.filters) do chip:Hide() end
         else
             local counts = self.counts or {}
-            local x = 10
             for _, chip in ipairs(block.filters) do
                 local on = self:IsKindShown(chip.key)
                 local n = counts[chip.key]
@@ -2737,8 +2756,6 @@ function Guide:RenderInTracker(parent, yOffset)
                 chip.text:SetText(L[chip.filter.label] .. (n and (" " .. n) or ""))
                 local w = math.ceil((chip.text:GetStringWidth() or 40)) + 20
                 chip:SetSize(w, chipHeight)
-                chip:ClearAllPoints()
-                chip:SetPoint("TOPLEFT", block, "TOPLEFT", x, -used)
                 local c = chip.colour
                 -- nothing of the kind (2.32.0): dimmed, so the eye goes to what there is
                 local empty = (n or 0) == 0
@@ -2762,9 +2779,8 @@ function Guide:RenderInTracker(parent, yOffset)
                     end
                 end
                 chip:Show()
-                x = x + w + 4
             end
-            used = used + chipHeight + 4
+            used = Guide.LayoutFilters(block, width, titleWidth, linksWidth, headerHeight, chipHeight, used)
         end
     end
 
@@ -2849,7 +2865,12 @@ function Guide:RenderInTracker(parent, yOffset)
         block.hero:SetPoint("TOPRIGHT", block, "TOPRIGHT", -4, -(heroTop - 2))
         block.hero:SetHeight(heroBottom - heroTop + 4)
         block.hero:Show()
-        block.heroSlice:SetColor(g[1], g[2], g[3], 0.08)
+        if QM.UI.IsAstral() then
+            local c = DESIGN.bgLight
+            block.heroSlice:SetColor(c[1], c[2], c[3], 0.95)
+        else
+            block.heroSlice:SetColor(g[1], g[2], g[3], 0.08)
+        end
         block.heroSlice:Show()
     else
         block.hero:Hide()
