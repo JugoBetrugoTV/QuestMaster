@@ -27,15 +27,6 @@ local BASE = {
     gold = {0.95, 0.78, 0.25},
     goldDark = {0.65, 0.50, 0.15},
     goldBright = {1, 0.88, 0.45},
-    bgDarkest = {0.035, 0.038, 0.048},
-    bgDark = {0.052, 0.056, 0.07},
-    bgMedium = {0.085, 0.09, 0.115},
-    bgLight = {0.135, 0.145, 0.175},
-    bgCard = {0.07, 0.075, 0.095},
-    border = {0.30, 0.27, 0.22},
-    textWhite = {0.95, 0.95, 0.97},
-    textGray = {0.70, 0.71, 0.75},
-    textMuted = {0.52, 0.53, 0.58},
     success = {0.35, 0.85, 0.45},
     warning = {1, 0.75, 0.3},
     error = {0.95, 0.35, 0.35},
@@ -43,6 +34,9 @@ local BASE = {
 }
 
 -- ----------------------------------------------------------------------------
+-- Read-only defaults. Palette copies these before applying a skin.
+for key, color in pairs(QM.SKINS.modern) do BASE[key] = color end
+
 -- QuestMaster's own icons
 -- ----------------------------------------------------------------------------
 -- Media\Icons\*.tga, made for the addon (Tools\convert_icons.ps1). White on
@@ -110,11 +104,12 @@ end
 
 -- A fresh copy of the shared colours, registered for skin and theme changes.
 -- `themed` marks the windows a design (Modules\Design.lua) re-colours: the
--- tracker with its guide and route blocks. The others - settings, journal,
+-- tracker with its guide and route blocks, and settings. The others - journal,
 -- dashboard, tour - keep following the skin and the colour theme.
-function QM.UI.Palette(themed)
+function QM.UI.Palette(themed, extras)
     local palette = {}
     for key, c in pairs(BASE) do palette[key] = {c[1], c[2], c[3]} end
+    for key, c in pairs(extras or {}) do palette[key] = {c[1], c[2], c[3]} end
     if QM.RegisterPalette then QM:RegisterPalette(palette, themed) end
     return palette
 end
@@ -126,6 +121,11 @@ function QM.UI.BaseColor(key)
     return c[1], c[2], c[3]
 end
 local UI = QM.UI
+
+-- WoW's locale-aware lowercasing when available, with a Lua 5.1 fallback.
+function UI.SearchText(value)
+    return (strlower or string.lower)(tostring(value or ""))
+end
 
 -- ----------------------------------------------------------------------------
 -- Design hooks
@@ -443,7 +443,8 @@ function UI.AttachScrollBar(scrollFrame, opts)
         end
         local trackHeight = self:GetHeight() or 0
         local view = scrollFrame:GetHeight() or 1
-        local thumbHeight = math.max(16, trackHeight * view / (view + range))
+        if trackHeight <= 0 then return end
+        local thumbHeight = math.min(trackHeight, math.max(16, trackHeight * view / (view + range)))
         thumb:SetHeight(thumbHeight)
         thumb:ClearAllPoints()
         thumb:SetPoint("TOP", self, "TOP", 0, -(trackHeight - thumbHeight) * (current / range))
@@ -512,6 +513,11 @@ function UI.AttachScrollBar(scrollFrame, opts)
         scrollFrame:HookScript("OnLeave", function() bar:SetAlpha(restAlpha) end)
     end
 
+    scrollFrame:HookScript("OnHide", function()
+        thumb:SetScript("OnUpdate", nil)
+        bar:Hide()
+    end)
+    scrollFrame:HookScript("OnShow", function() bar:Refresh() end)
     bar:Hide()
     return bar
 end
@@ -1024,20 +1030,26 @@ end
 local function Rounded(frame, r, g, b, a, outlineAlpha)
     local surface = UI.NineSlice(frame, UI.Icon("card"), 6, nil, nil, "BACKGROUND", 0)
     surface:SetColor(r, g, b, a)
+    local outline
     if outlineAlpha then
-        local outline = UI.NineSlice(frame, UI.Icon("border"), 6, nil, nil, "BORDER", 0)
+        outline = UI.NineSlice(frame, UI.Icon("border"), 6, nil, nil, "BORDER", 0)
         outline:SetColor(1, 1, 1, outlineAlpha)
     end
-    return surface
+    return surface, outline
 end
 
 -- A button with words. The light under the mouse is the HIGHLIGHT layer, which the
 -- game shows by itself: a caller's own OnEnter cannot take it away.
 function UI.PlainButton(parent)
     local btn = CreateFrame("Button", nil, parent)
-    Rounded(btn, 1, 1, 1, 0.07, 0.12)
+    Rounded(btn, 1, 1, 1, 0.085, 0.17)
     local lit = UI.NineSlice(btn, UI.Icon("card"), 6, nil, nil, "HIGHLIGHT", 0)
-    lit:SetColor(select(1, UI.Accent()), select(2, UI.Accent()), select(3, UI.Accent()), 0.2)
+    local function Highlight()
+        local r, g, b = UI.Accent()
+        lit:SetColor(r, g, b, 0.24)
+    end
+    Highlight()
+    btn:HookScript("OnEnter", Highlight)
     local words = btn:CreateFontString(nil, "OVERLAY")
     words:SetFont(QM:GetFont(), 11, "")
     words:SetTextColor(0.92, 0.92, 0.94)
@@ -1075,11 +1087,21 @@ function UI.InputBox(parent)
     box:SetTextInsets(6, 6, 0, 0)
     box:SetAutoFocus(false)
     box:SetHeight(20)
-    Rounded(box, 0, 0, 0, 0.35, 0.16)
-    box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-    box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    local surface, outline = Rounded(box, 0, 0, 0, 0.35, 0.22)
+    -- Hooks survive callers replacing the text selection scripts.
     box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
     box:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
+    box:HookScript("OnEditFocusGained", function()
+        local r, g, b = UI.Accent()
+        outline:SetColor(r, g, b, 0.95)
+        surface:SetColor(0, 0, 0, 0.58)
+    end)
+    box:HookScript("OnEditFocusLost", function()
+        outline:SetColor(1, 1, 1, 0.22)
+        surface:SetColor(0, 0, 0, 0.35)
+    end)
+    box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     return box
 end
 
