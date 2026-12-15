@@ -19,6 +19,21 @@ loadModule("Modules/Hub")
 loadModule("Modules/Options")
 loadModule("Modules/Dashboard")
 
+do
+    local active = {skin = "modern", design = "journal", theme = "teal"}
+    local other = {skin = "classic", designs = {journal = {width = 320}}}
+    QM.db = {profile = active, profiles = {Main = active, Alt = other}, global = {}}
+    QM.ApplyAstralBeta(QM.db, "3.31.0")
+    assert(active.skin == "modern" and active.design == "journal")
+    QM.ApplyAstralBeta(QM.db, "3.31.0-beta.3")
+    QM:ApplySkin(active.skin)
+    assert(QM.UI.IsAstral() and active.theme == "teal")
+    assert(other.skin == "astral" and other.designs.journal.width == 320)
+    active.skin, active.design = "classic", "journal"
+    QM.ApplyAstralBeta(QM.db, "3.31.0-beta.4")
+    assert(active.skin == "classic" and active.design == "journal")
+end
+
 QM.db = {profile = {questHistory = {maxEntries = -1}}, char = {}}
 QM:AddToQuestHistory(1, "bad limit", 1, 0, 0)
 assert(#QM:GetQuestHistory() == 0)

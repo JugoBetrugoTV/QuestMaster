@@ -323,7 +323,6 @@ local defaults = {
         -- the addon is actually written and tested in. Pick any locale code
         -- here or in Options -> General. See QM.SUPPORTED_LOCALES.
         language = "enUS",
-        -- Explicit choices in existing profiles take precedence.
         skin = QM.DEFAULT_SKIN,
         -- One look for every window (Modules\Design.lua, 3.5.0). 3.7.0: no default again - the dark
         -- look QuestMaster always had; the parchment (the cartographer's design) and the others a choice
@@ -1400,6 +1399,20 @@ QM.version = GetAddonVersion()
 -- Addon Initialization
 -- ============================================================================
 
+-- Opt all existing profiles into the Astral beta before building any frames.
+-- A single account flag lets later skin choices and profile imports survive reloads.
+function QM.ApplyAstralBeta(db, version)
+    if not (version or ""):match("^3%.31%.0%-beta%.%d+$") then return end
+    if not db.global or db.global.astralBetaApplied then return end
+    for _, profile in pairs(db.profiles) do
+        if type(profile) == "table" then
+            profile.skin = "astral"
+            profile.design = "none" -- illustrated designs override the base skin
+        end
+    end
+    db.global.astralBetaApplied = true
+end
+
 function addon:OnInitialize()
     -- Before the database exists: has this account ever saved anything of ours? The saved
     -- variable is nil until the first logout, and AceDB makes it below.
@@ -1425,6 +1438,8 @@ function addon:OnInitialize()
         QM.ApplyStarterProfile(self.db.profile)
         self.db.global.starterProfile = true
     end
+
+    QM.ApplyAstralBeta(self.db, QM.version)
 
     -- "Enable QuestMaster" is no longer a setting (the game's addon list
     -- switches an addon off). Whoever had switched it off would otherwise

@@ -4,6 +4,15 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.3] - 2026-12-15 — Astral
+
+- Astral now activates automatically for all existing profiles on first login with this beta. Illustrated designs are deselected once. Their settings and your accent colour are preserved.
+- You can change the look again under `/qm` → Appearance. Later choices survive reloads.
+
+**Deutsch** — Beim ersten Laden dieser Beta wird Astral für alle vorhandenen Profile aktiviert. Die Einstellungen anderer Designs und deine Akzentfarbe bleiben erhalten. Spätere Änderungen unter `/qm` → Aussehen bleiben gespeichert.
+
+---
+
 ## [3.31.0-beta.2] - 2026-12-15 — Astral
 
 - New Astral skin with a mountain skyline, compass rose, deep teal panels and brighter labels.
