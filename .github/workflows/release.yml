@@ -1,7 +1,6 @@
 # A version tag (the TOC's version, for example 3.24.0) packs the addon as it is and uploads it to
 # Wago (project BNBw9L6x) and to a GitHub release - .github/release.sh. The Wago key is the
-# repository secret WAGO_API_TOKEN. Started by hand (Actions > Release > Run workflow) it only
-# packs and shows what it would upload.
+# repository secret WAGO_API_TOKEN. Manual runs preview the package unless a beta version is supplied.
 name: Release
 
 on:
@@ -9,12 +8,19 @@ on:
     tags:
       - "*"
   workflow_dispatch:
+    inputs:
+      wago_beta:
+        description: "Publish only to Wago. Enter the exact x.y.z-beta.N version or leave blank for a preview."
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: write
 
 jobs:
   release:
+    if: github.event_name == 'push' || inputs.wago_beta == ''
     runs-on: ubuntu-latest
     steps:
       - name: Check out the addon
@@ -27,4 +33,21 @@ jobs:
           WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+        run: bash .github/release.sh
+
+  wago-beta:
+    if: github.event_name == 'workflow_dispatch' && inputs.wago_beta != '' && github.ref_type == 'branch'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish beta to Wago only
+        env:
+          ADDON: QuestMaster
+          WAGO_ID: BNBw9L6x
+          WAGO_BETA: ${{ inputs.wago_beta }}
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
         run: bash .github/release.sh

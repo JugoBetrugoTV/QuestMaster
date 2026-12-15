@@ -73,7 +73,7 @@ local lastZone = nil  -- Track zone changes for ETA reset
 
 -- Pre-computed format strings (avoid repeated concatenation in DrawArrow)
 local fmtDistKm, fmtDistYd, fmtDistM
-local fmtEtaSec, fmtEtaMin, fmtEtaHr
+local fmtEtaSec, fmtEtaMin, fmtEtaHr, etaLocale
 local lastDistText = ""
 local lastDistValue = -1
 local lastDistMeters = false
@@ -600,7 +600,7 @@ function QM:DrawArrow(elapsed)
         QM.UI.IconTint(ArrowFrame.arrow, 0.4, 0.4, 0.4)
         ArrowFrame.distance:SetText("--")
         ArrowFrame.objective:SetText("|cFF888888" .. L["NO_ACTIVE_OBJECTIVE"] .. "|r")
-        ArrowFrame.eta:SetText("")
+        self:ResetETATracking()
         ArrowFrame.arrow:Show()
         ArrowFrame.shadow:Show()
         ArrowFrame.checkmark:Hide()
@@ -611,6 +611,7 @@ function QM:DrawArrow(elapsed)
     -- Get player position in world coordinates (validated)
     local x, y, instance = GetValidPlayerPosition()
     if not x or not y then
+        self:ResetETATracking()
         ArrowFrame.distance:SetText("|cFFFF0000?|r")
         return
     end
@@ -639,6 +640,7 @@ function QM:DrawArrow(elapsed)
     local targetInstance = ArrowFrame.targetInstance
 
     if not targetWX or not targetWY then
+        self:ResetETATracking()
         ArrowFrame.distance:SetText("|cFFFF0000?|r")
         return
     end
@@ -646,6 +648,7 @@ function QM:DrawArrow(elapsed)
     -- Check if waypoint is reachable from current zone
     if not IsWaypointReachable(targetInstance, instance) then
         if not self._unknownText then self._unknownText = "|cFFFFFF00" .. L["UNKNOWN"] .. "|r" end
+        self:ResetETATracking()
         ArrowFrame.distance:SetText(self._unknownText)
         return
     end
@@ -663,7 +666,7 @@ function QM:DrawArrow(elapsed)
             ArrowFrame.targetOrientation = 0
             ArrowFrame.hasTarget = true
             ArrowFrame.distance:SetText("|cFFFFFF00" .. self:OtherContinentText(waypoint) .. "|r")
-            ArrowFrame.eta:SetText("")
+            self:ResetETATracking()
             return
         end
     end
@@ -673,6 +676,7 @@ function QM:DrawArrow(elapsed)
     local facing = GetPlayerFacing()
 
     if not (angle and dist and facing) then
+        self:ResetETATracking()
         ArrowFrame.distance:SetText("|cFFFF0000?|r")
         return
     end
@@ -681,7 +685,7 @@ function QM:DrawArrow(elapsed)
     if QM.db.profile.arrow.showETA then
         self:UpdateETA(x, y, dist, elapsed)
     else
-        ArrowFrame.eta:SetText("")
+        self:ResetETATracking()
     end
 
     -- Check if arrived (uses setting with fallback)
@@ -733,8 +737,9 @@ function QM:DrawArrow(elapsed)
         if dist ~= lastDistValue or meters ~= lastDistMeters then
             lastDistValue, lastDistMeters = dist, meters
             lastDistText = DistanceText(dist, meters)
-            ArrowFrame.distance:SetText(lastDistText)
         end
+        -- A temporary status (arrival, no position) can replace an unchanged distance.
+        if ArrowFrame.distance:GetText() ~= lastDistText then ArrowFrame.distance:SetText(lastDistText) end
         ArrowFrame.distance:Show()
     else
         ArrowFrame.distance:Hide()
@@ -831,6 +836,17 @@ function QM:AnimateArrow(elapsed)
     if not af or not af:IsShown() then return end
     if not af.hasTarget or not af.arrow:IsShown() then return end
 
+    if not QM.UI.AnimationsOn() then
+        local angle = af.targetOrientation or 0
+        if af.animTime ~= nil or af.displayOrientation ~= angle then
+            af.animTime, af.displayOrientation = nil, angle
+            af.arrow:SetRotation(angle)
+            af.shadow:SetRotation(angle)
+            af.arrow:SetPoint("CENTER", 0, 0)
+            af.shadow:SetPoint("CENTER", 2.5, -3)
+        end
+        return
+    end
     af.animTime = (af.animTime or 0) + elapsed
 
     -- Frame-rate independent exponential smoothing toward the target angle,
@@ -838,8 +854,7 @@ function QM:AnimateArrow(elapsed)
     local cur = af.displayOrientation or af.targetOrientation or 0
     local target = af.targetOrientation or 0
     local delta = target - cur
-    while delta > math.pi do delta = delta - 2 * math.pi end
-    while delta < -math.pi do delta = delta + 2 * math.pi end
+    delta = (delta + math.pi) % (2 * math.pi) - math.pi
     cur = cur + delta * (1 - math.exp(-elapsed * ROTATION_SMOOTH))
     af.displayOrientation = cur
 
@@ -857,7 +872,7 @@ end
 -- ============================================================================
 
 -- Track time for accurate speed calculation
-local etaUpdateTimer = 0
+local ETA_STALE_AFTER = 1.5
 local ETA_UPDATE_INTERVAL = 0.5  -- Update ETA every 0.5 seconds
 
 function QM:UpdateETA(x, y, dist, elapsed)
@@ -906,8 +921,12 @@ function QM:UpdateETA(x, y, dist, elapsed)
 
     -- Only store valid speeds (player is moving)
     if speed > 1 and speed < 500 then  -- Reasonable speed range (1-500 yd/s)
+        data.lastMovement = currentTime
         data.speeds[data.speedIndex] = speed
         data.speedIndex = (data.speedIndex % 8) + 1  -- Keep last 8 samples
+    elseif data.lastMovement and (speed >= 500 or currentTime - data.lastMovement >= ETA_STALE_AFTER) then
+        -- Brief stops are common. After a longer pause or teleport discard the old pace.
+        data.speeds, data.speedIndex, data.lastMovement = {}, 1, nil
     end
 
     -- Calculate average speed from samples (use ipairs-style loop, max 8 entries)
@@ -921,6 +940,10 @@ function QM:UpdateETA(x, y, dist, elapsed)
         end
     end
 
+    if etaLocale ~= self.activeLocale then
+        etaLocale = self.activeLocale
+        fmtEtaSec, self._moveToCalcText = nil, nil
+    end
     -- Display ETA (pre-computed format strings avoid concatenation)
     local etaText = ""
     if count > 0 and dist > 0 then
@@ -930,9 +953,9 @@ function QM:UpdateETA(x, y, dist, elapsed)
         -- Sanity check
         if eta > 0 and eta < 36000 then  -- Max 10 hours
             if not fmtEtaSec then
-                fmtEtaSec = "|cFF888888" .. L["ETA_SECONDS"] .. "|r"
-                fmtEtaMin = "|cFF888888" .. L["ETA_MINUTES"] .. "|r"
-                fmtEtaHr = "|cFF888888" .. L["ETA_HOURS"] .. "|r"
+                fmtEtaSec = "|cFFB8C6DA" .. L["ETA_SECONDS"] .. "|r"
+                fmtEtaMin = "|cFFB8C6DA" .. L["ETA_MINUTES"] .. "|r"
+                fmtEtaHr = "|cFFB8C6DA" .. L["ETA_HOURS"] .. "|r"
             end
             if eta < 60 then
                 etaText = string.format(fmtEtaSec, math.floor(eta))
@@ -951,7 +974,7 @@ function QM:UpdateETA(x, y, dist, elapsed)
     elseif count == 0 then
         -- No speed data yet - player might be standing still
         if not self._moveToCalcText then
-            self._moveToCalcText = "|cFF666666" .. L["MOVE_TO_CALCULATE"] .. "|r"
+            self._moveToCalcText = "|cFFADB9CC" .. L["MOVE_TO_CALCULATE"] .. "|r"
         end
         etaText = self._moveToCalcText
     end
@@ -964,6 +987,7 @@ end
 function QM:ResetETATracking()
     if ArrowFrame then
         ArrowFrame.etaData = nil
+        if ArrowFrame.eta then ArrowFrame.eta:SetText("") end
     end
 end
 

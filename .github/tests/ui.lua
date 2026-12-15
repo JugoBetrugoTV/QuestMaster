@@ -1,0 +1,164 @@
+-- Run from the repository root with Lua 5.1. No WoW installation required.
+local QM = {QL = {}}
+local function loadModule(path)
+    assert(loadfile(path .. ".lua"))("QuestMaster", QM)
+end
+
+function LibStub() return {NewAddon = function() return {} end} end
+SOUNDKIT, StaticPopupDialogs = {}, {}
+date, time = os.date, os.time
+loadModule("Locales/enUS")
+loadModule("Locales/deDE")
+QM.L = setmetatable(QM.locales.deDE, {__index = QM.locales.enUS})
+loadModule("QuestMaster")
+loadModule("Modules/UIKit")
+loadModule("Modules/Arrow")
+loadModule("Modules/QuestTracker")
+loadModule("Modules/Hub")
+loadModule("Modules/Options")
+loadModule("Modules/Dashboard")
+
+QM.db = {profile = {questHistory = {maxEntries = -1}}, char = {}}
+QM:AddToQuestHistory(1, "bad limit", 1, 0, 0)
+assert(#QM:GetQuestHistory() == 0)
+QM.db.profile.questHistory.maxEntries = 600
+for i = 1, 501 do
+    QM:AddToQuestHistory(i, "Test [" .. i .. "]", i, 100, i)
+    QM:GetQuestHistory()[1].timestamp = i
+end
+local matches, total = QM.Hub.HistoryList(" TEST [42] ")
+assert(#matches == 1 and matches[1].id == 42 and total == 500)
+assert(QM:FilteredQuestHistory("", "duration", false)[1].id == 2)
+assert(QM:FilteredQuestHistory("", "level", true)[1].id == 501)
+assert(QM:GetQuestHistory()[1].id == 501)
+QM:ApplyTheme("teal")
+assert(QM.OptionsUI.COLORS.gold[1] == QM.currentTheme.accent[1])
+assert(QM.OptionsUI.COLORS.gold ~= QM.currentTheme.accent)
+local palette = QM.UI.Palette()
+QM:ApplySkin("classic")
+assert(palette.bgCard[1] == QM.SKINS.classic.bgCard[1])
+QM:ApplySkin("modern")
+assert(palette.bgCard[1] == QM.SKINS.modern.bgCard[1])
+assert(palette.bgCard ~= QM.SKINS.modern.bgCard)
+
+-- Frame double tracks allocations, visibility and input callbacks.
+local allocations = 0
+local widget = {}
+local function noop() end
+local meta = {__index = function(_, k)
+    if widget[k] then return widget[k] end
+    if k:match("^Set") or k:match("^Enable") or k:match("^Register") then return noop end
+end}
+function CreateFrame(kind, name, parent)
+    allocations = allocations + 1
+    return setmetatable({kind = kind, parent = parent, scripts = {}, visible = true}, meta)
+end
+function widget:CreateTexture() return CreateFrame("Texture", nil, self) end
+function widget:CreateFontString() return CreateFrame("FontString", nil, self) end
+function widget:SetScript(k, f) self.scripts[k] = f end
+function widget:GetScript(k) return self.scripts[k] end
+function widget:HookScript(k, f)
+    local old = self.scripts[k]
+    self.scripts[k] = function(...) if old then old(...) end f(...) end
+end
+widget.GetNormalTexture, widget.GetPushedTexture, widget.GetHighlightTexture = noop, noop, noop
+function widget:GetParent() return self.parent end
+function widget:SetText(text) self.caption = text end
+function widget:GetText() return self.caption or "" end
+function widget:SetSize(w,h) self.w,self.h = w,h end
+function widget:SetWidth(w) self.w = w end
+function widget:SetHeight(h) self.h = h end
+function widget:GetWidth() return self.w or 480 end
+function widget:GetHeight() return self.h or 360 end
+function widget:GetVerticalScrollRange() return self.range or 0 end
+function widget:GetVerticalScroll() return self.scroll or 0 end
+function widget:SetVerticalScroll(v) self.scroll = v end
+function widget:Show() self.visible = true end
+function widget:IsShown() return self.visible end
+function widget:SetShown(v) self.visible = v end
+function widget:Hide()
+    if self.visible and self.scripts.OnHide then self.scripts.OnHide(self) end
+    self.visible = false
+end
+function widget:ClearFocus() self.focus = false end
+function widget:ClearAllPoints() end
+function QM:GetFont() return "font" end
+local clock = 10
+function GetTime() return clock end
+QM.sessionStartTime = 1
+function QM:GetQuestStats() return {} end
+function QM:GetTopQuestZones() return {{name = "Test", count = 1}} end
+assert(QM:GetStatsSummary().questsPerHour == 0)
+function QM:ZoneProgressList() return {{name = "Test", done = 0, total = 5}} end
+UIParent, UISpecialFrames, tinsert = CreateFrame("Frame"), {}, table.insert
+
+QM:InitializeDashboard()
+local view = QM.DashboardFrame
+local function tab(id)
+    QM:SelectDashboardTab(id)
+    return view.content.pages[id]
+end
+tab("overview")
+local zones = tab("zones")
+assert(not zones.rows[2].bar.fill:IsShown())
+local history = tab("history")
+assert(#history.rows == 51)
+history.next.scripts.OnClick()
+assert(history.offset == 50 and history.rows[2].title.caption == "Test [451]")
+local before = allocations
+local box = history.search
+box.focus = true
+for _, text in ipairs({"Test", "Test [", "Test [42]", "nothing"}) do
+    box:SetText(text)
+    box.scripts.OnTextChanged(box)
+    assert(box.focus and history.search == box and history.offset == 0)
+end
+assert(not history.rows[2]:IsShown() and history.count.caption == QM.L.SEARCH_NO_RESULT)
+for i = 1, 10 do tab("zones") tab("overview") tab("history") end
+assert(allocations == before, "redraw created additional UI objects")
+
+-- Exercise the real settings index and popup without building the game settings window.
+local settings = {searchBox = CreateFrame("EditBox")}
+for i = 1, 50 do
+    local name = debug.getupvalue(QM.BuildSettingsIndex, i)
+    if name == "SettingsFrame" then debug.setupvalue(QM.BuildSettingsIndex, i, settings) break end
+end
+QM.activeLocale = "deDE"
+local items = {}
+for i = 1, 20 do items[i] = {label = "Test", desc = "abc", tab = "general"} end
+items[21] = {label = QM.L.SEARCH, card = "Test [1]", tab = "general"}
+QM.indexBuild = {locale = "deDE", items = items, names = {}, failed = {}, next = 99}
+assert(#QM:SearchSettings("search [1]") == 1)
+QM:ShowSettingsSearch("test")
+local popup = settings.searchPopup
+assert(popup.rows[1].item == items[1])
+popup.scripts.OnMouseWheel(popup, -1)
+assert(popup.rows[1].item == items[10])
+popup:Page(1)
+assert(popup.rows[3].item == items[21] and not popup.rows[4]:IsShown())
+QM:ShowSettingsSearch("none")
+assert(not popup.rows[1].item and popup.rows[1].label.caption == QM.L.SEARCH_NO_RESULT)
+QM:ShowSettingsSearch("")
+assert(not popup:IsShown())
+local arrow = CreateFrame("Frame")
+arrow.arrow, arrow.shadow, arrow.eta = arrow:CreateTexture(), arrow:CreateTexture(), arrow:CreateFontString()
+arrow.targetOrientation, arrow.hasTarget = 1.7, true
+for i = 1, 50 do
+    if debug.getupvalue(QM.UpdateETA, i) == "ArrowFrame" then
+        debug.setupvalue(QM.UpdateETA, i, arrow)
+        break
+    end
+end
+QM.db.profile.animations = false
+QM:AnimateArrow(0.1)
+assert(arrow.displayOrientation == 1.7 and not arrow.animTime)
+QM:UpdateETA(0, 0, 100)
+clock = 11
+QM:UpdateETA(10, 0, 90)
+assert(arrow.eta:GetText():find("9", 1, true))
+clock = 13
+QM:UpdateETA(10, 0, 90)
+assert(arrow.eta:GetText():find(QM.L.MOVE_TO_CALCULATE, 1, true))
+QM:ResetETATracking()
+assert(arrow.eta:GetText() == "" and not arrow.etaData)
+print("UI regression checks passed")

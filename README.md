@@ -107,7 +107,17 @@ The addon automatically detects your game client language and displays in your l
 
 ## Settings
 
-QuestMaster offers extensive customization through six settings tabs:
+Type `/qm` and enter one or more words in the search field. You can use English
+setting names even when playing in another language. Use the mouse wheel or
+the arrow buttons to browse results. Enter opens the first result on the current page.
+
+The tracker highlights the quest count in amber when only one or two slots
+remain and in red when the log is full. Turning off animations also stops the
+navigation arrow from floating. It still points at the current target.
+
+In the standalone statistics window, search quest titles or click a sort
+button twice to reverse the order. The arrows beside the match count page
+through older entries in groups of 50.
 
 ### General
 - Enable/disable the entire addon

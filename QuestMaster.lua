@@ -82,19 +82,19 @@ QM.SKIN_ORDER = {"modern", "classic", "midnight", "graphite", "emerald", "crimso
 
 QM.SKINS = {
     modern = {
-        bgDarkest = {0.035, 0.038, 0.048},
-        bgDark    = {0.052, 0.056, 0.07},
-        bgMedium  = {0.085, 0.09,  0.115},
-        bgLight   = {0.135, 0.145, 0.175},
-        bgCard    = {0.07,  0.075, 0.095},
-        border    = {0.30,  0.27,  0.22},
-        borderLight = {0.40, 0.36, 0.30},
-        textWhite = {0.95, 0.95, 0.97},
-        textGray  = {0.70, 0.71, 0.75},
-        textMuted = {0.52, 0.53, 0.58},
-        sidebarBg     = {0.028, 0.03, 0.04},
-        sidebarHover  = {0.085, 0.085, 0.105},
-        sidebarActive = {0.11, 0.10, 0.085},
+        bgDarkest = {0.037, 0.048, 0.074},
+        bgDark    = {0.055, 0.070, 0.102},
+        bgMedium  = {0.088, 0.110, 0.154},
+        bgLight   = {0.147, 0.175, 0.225},
+        bgCard    = {0.075, 0.091, 0.130},
+        border    = {0.265, 0.307, 0.380},
+        borderLight = {0.385, 0.435, 0.520},
+        textWhite = {0.965, 0.975, 1},
+        textGray  = {0.77, 0.81, 0.88},
+        textMuted = {0.615, 0.665, 0.755},
+        sidebarBg     = {0.026, 0.035, 0.055},
+        sidebarHover  = {0.103, 0.133, 0.180},
+        sidebarActive = {0.148, 0.130, 0.092},
     },
     -- Warm: dark espresso and cream, no frame line around the windows
     classic = {
@@ -5892,7 +5892,8 @@ function QM:AddToQuestHistory(questId, title, level, xpReward, duration)
     table.insert(self.db.char.questHistory, 1, entry)
 
     -- Trim to max entries (enforce hard cap)
-    local maxEntries = math.min(self.db.profile.questHistory.maxEntries or 50, MAX_HISTORY_ENTRIES)
+    local maxEntries = math.floor(tonumber(self.db.profile.questHistory.maxEntries) or 50)
+    maxEntries = math.max(0, math.min(maxEntries, MAX_HISTORY_ENTRIES))
     while #self.db.char.questHistory > maxEntries do
         table.remove(self.db.char.questHistory)
     end
@@ -5900,6 +5901,34 @@ end
 
 function QM:GetQuestHistory()
     return self.db.char.questHistory or {}
+end
+
+-- Keep the saved list newest-first, regardless of the order chosen in either window.
+function QM:FilteredQuestHistory(search, key, descending)
+    local history = self:GetQuestHistory()
+    local list = {}
+    local needle = self.UI.SearchText(search):match("^%s*(.-)%s*$")
+    for _, entry in ipairs(history) do
+        if needle == "" or self.UI.SearchText(entry.title):find(needle, 1, true) then
+            list[#list + 1] = entry
+        end
+    end
+    local field = (key == "level" or key == "duration") and key or "timestamp"
+    local function value(entry)
+        if key == "name" then return entry.title or "" end
+        return entry[field] or 0
+    end
+    table.sort(list, function(a, b)
+        local va, vb = value(a), value(b)
+        if va == vb then
+            local ta, tb = a.timestamp or 0, b.timestamp or 0
+            if ta ~= tb then return ta > tb end
+            return (tonumber(a.id) or 0) < (tonumber(b.id) or 0)
+        end
+        if descending == false then return va < vb end
+        return va > vb
+    end)
+    return list, #history
 end
 
 function QM:ClearQuestHistory()
@@ -6362,7 +6391,8 @@ function QM:GetStatsSummary()
 
     -- Calculate quests per hour rate
     local sessionTime = GetTime() - (self.sessionStartTime or GetTime())
-    local questsPerHour = sessionTime > 0 and ((stats.sessionStats.completed or 0) / (sessionTime / 3600)) or 0
+    local session = stats.sessionStats or {}
+    local questsPerHour = sessionTime > 0 and ((session.completed or 0) / (sessionTime / 3600)) or 0
 
     return {
         totalCompleted = stats.totalCompleted or 0,
@@ -6373,8 +6403,8 @@ function QM:GetStatsSummary()
         fastestQuest = stats.fastestQuests and stats.fastestQuests[1] or nil,
         slowestQuest = stats.slowestQuests and stats.slowestQuests[1] or nil,
         topZones = self:GetTopQuestZones(5),
-        sessionCompleted = stats.sessionStats and stats.sessionStats.completed or 0,
-        sessionXP = stats.sessionStats and stats.sessionStats.xpGained or 0,
+        sessionCompleted = session.completed or 0,
+        sessionXP = session.xpGained or 0,
     }
 end
 

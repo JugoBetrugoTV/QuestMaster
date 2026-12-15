@@ -19,46 +19,15 @@ local activeMenus = {}
 -- Design System - SWTOR/GW2 Inspired Colors
 -- ============================================================================
 
-local COLORS = {
-    -- Primary - Theme accent colors (will be updated by ApplyTheme)
-    gold = {0.95, 0.78, 0.25},
-    goldBright = {1, 0.88, 0.45},
-    goldDark = {0.65, 0.50, 0.15},
-
-    -- Secondary - Cool Blue (SWTOR inspired)
-    blue = {0.35, 0.65, 0.95},
+local COLORS = QM.UI.Palette(true, {
     blueDark = {0.2, 0.4, 0.7},
-
-    -- Backgrounds - Deep & Clean
-    bgDarkest = {0.035, 0.038, 0.048},
-    bgDark = {0.052, 0.056, 0.07},
-    bgMedium = {0.085, 0.09, 0.115},
-    bgLight = {0.135, 0.145, 0.175},
-    bgCard = {0.07, 0.075, 0.095},
-
-    -- Sidebar
-    sidebarBg = {0.028, 0.03, 0.04},
-    sidebarHover = {0.085, 0.085, 0.105},
-    sidebarActive = {0.11, 0.10, 0.085},
-
-    -- Text
     textBright = {1, 1, 1},
-    textWhite = {0.95, 0.95, 0.97},
-    textGray = {0.70, 0.71, 0.75},
-    textMuted = {0.52, 0.53, 0.58},
     textDark = {0.3, 0.3, 0.3},
-
-    -- Status
     enabled = {0.35, 0.85, 0.45},
     enabledDark = {0.2, 0.5, 0.25},
     disabled = {0.35, 0.35, 0.4},
-    error = {0.95, 0.35, 0.35},
-
-    -- Borders
-    border = {0.30, 0.27, 0.22},
-    borderLight = {0.40, 0.36, 0.30},
     borderGold = {0.55, 0.45, 0.2},
-}
+})
 
 -- Table to store theme-dependent elements for refresh
 local themedElements = {}
@@ -107,11 +76,6 @@ local TOGGLE_HEIGHT = 22
 local CARD_PADDING = 12
 local CARD_GAP = 14          -- 3.21.0: between two cards (10 before)
 local ITEM_SPACING = 42
-
--- Fonts
--- 3.6.0: the settings window in the one look (the design: Modules\Design.lua) - its palette is
--- one the design colours, as the tracker's
-QM:RegisterPalette(COLORS, true)
 
 -- A hairline, a hover or a soft fill that is white on a dark window: ink on parchment
 local function InkA(alpha)
@@ -1091,13 +1055,6 @@ end
 function QM:CreateSettingsPanel()
     if SettingsFrame then return SettingsFrame end
 
-    -- Update colors from current theme before creating UI
-    if QM.currentTheme then
-        COLORS.gold = QM.currentTheme.accent
-        COLORS.goldBright = QM.currentTheme.accentBright
-        COLORS.goldDark = QM.currentTheme.accentDark
-    end
-
     -- Clear themed elements list
     wipe(themedElements)
 
@@ -1365,7 +1322,7 @@ function QM:CreateSettingsPanel()
         end)
         box:SetScript("OnEnterPressed", function(self)
             local popup = SettingsFrame and SettingsFrame.searchPopup
-            local first = popup and popup.rows[1] and popup.rows[1].item
+            local first = popup and popup:IsShown() and popup.rows[1].item
             if first then QM:OpenSetting(first) end
         end)
         SettingsFrame.searchBox = box
@@ -2037,6 +1994,15 @@ function QM:PrepareSettingsIndex(done)
     if C_Timer and C_Timer.After then C_Timer.After(0, Step) else state.running = false; self:BuildSettingsIndex() end
 end
 
+-- Each item belongs to one locale-specific index. Fold its fields only once.
+local function SearchFields(item)
+    local function pair(a, b)
+        return UI.SearchText((a or "") .. " " .. (b or ""))
+    end
+    return {pair(item.label, item.labelEn), pair(item.card, item.cardEn),
+            pair(item.tabName, item.tabNameEn), pair(item.desc, item.descEn)}
+end
+
 function QM:BuildSettingsIndex()
     if not SettingsFrame then return nil end
     if self:SettingsIndexReady() then return self.settingsIndex end
@@ -2079,6 +2045,7 @@ function QM:BuildSettingsIndex()
             item.cardEn = english(item.card)
             item.tabNameEn = base[tabKey[item.tab]]
         end
+        item.searchFields = SearchFields(item)
     end
     self.settingsIndex = {items = items, locale = self.activeLocale, failed = state.failed}
     -- A tab that could not be built is said once, with its error - something to report
@@ -2090,20 +2057,17 @@ function QM:BuildSettingsIndex()
 end
 
 -- The settings that carry every word of the query (in the label, the card,
--- the tab or the description), the best first. Case is folded for Latin
--- letters only (string.lower).
+-- the tab or the description), the best first.
 function QM:SearchSettings(query)
-    local index = self:BuildSettingsIndex()
     local tokens = {}
-    for token in tostring(query or ""):lower():gmatch("%S+") do tokens[#tokens + 1] = token end
-    if not index or #tokens == 0 then return {} end
+    for token in UI.SearchText(query):gmatch("%S+") do tokens[#tokens + 1] = token end
+    if #tokens == 0 then return {} end
+    local index = self:BuildSettingsIndex()
+    if not index then return {} end
 
     local found = {}
-    for _, item in ipairs(index.items) do
-        local label = ((item.label or "") .. " " .. (item.labelEn or "")):lower()
-        local card = ((item.card or "") .. " " .. (item.cardEn or "")):lower()
-        local tab = ((item.tabName or "") .. " " .. (item.tabNameEn or "")):lower()
-        local desc = ((item.desc or "") .. " " .. (item.descEn or "")):lower()
+    for order, item in ipairs(index.items) do
+        local label, card, tab, desc = unpack(item.searchFields)
         local score = 0
         for _, token in ipairs(tokens) do
             local part = 0
@@ -2114,10 +2078,11 @@ function QM:SearchSettings(query)
             if part == 0 then score = nil break end
             score = score + part
         end
-        if score then found[#found + 1] = {item = item, score = score} end
+        if score then found[#found + 1] = {item = item, score = score, order = order} end
     end
     table.sort(found, function(a, b)
         if a.score ~= b.score then return a.score > b.score end
+        if a.item.label == b.item.label then return a.order < b.order end
         return (a.item.label or "") < (b.item.label or "")
     end)
     return found
@@ -2171,6 +2136,62 @@ local function SearchPopup()
         end)
         popup.rows[n] = row
     end
+    local footer = CreateFrame("Frame", nil, popup)
+    footer:SetHeight(26)
+    footer:SetPoint("BOTTOMLEFT", 6, 4)
+    footer:SetPoint("BOTTOMRIGHT", -6, 4)
+    local count = footer:CreateFontString(nil, "OVERLAY")
+    count:SetFont(QM:GetFont(), FONT_SIZES.normal, "")
+    count:SetPoint("CENTER")
+    local function Pager(side, label, step)
+        local button = UI.PlainButton(footer)
+        button:SetSize(42, 22)
+        button:SetPoint(side)
+        button:SetText(label)
+        button:SetScript("OnClick", function() popup:Page(step) end)
+        return button
+    end
+    local prev, nextPage = Pager("LEFT", "<", -1), Pager("RIGHT", ">", 1)
+    function popup:Page(step)
+        local total = #self.results
+        local last = math.max(0, math.ceil(total / SEARCH_ROWS) - 1)
+        self.page = math.max(0, math.min(last, self.page + step))
+        local offset = self.page * SEARCH_ROWS
+        local shown = math.min(total - offset, SEARCH_ROWS)
+        for n, row in ipairs(self.rows) do
+            local entry = self.results[offset + n]
+            row.item = entry and entry.item
+            row.hl:SetColorTexture(0, 0, 0, 0)
+            if entry then
+                local item = entry.item
+                row.label:SetText(item.label)
+                local path = item.tabName or ""
+                if item.card then path = path .. "  /  " .. item.card end
+                row.path:SetText(path)
+            elseif n == 1 then
+                row.label:SetText(self.message)
+                row.path:SetText("")
+            end
+            row:SetShown(n <= math.max(1, shown))
+        end
+        footer:SetShown(last > 0)
+        if last > 0 then
+            count:SetTextColor(unpack(COLORS.gold))
+            count:SetText(string.format("%d - %d  /  %d", offset + 1, offset + shown, total))
+            prev:SetEnabled(self.page > 0)
+            nextPage:SetEnabled(self.page < last)
+        end
+        -- Keep the navigation buttons still on a partial final page.
+        local height = last > 0 and SEARCH_ROWS or math.max(1, shown)
+        self:SetHeight(8 + height * SEARCH_ROW_HEIGHT + (last > 0 and 26 or 0))
+        self:Show()
+    end
+    popup:EnableMouseWheel(true)
+    popup:SetScript("OnMouseWheel", function(self, delta) self:Page(delta > 0 and -1 or 1) end)
+    popup:SetScript("OnLeave", function(self)
+        if not SettingsFrame.searchBox:HasFocus() and not self:IsMouseOver() then self:Hide() end
+    end)
+    popup:Hide()
     SettingsFrame.searchPopup = popup
     return popup
 end
@@ -2179,56 +2200,26 @@ end
 function QM:ShowSettingsSearch(query)
     if not (SettingsFrame and SettingsFrame.searchBox) then return end
     local text = (tostring(query or ""):gsub("^%s+", ""):gsub("%s+$", ""))
-    local popup = SearchPopup()
     if text == "" then
-        popup:Hide()
+        if SettingsFrame.searchPopup then SettingsFrame.searchPopup:Hide() end
         return
     end
-    -- Not built yet (the window opened a moment ago): one line saying so, the
-    -- results as soon as it is there - the game goes on meanwhile
+    local popup = SearchPopup()
+    popup.page = 0
     if not self:SettingsIndexReady() and C_Timer and C_Timer.After then
-        local row = popup.rows[1]
-        row.item = nil
-        row.label:SetText(L["SEARCH_INDEXING"])
-        row.path:SetText("")
-        row:Show()
-        for n = 2, SEARCH_ROWS do popup.rows[n]:Hide() end
-        popup:SetHeight(SEARCH_ROW_HEIGHT + 8)
-        popup:Show()
+        popup.results, popup.message = {}, L["SEARCH_INDEXING"]
+        popup:Page(0)
+        if popup.waiting and popup.waiting == self.indexBuild then return end
         self:PrepareSettingsIndex(function()
+            popup.waiting = nil
             local box = SettingsFrame and SettingsFrame.searchBox
-            if box and box:GetText() ~= "" then QM:ShowSettingsSearch(box:GetText()) end
+            if box and box:HasFocus() then QM:ShowSettingsSearch(box:GetText()) end
         end)
+        popup.waiting = self.indexBuild
         return
     end
-    local found = self:SearchSettings(text)
-    local shown = math.min(#found, SEARCH_ROWS)
-    if shown == 0 then
-        local row = popup.rows[1]
-        row.item = nil
-        row.label:SetText(L["SEARCH_NO_RESULT"])
-        row.path:SetText("")
-        row:Show()
-        for n = 2, SEARCH_ROWS do popup.rows[n]:Hide() end
-        shown = 1
-    else
-        for n = 1, SEARCH_ROWS do
-            local row, entry = popup.rows[n], found[n]
-            if entry and n <= shown then
-                row.item = entry.item
-                row.label:SetText(entry.item.label)
-                local path = entry.item.tabName or ""
-                if entry.item.card then path = path .. " > " .. entry.item.card end
-                row.path:SetText(path)
-                row:Show()
-            else
-                row.item = nil
-                row:Hide()
-            end
-        end
-    end
-    popup:SetHeight(8 + shown * SEARCH_ROW_HEIGHT)
-    popup:Show()
+    popup.results, popup.message = self:SearchSettings(text), L["SEARCH_NO_RESULT"]
+    popup:Page(0)
 end
 
 -- Go to a setting: its tab, its card (unfolded, in its section) at the top
@@ -2975,24 +2966,9 @@ end
 -- Theme System Integration
 -- ============================================================================
 
--- Update COLORS from current theme
-local function UpdateColorsFromTheme()
-    if QM.currentTheme then
-        COLORS.gold = QM.currentTheme.accent
-        COLORS.goldBright = QM.currentTheme.accentBright
-        COLORS.goldDark = QM.currentTheme.accentDark
-        COLORS.borderGold = {
-            QM.currentTheme.accentDark[1] * 0.85,
-            QM.currentTheme.accentDark[2] * 0.85,
-            QM.currentTheme.accentDark[3] * 0.85
-        }
-    end
-end
-
--- Refresh all themed elements in Settings
+-- ApplyTheme has already updated the registered palette and any design overrides.
+-- Keep it independent of currentTheme so changing designs cannot recolor other windows.
 function QM:RefreshSettingsTheme()
-    UpdateColorsFromTheme()
-
     -- Update all stored themed elements
     for _, elem in ipairs(themedElements) do
         if elem.element and elem.element:IsObjectType("Texture") then

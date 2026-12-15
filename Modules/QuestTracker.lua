@@ -3682,6 +3682,8 @@ function QM:UpdateTrackerLayout(width, height)
         header.lockIcon:SetPoint("RIGHT", leftmost, "LEFT", -4, 0)
     end
     header.count:SetShown(not veryNarrow)
+    header.countBg:SetShown(not veryNarrow)
+    header.countHit:SetShown(not veryNarrow)
 
     if TrackerFrame.scrollBar and TrackerFrame.scrollBar.Refresh then TrackerFrame.scrollBar:Refresh() end
 end
@@ -3910,7 +3912,7 @@ function QM:UpdateTracker()
     end
     if not maxQuests or maxQuests <= 0 then maxQuests = tonumber(_G.MAX_QUESTLOG_QUESTS) end
     -- More quests than the "limit" means the limit is wrong: show the count alone.
-    if maxQuests and total > maxQuests then maxQuests = nil end
+    if maxQuests and (maxQuests <= 0 or total > maxQuests) then maxQuests = nil end
     local count = TrackerFrame.header.count
     count:SetText(maxQuests and (total .. "/" .. maxQuests) or tostring(total))
     count.total, count.max = total, maxQuests
@@ -3925,10 +3927,17 @@ function QM:UpdateTracker()
     else
         fill:Hide()
     end
+    local badge = TrackerFrame.header.countBg
     if maxQuests and total >= maxQuests then
-        count:SetTextColor(UI.Tone(1, 0.35, 0.35))
+        count:SetTextColor(UI.Tone(1, 0.44, 0.4))
+        badge:SetColor(1, 0.25, 0.20, 0.18)
+    elseif maxQuests and maxQuests - total <= 2 then
+        count:SetTextColor(UI.Tone(1, 0.78, 0.32))
+        badge:SetColor(1, 0.65, 0.20, 0.16)
     else
-        count:SetTextColor(DESIGN.textMuted[1], DESIGN.textMuted[2], DESIGN.textMuted[3])
+        local r, g, b = UI.Ink()
+        badge:SetColor(r, g, b, 0.08)
+        count:SetTextColor(unpack(DESIGN.textGray))
     end
 
     local incompleteQuests = self:GetIncompleteQuests()

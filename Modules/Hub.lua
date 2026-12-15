@@ -150,6 +150,7 @@ local function Bar(parent, height)
         fraction = math.max(0, math.min(1, tonumber(fraction) or 0))
         local width = self:GetWidth() or 0
         if width <= 0 then width = self.width or 100 end
+        self.fill:SetShown(fraction > 0)
         self.fill:SetWidth(math.max(1, width * fraction))
         if done then
             self.fill:SetColorTexture(0.33, 0.85, 0.45, 0.95)
@@ -578,20 +579,26 @@ local function MakeTile(parent)
     local t = Card(CreateFrame("Frame", nil, parent), 0.045)
     t:SetHeight(84)
     t.icon = t:CreateTexture(nil, "ARTWORK")
+    t.stripe = Rect(t, "ARTWORK", Gold())
+    t.stripe:SetPoint("TOPLEFT", 12, -1)
+    t.stripe:SetPoint("TOPRIGHT", -12, -1)
+    t.stripe:SetHeight(2)
     t.icon:SetSize(22, 22)
     t.icon:SetPoint("TOPLEFT", 14, -14)
     t.value = Text(t, 22, 1, 1, 1, "", true)
     t.value:SetPoint("TOPLEFT", t.icon, "TOPRIGHT", 10, 2)
-    t.label = Text(t, 10, 0.6, 0.61, 0.66)
+    t.value:SetPoint("TOPRIGHT", -8, -12)
+    t.value:SetWordWrap(false)
+    t.label = Text(t, 11, 0.74, 0.78, 0.85)
     t.label:SetPoint("BOTTOMLEFT", 14, 12)
-    t.label:SetPoint("RIGHT", -10, 0)
-    t.label:SetWordWrap(false)
+    t.label:SetPoint("BOTTOMRIGHT", -10, 12)
+    if t.label.SetMaxLines then t.label:SetMaxLines(2) else t.label:SetWordWrap(false) end
     return t
 end
 
 -- A row of tiles: {icon, value, label}
 local function Tiles(f, y, list, columns)
-    columns = columns or 4
+    columns = math.min(columns or 4, math.max(1, math.floor((CONTENT_W + 12) / 162)))
     local gap = 12
     local width = (CONTENT_W - gap * (columns - 1)) / columns
     for i, spec in ipairs(list) do
@@ -601,8 +608,11 @@ local function Tiles(f, y, list, columns)
         t:SetPoint("TOPLEFT", col * (width + gap), y - row * (84 + gap))
         t.icon:SetTexture(Icon(spec[1]))
         local r, g, b = Gold()
+        t.stripe:SetColorTexture(r, g, b, 0.65)
         t.icon:SetVertexColor(r, g, b)
+        t.value:SetFont(Font(true), 22, "")
         t.value:SetText(spec[2])
+        if t.value:GetStringWidth() > width - 54 then t.value:SetFont(Font(true), 16, "") end
         t.label:SetText(spec[3])
         if UI() and UI().FadeIn then UI().FadeIn(t, 0.25, 6, (i - 1) * 0.03) end
     end
@@ -623,13 +633,13 @@ local function MakeListRow(parent)
     row.text:SetPoint("LEFT", 10, 0)
     row.text:SetPoint("RIGHT", -64, 0)
     row.text:SetWordWrap(false)
-    row.right = Text(row, 10, 0.55, 0.56, 0.62)
+    row.right = Text(row, 11, 0.69, 0.73, 0.81)
     row.right:SetPoint("RIGHT", -8, 0)
     row.right:SetJustifyH("RIGHT")
     row:SetScript("OnEnter", function(s)
-        if s.questId then s.hover:Show() end
+        if s.questId or s.tip then s.hover:Show() end
         if s.tip and GameTooltip then
-            GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
+            GameTooltip:SetOwner(s, QM.UI.TooltipAnchor(s))
             GameTooltip:SetText(s.tip, 1, 1, 1, 1, true)
             GameTooltip:Show()
         end
@@ -689,9 +699,9 @@ local function MakeBarRow(parent)
     r:SetHeight(30)
     r.label = Text(r, 11, 0.88, 0.89, 0.92)
     r.label:SetPoint("TOPLEFT", 0, 0)
-    r.label:SetPoint("RIGHT", -70, 0)
+    r.label:SetPoint("RIGHT", -134, 0)
     r.label:SetWordWrap(false)
-    r.value = Text(r, 11, 0.6, 0.61, 0.66)
+    r.value = Text(r, 11, 0.73, 0.77, 0.84)
     r.value:SetPoint("TOPRIGHT", 0, 0)
     r.value:SetJustifyH("RIGHT")
     r.bar = Bar(r, 5)
@@ -995,37 +1005,20 @@ Hub.historySort, Hub.historyDesc = "time", true
 Hub.HISTORY_SHOWN = 300
 
 function Hub.HistoryList(search)
-    local list = {}
-    local needle = string.lower(search or "")
-    for _, entry in ipairs(QM.GetQuestHistory and QM:GetQuestHistory() or {}) do
-        if needle == "" or (type(entry.title) == "string" and string.lower(entry.title):find(needle, 1, true)) then
-            list[#list + 1] = entry
-        end
-    end
-    local key, desc = Hub.historySort or "time", Hub.historyDesc ~= false
-    table.sort(list, function(a, b)
-        local va, vb
-        if key == "name" then va, vb = a.title or "", b.title or ""
-        elseif key == "level" then va, vb = a.level or 0, b.level or 0
-        elseif key == "duration" then va, vb = a.duration or 0, b.duration or 0
-        else va, vb = a.timestamp or 0, b.timestamp or 0 end
-        if va == vb then return (a.timestamp or 0) > (b.timestamp or 0) end
-        if desc then return va > vb end
-        return va < vb
-    end)
-    return list
+    return QM:FilteredQuestHistory(search, Hub.historySort, Hub.historyDesc)
 end
 
 Pages.history = function(f)
-    local list = Hub.HistoryList(f.searchBox:GetText())
-    if #list == 0 then return -Note(f, 0, L["DASH_NO_HISTORY"]) + 10 end
-    local y = 0
+    local list, total = Hub.HistoryList(f.searchBox:GetText())
+    if total == 0 then return -Note(f, 0, L["DASH_NO_HISTORY"]) + 10 end
+    if #list == 0 then return -Note(f, 0, L["SEARCH_NO_RESULT"]) + 10 end
+    local y = Heading(f, 0, string.format(L["DASH_SHOWING_ENTRIES"], math.min(#list, Hub.HISTORY_SHOWN), total))
     for i = 1, math.min(#list, Hub.HISTORY_SHOWN) do
         local entry = list[i]
         local row = Take(f, "wide", MakeWideRow)
         row:SetPoint("TOPLEFT", 0, y)
         row:SetWidth(CONTENT_W)
-        row.questId, row.tip = nil, nil
+        row.questId, row.tip = nil, entry.title
         row.sel:Hide()
         local xp = (entry.xp or 0) > 0 and ("  |cFF8A8A92+" .. Short(entry.xp) .. " XP|r") or ""
         row.text:SetText(string.format("|cFF8A8A92[%s]|r %s%s", tostring(entry.level or "?"), entry.title or "?", xp))
@@ -1247,7 +1240,7 @@ local function MakeGearRow(parent)
     c.equip:SetPoint("RIGHT", c.ignore, "LEFT", -8, 0)
     c:SetScript("OnEnter", function(s)
         if s.link and GameTooltip then
-            GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
+            GameTooltip:SetOwner(s, QM.UI.TooltipAnchor(s))
             pcall(GameTooltip.SetHyperlink, GameTooltip, s.link)
             GameTooltip:Show()
         end
@@ -1561,7 +1554,7 @@ local function MakeActionRow(parent)
     row:SetScript("OnEnter", function(s)
         if s.fn then s.hover:Show() end
         if s.tip and GameTooltip then
-            GameTooltip:SetOwner(s, "ANCHOR_RIGHT")
+            GameTooltip:SetOwner(s, QM.UI.TooltipAnchor(s))
             GameTooltip:SetText(s.tip, 1, 1, 1, 1, true)
             GameTooltip:Show()
         end
