@@ -4,6 +4,21 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.1] - 2026-12-15
+
+### Interface and navigation
+- The Modern skin uses a darker blue background, brighter labels and clearer input focus.
+- Browse settings results with the mouse wheel or page buttons. Enter opens the first result on the current page.
+- The quest counter turns amber when one or two slots remain. The navigation arrow respects the animation setting and clears stale arrival estimates after stops.
+
+### Statistics
+- The standalone dashboard reuses rows and keeps the search field focused while typing. Page through quest history in groups of 50.
+- The hub and dashboard share history filtering and sorting. Zone bars show zero progress correctly.
+
+This beta has passed Lua 5.1 checks and simulated UI tests. It has not yet been tested in the game client.
+
+---
+
 ## [3.30.0] - 2026-12-06 — "The new Tier 0.5"
 
 ### Changed

@@ -13,7 +13,15 @@ DRY_RUN="${DRY_RUN:-}"   # started by hand (Actions > Release > Run workflow): p
 
 # The tag has to be the version in the TOC - nothing else is uploaded
 VERSION="$(sed -n 's/^## Version:[[:space:]]*//p' "$ADDON.toc" | tr -d '\r' | head -n 1)"
-if [[ -n "$DRY_RUN" ]]; then
+STABILITY=stable
+if [[ -n "${WAGO_BETA:-}" ]]; then
+    [[ "$WAGO_BETA" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ && "$VERSION" == "$WAGO_BETA" ]] || {
+        echo "Expected the exact beta version from the TOC." >&2
+        exit 1
+    }
+    TAG="$VERSION"
+    STABILITY=beta
+elif [[ -n "$DRY_RUN" ]]; then
     echo "Trial run: $ADDON $VERSION is packed and shown, nothing is uploaded."
     TAG="$VERSION"
 elif [[ "$VERSION" != "$TAG" ]]; then
@@ -81,8 +89,8 @@ echo "Game versions: $SUPPORT"
 
 NOTES=""
 if [[ -f .release-notes.md ]]; then NOTES="$(cat .release-notes.md)"; fi
-METADATA="$(jq -n -c --arg label "$TAG" --arg changelog "$NOTES" --argjson support "$SUPPORT" \
-    '{label: $label, stability: "stable", changelog: $changelog} + $support')"
+METADATA="$(jq -n -c --arg label "$TAG" --arg stability "$STABILITY" --arg changelog "$NOTES" --argjson support "$SUPPORT" \
+    '{label: $label, stability: $stability, changelog: $changelog} + $support')"
 
 if [[ -n "$DRY_RUN" ]]; then
     echo "Top of the package:"; (cd "$PKG/$ADDON" && ls -A | head -n 40)
@@ -92,12 +100,14 @@ if [[ -n "$DRY_RUN" ]]; then
     exit 0
 fi
 
-if gh release view "$TAG" >/dev/null 2>&1; then
-    gh release upload "$TAG" "$ZIP" "$RELEASE_JSON" --clobber
-else
-    gh release create "$TAG" "$ZIP" "$RELEASE_JSON" --title "$ADDON $TAG" --notes-file .release-notes.md
+if [[ "$STABILITY" == stable ]]; then
+    if gh release view "$TAG" >/dev/null 2>&1; then
+        gh release upload "$TAG" "$ZIP" "$RELEASE_JSON" --clobber
+    else
+        gh release create "$TAG" "$ZIP" "$RELEASE_JSON" --title "$ADDON $TAG" --notes-file .release-notes.md
+    fi
+    echo "GitHub release: done."
 fi
-echo "GitHub release: done."
 
 # Wago after GitHub: a file Wago refuses (too large, HTTP 413) still reaches players through the GitHub
 # release, and the run fails so it is seen. Run again once Wago takes it: the release is only updated.
@@ -106,7 +116,7 @@ CODE="$(printf '%s' "$METADATA" | curl -sS --retry 3 --retry-delay 10 -w '%{http
     -H "authorization: Bearer ${WAGO_API_TOKEN:?}" -H "accept: application/json" \
     -F "metadata=<-" -F "file=@$ZIP" "https://addons.wago.io/api/projects/$WAGO_ID/version")"
 case "$CODE" in
-    200|201) echo "Wago: uploaded." ;;
+    200|201) echo "Wago: uploaded $TAG ($STABILITY), HTTP $CODE." ;;
     *) echo "Wago: error $CODE" >&2; cat "$RUNNER_TEMP/wago.json" >&2 || true; exit 1 ;;
 esac
 
