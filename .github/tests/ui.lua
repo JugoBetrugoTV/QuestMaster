@@ -63,6 +63,8 @@ function widget:HookScript(k, f)
     self.scripts[k] = function(...) if old then old(...) end f(...) end
 end
 widget.GetNormalTexture, widget.GetPushedTexture, widget.GetHighlightTexture = noop, noop, noop
+function widget:GetFrameLevel() return 1 end
+function widget:GetStringHeight() return 12 end
 function widget:GetParent() return self.parent end
 function widget:UnregisterAllEvents() end
 function widget:SetTexture(path) self.path = path end
@@ -139,6 +141,16 @@ QM.Design:SelectSkin("astral")
 -- Build the real hub pages at minimum, default and expanded widths.
 function widget:GetStringWidth() return #tostring(self:GetText()) * 6 end
 profile.animations = false
+local card = QM.OptionsUI.Card(UIParent, -8, QM.L.SETTINGS)
+local enabled = false
+local function read() return enabled end
+local function write(v) enabled = v end
+local bottom = QM.OptionsUI.Toggle(card.content, -4, QM.L.SETTINGS, "", read, write)
+assert(bottom < -4)
+card:SetFolded(true)
+assert(not card.content:IsShown())
+card:SetFolded(false)
+assert(card.content:IsShown())
 local hub = QM.Hub:Show("stats")
 for _, width in ipairs({QM.Hub.MIN_W, QM.Hub.WIDTH, 1300}) do
     hub:SetWidth(width)
