@@ -622,6 +622,7 @@ function Journal:Build()
         f.outline:SetColor(1, 1, 1, QM.SkinOutline and QM:SkinOutline(0.1) or 0.1)
     end
 
+    QM.UI.Horizon(f, 40, 0.56)
     f.logo = f:CreateTexture(nil, "ARTWORK")
     f.logo:SetSize(20, 20)
     f.logo:SetPoint("TOPLEFT", 14, -12)

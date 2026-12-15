@@ -42,7 +42,7 @@ function QM:InitializeMinimapButton()
             end
         end,
         OnTooltipShow = function(tooltip)
-            tooltip:AddLine("|cFFFFD700QuestMaster|r v" .. QM.version)
+            tooltip:AddLine(QM.UI.AccentCode() .. "QuestMaster|r v" .. QM.version)
             tooltip:AddLine(" ")
 
             -- Quest Statistics
@@ -75,11 +75,9 @@ function QM:InitializeMinimapButton()
 
             -- Current waypoint info
             if QM.currentWaypoint then
-                tooltip:AddLine("|cFFFFD700" .. (L["MINIMAP_CURRENT_WAYPOINT"] or "Current Waypoint:") .. "|r")
+                tooltip:AddLine(QM.UI.AccentCode() .. (L["MINIMAP_CURRENT_WAYPOINT"] or "Current Waypoint:") .. "|r")
                 local desc = QM.currentWaypoint.description or L["UNKNOWN"] or "Unknown"
-                if #desc > 35 then
-                    desc = desc:sub(1, 32) .. "..."
-                end
+                if QM.ArrowShorten then desc = QM.ArrowShorten(desc, 35) end
                 tooltip:AddLine("  " .. desc, 0.8, 0.8, 0.8)
                 if QM.currentWaypoint.distance then
                     local dist = QM.currentWaypoint.distance
@@ -102,6 +100,9 @@ function QM:InitializeMinimapButton()
 
     -- Register with LibDBIcon
     LDBIcon:Register("QuestMaster", QuestMasterLDB, QM.db.profile.minimapButton)
+    QM.UI.OnRestyle(function()
+        QuestMasterLDB.icon = QM.UI.Icon("logo")
+    end)
 end
 
 -- ============================================================================

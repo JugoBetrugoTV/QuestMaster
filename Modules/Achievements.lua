@@ -636,6 +636,7 @@ local function ToastFrame()
     f.icon = f:CreateTexture(nil, "ARTWORK")
     f.icon:SetSize(40, 40)
     f.icon:SetPoint("LEFT", 11, 0)
+    QM.UI.Horizon(f, 54, 0.44)
     f.icon:SetTexture(A.ICON)
     local font = (QM.GetFont and QM:GetFont()) or "Fonts\\FRIZQT__.TTF"
     f.title = f:CreateFontString(nil, "OVERLAY")

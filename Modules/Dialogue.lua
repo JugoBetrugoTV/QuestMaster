@@ -728,6 +728,7 @@ function D:MakeFrame()
         f.surface:SetColorTexture(r, g, b, 0.95)
     end
     f.dark[#f.dark + 1] = f.surface
+    f.dark[#f.dark + 1] = UI.Horizon(f, 80, 0.38)
     local ar, ag, ab = Accent()
     f.ring = f:CreateTexture(nil, "OVERLAY")
     if Icon("medal_ring") then

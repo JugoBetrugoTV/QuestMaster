@@ -351,20 +351,6 @@ local function GetProgressColor(current, required)
     return r1 + (r2 - r1) * pct, g1 + (g2 - g1) * pct, b1 + (b2 - b1) * pct
 end
 
--- Colors (using design system)
-local COLORS = {
-    header = {DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3], 1},
-    zoneHeader = {DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3], 1},
-    zoneBg = {DESIGN.bgMedium[1], DESIGN.bgMedium[2], DESIGN.bgMedium[3], 0.95},
-    questTitle = {DESIGN.textWhite[1], DESIGN.textWhite[2], DESIGN.textWhite[3], 1},
-    questComplete = {DESIGN.success[1], DESIGN.success[2], DESIGN.success[3], 1},
-    objectiveText = {DESIGN.textGray[1], DESIGN.textGray[2], DESIGN.textGray[3], 1},
-    objectiveComplete = {DESIGN.success[1] * 0.8, DESIGN.success[2] * 0.8, DESIGN.success[3] * 0.8, 1},
-    background = {DESIGN.bgDarkest[1], DESIGN.bgDarkest[2], DESIGN.bgDarkest[3], 0.95},
-    distance = {0.5, 0.75, 1, 1},
-}
-
--- Update background alpha from settings
 -- Zone names come from the client (C_Map.GetMapInfo), in its language. A
 -- hand-written English table used to sit here, shifted by several places
 -- against the real map IDs (1436, Westfall, was listed as "Darkshore"), so
@@ -828,6 +814,14 @@ local function DesignArt(minimal)
         end
     end
 
+    if not minimal and UI.IsAstral() then
+        header.sky = header.sky or UI.Horizon(header, 24, 0.47)
+        header.sky:SetHeight(HeaderHeight() - 5)
+        header.sky:Show()
+    elseif header.sky then
+        header.sky:Hide()
+    end
+
     -- The band behind the header
     local bandPath = (not minimal) and UI.Art("header_band") or nil
     if bandPath then
@@ -1180,7 +1174,7 @@ local function PaintCard(card, hover)
             card.selWash:Hide()
         end
     end
-    if card.strip then card.strip:SetWidth(card.tracked and 3 or 2) end
+    if card.strip then card.strip:SetWidth(card.tracked and (UI.IsAstral() and 4 or 3) or 2) end
     -- A design's marker at the goal's left edge
     local markerPath = goal and UI.Art("goal_marker") or nil
     if markerPath then
@@ -2631,24 +2625,13 @@ local function PaintLineSelection(f)
 end
 
 local function LineColour(f)
-    -- Without a design the colours are the ones taken at load (COLORS); with
-    -- one, they follow its palette
-    local design = QM.Design and QM.Design.Active and QM.Design:Active()
     if f.selected and f.objectiveData and not f.objectiveData.finished then
         -- the selected objective: as bright as the title
         f.text:SetTextColor(UI.Tone(0.97, 0.95, 0.88))
     elseif f.objectiveData and f.objectiveData.finished then
-        if design then
-            f.text:SetTextColor(DESIGN.success[1] * 0.8, DESIGN.success[2] * 0.8, DESIGN.success[3] * 0.8)
-        else
-            f.text:SetTextColor(unpack(COLORS.objectiveComplete))
-        end
+        f.text:SetTextColor(DESIGN.success[1] * 0.8, DESIGN.success[2] * 0.8, DESIGN.success[3] * 0.8)
     elseif f.objectiveData then
-        if design then
-            f.text:SetTextColor(DESIGN.textGray[1], DESIGN.textGray[2], DESIGN.textGray[3])
-        else
-            f.text:SetTextColor(unpack(COLORS.objectiveText))
-        end
+        f.text:SetTextColor(unpack(DESIGN.textGray))
     else
         f.text:SetTextColor(DESIGN.textMuted[1], DESIGN.textMuted[2], DESIGN.textMuted[3])
     end

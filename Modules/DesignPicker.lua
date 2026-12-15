@@ -294,7 +294,11 @@ function Picker.Build(parent, width)
         palette = DEFAULT_DEF.palette, look = DEFAULT_DEF.look}
     -- Its preview: the skin's own colours
     do
-        local skin = QM.SKINS and QM.SKINS[(QM.db and QM.db.profile.skin) or "modern"] or {}
+        local skin = QM.SKINS and QM.SKINS[(QM.db and QM.db.profile.skin) or QM.DEFAULT_SKIN] or {}
+        if skin == QM.SKINS.astral then
+            defaultDef.title = L["SKIN_ASTRAL"]
+            defaultDef.text = L["ASTRAL_DESC"]
+        end
         defaultDef.palette = {
             bgDarkest = skin.bgDarkest, textWhite = skin.textWhite, textMuted = skin.textMuted,
         }

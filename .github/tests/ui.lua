@@ -12,6 +12,7 @@ loadModule("Locales/deDE")
 QM.L = setmetatable(QM.locales.deDE, {__index = QM.locales.enUS})
 loadModule("QuestMaster")
 loadModule("Modules/UIKit")
+loadModule("Modules/Design")
 loadModule("Modules/Arrow")
 loadModule("Modules/QuestTracker")
 loadModule("Modules/Hub")
@@ -63,6 +64,8 @@ function widget:HookScript(k, f)
 end
 widget.GetNormalTexture, widget.GetPushedTexture, widget.GetHighlightTexture = noop, noop, noop
 function widget:GetParent() return self.parent end
+function widget:UnregisterAllEvents() end
+function widget:SetTexture(path) self.path = path end
 function widget:SetText(text) self.caption = text end
 function widget:GetText() return self.caption or "" end
 function widget:SetSize(w,h) self.w,self.h = w,h end
@@ -91,6 +94,65 @@ function QM:GetTopQuestZones() return {{name = "Test", count = 1}} end
 assert(QM:GetStatsSummary().questsPerHour == 0)
 function QM:ZoneProgressList() return {{name = "Test", done = 0, total = 5}} end
 UIParent, UISpecialFrames, tinsert = CreateFrame("Frame"), {}, table.insert
+
+-- Skin selection does not override an illustrated design or custom arrow.
+local profile = QM.db.profile
+profile.arrow, profile.tracker, profile.guide = {}, {}, {}
+profile.theme = "teal"
+local sky = QM.UI.Horizon(UIParent, 40)
+assert(not sky.path)
+QM.Design:SelectSkin("astral")
+assert(QM.UI.IsAstral() and sky.path:match("Astral.*horizon$"))
+assert(QM.UI.Look("cardPad", 3) == 5)
+assert(QM.UI.Palette().bgDark[1] == QM.SKINS.astral.bgDark[1])
+assert(QM.ArrowTexture():match("Astral.*navarrow$"))
+profile.arrow.style = "classic"
+assert(not QM.ArrowTexture():find("Astral"))
+profile.arrow.style = nil
+for _, name in ipairs({"logo", "horizon", "card", "border", "marker_pin", "marker_ground",
+                       "dial", "navarrow", "star", "medal_ring", "medal_crest"}) do
+    local path = QM.UI.Icon(name):gsub("\\", "/"):gsub("^Interface/AddOns/QuestMaster/", "")
+    assert(io.open(path .. ".tga", "rb")):close()
+end
+for _, id in ipairs(QM.Design.ORDER) do
+    profile.design = id
+    QM:ApplySkin("astral")
+    assert(not QM.UI.IsAstral() and not sky.path)
+    assert(QM.UI.Look("cardPad", 3) == (QM.Design:ActiveLook().cardPad or 3))
+    assert(QM.UI.Icon("logo") == QM.UI.ICONS.logo)
+end
+profile.design = "none"
+QM:ApplySkin("astral")
+assert(sky.path and QM.UI.IsAstral())
+QM.TrackerFrame = {IsProtected = function() return true end}
+InCombatLockdown = function() return true end
+QM.Design:SelectSkin("modern")
+assert(QM.activeSkin == "astral" and QM.Design.waiter)
+InCombatLockdown = function() return false end
+QM.TrackerFrame = nil
+local waiter = QM.Design.waiter
+waiter.scripts.OnEvent(waiter)
+assert(QM.activeSkin == "modern" and not sky.path and not QM.Design.waiter)
+assert(profile.theme == "teal" and QM.UI.Look("cardPad", 3) == 3)
+QM.Design:SelectSkin("astral")
+
+-- Build the real hub pages at minimum, default and expanded widths.
+function widget:GetStringWidth() return #tostring(self:GetText()) * 6 end
+profile.animations = false
+local hub = QM.Hub:Show("stats")
+for _, width in ipairs({QM.Hub.MIN_W, QM.Hub.WIDTH, 1300}) do
+    hub:SetWidth(width)
+    QM.Hub:Show("stats")
+    assert(hub.pool.tile.used == 8)
+    assert(hub.pool.tile.list[1]:GetWidth() >= 150)
+    QM.Hub:Show("zones")
+    assert(not hub.pool.barrow.list[1].bar.fill:IsShown())
+    QM.Hub:Show("history")
+    assert(hub.sortPick:IsShown() and hub.searchBox:IsShown())
+    hub.sortPick.scripts.OnEnter(hub.sortPick)
+    hub.sortPick.scripts.OnLeave(hub.sortPick)
+end
+hub:Hide()
 
 QM:InitializeDashboard()
 local view = QM.DashboardFrame

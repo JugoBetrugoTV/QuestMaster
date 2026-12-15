@@ -1791,6 +1791,7 @@ local function CreateGuideFrame()
     -- Header
     f.title = f:CreateFontString(nil, "OVERLAY")
     f.title:SetFont(QM:GetFont(), 13, "")
+    QM.UI.Horizon(f, 26, 0.42)
     f.title:SetPoint("TOPLEFT", 12, -10)
     f.title:SetTextColor(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3])
 

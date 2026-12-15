@@ -35,7 +35,7 @@ local BASE = {
 
 -- ----------------------------------------------------------------------------
 -- Read-only defaults. Palette copies these before applying a skin.
-for key, color in pairs(QM.SKINS.modern) do BASE[key] = color end
+for key, color in pairs(QM.SKINS[QM.DEFAULT_SKIN]) do BASE[key] = color end
 
 -- QuestMaster's own icons
 -- ----------------------------------------------------------------------------
@@ -88,14 +88,55 @@ QM.UI.ICON_NAMES = {
 QM.UI.ICONS = {}
 for _, name in ipairs(QM.UI.ICON_NAMES) do QM.UI.ICONS[name] = ICON_DIR .. name end
 
--- The path of an icon by name (nil for an unknown name)
+-- Astral is the base skin. An explicitly selected illustrated design owns
+-- its own silhouette, symbols and tracker spacing.
+local astralDir = "Interface\\AddOns\\QuestMaster\\Media\\Astral\\"
+local astralArt = {}
+for _, name in ipairs({"logo", "star", "card", "border", "horizon", "navarrow",
+                       "dial", "marker_ground", "marker_pin", "medal_ring", "medal_crest"}) do
+    astralArt[name] = astralDir .. name
+end
+astralArt.card_solid = astralArt.card
+astralArt.emblem = astralArt.logo
+
+function QM.UI.IsAstral()
+    if (QM.activeSkin or QM.DEFAULT_SKIN) ~= "astral" then return false end
+    return not (QM.Design and QM.Design.Active and QM.Design:Active())
+end
+
 function QM.UI.Icon(name)
+    if astralArt[name] and QM.UI.IsAstral() then return astralArt[name] end
     return QM.UI.ICONS[name]
 end
 
+-- A single non-interactive panorama. Bind to both edges so resizing
+-- never leaves exposed seams. Keep a quiet area behind labels.
+function QM.UI.Horizon(parent, height, opacity)
+    local sky = parent:CreateTexture(nil, "BACKGROUND", nil, 3)
+    QM.UI.SetArt(sky, "horizon")
+    sky:SetPoint("TOPLEFT", 4, -4)
+    sky:SetPoint("TOPRIGHT", -4, -4)
+    sky:SetHeight(height)
+    sky:SetAlpha(opacity or 0.55)
+    return sky
+end
+
+local astralLook = {
+    headerExtra = 8, emblemSize = 25, brandHex = "E3FCF5",
+    headerRest = {0.74, 0.88, 0.91}, headerRule = {0.38, 0.84, 0.81, 0.45},
+    infoRule = {0.38, 0.84, 0.81, 0.28}, sectionExtra = 3,
+    sectionIcon = "star", sectionLine = {0.49, 0.81, 0.84, 0.46},
+    sectionHover = {0.90, 1, 0.98}, accentHex = "FFDB8A",
+    cardTint = {0.28, 0.67, 0.74}, cardBase = 0.12, cardLift = 0.10,
+    cardTrackedBase = 0.19, cardTrackedLift = 0.08, cardTrackedWash = 0.065,
+    cardPad = 5, rowGap = 6, guideCardAlpha = 0.17,
+    outline = {0.36, 0.76, 0.77, 0.52}, shadowAlpha = 0.72,
+    markerLabel = {0.018, 0.064, 0.102, 0.94}, markerLabelText = {0.87, 0.99, 0.96},
+}
+
 -- An icon inside a line of text, tinted: |T...|t with its colour
 function QM.UI.InlineIcon(name, size, r, g, b)
-    local path = QM.UI.ICONS[name]
+    local path = QM.UI.Icon(name)
     if not path then return "" end
     size = size or 12
     return string.format("|T%s:%d:%d:0:0:64:64:0:64:0:64:%d:%d:%d|t", path, size, size,
@@ -108,7 +149,11 @@ end
 -- dashboard, tour - keep following the skin and the colour theme.
 function QM.UI.Palette(themed, extras)
     local palette = {}
-    for key, c in pairs(BASE) do palette[key] = {c[1], c[2], c[3]} end
+    local skin = QM.SKINS[QM.activeSkin or QM.DEFAULT_SKIN]
+    for key, base in pairs(BASE) do
+        local c = skin[key] or base
+        palette[key] = {c[1], c[2], c[3]}
+    end
     for key, c in pairs(extras or {}) do palette[key] = {c[1], c[2], c[3]} end
     if QM.RegisterPalette then QM:RegisterPalette(palette, themed) end
     return palette
@@ -141,7 +186,8 @@ function UI.Art(name)
     local design = QM.Design
     local path = design and design.AssetPath and design:AssetPath(name) or nil
     if path then return path end
-    if UI.ICONS[name] then return UI.ICONS[name] end
+    local icon = UI.Icon(name)
+    if icon then return icon end
     -- the drawings of the kinds of quest: the cartographer's, for everyone
     return design and design.SharedPath and design.SharedPath(name) or nil
 end
@@ -177,6 +223,7 @@ end
 function UI.Look(key, default)
     local design = QM.Design
     local look = design and design.ActiveLook and design:ActiveLook()
+    if not look and UI.IsAstral() then look = astralLook end
     if look and look[key] ~= nil then return look[key] end
     return default
 end
@@ -292,7 +339,7 @@ local function PaintWindow(object, c)
     if type(r) == "table" then r, g, b = r[1], r[2], r[3] end
     local art = c[6]
     if art and object.SetTexture then
-        local path = UI.ICONS[UI.WindowAlphaChoice() and (art .. "_solid") or art] or UI.ICONS[art]
+        local path = UI.Icon(UI.WindowAlphaChoice() and (art .. "_solid") or art) or UI.Icon(art)
         if path and object.qmWindowArt ~= path then
             object:SetTexture(path)
             object.qmWindowArt = path
@@ -1042,7 +1089,11 @@ end
 -- game shows by itself: a caller's own OnEnter cannot take it away.
 function UI.PlainButton(parent)
     local btn = CreateFrame("Button", nil, parent)
-    Rounded(btn, 1, 1, 1, 0.085, 0.17)
+    if UI.IsAstral() then
+        Rounded(btn, 0.19, 0.50, 0.55, 0.30, 0.22)
+    else
+        Rounded(btn, 1, 1, 1, 0.085, 0.17)
+    end
     local lit = UI.NineSlice(btn, UI.Icon("card"), 6, nil, nil, "HIGHLIGHT", 0)
     local function Highlight()
         local r, g, b = UI.Accent()

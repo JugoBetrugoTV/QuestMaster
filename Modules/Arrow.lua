@@ -36,7 +36,7 @@ local function ArrowTexture()
         local design = QM.Design and QM.Design.AssetPath and QM.Design:AssetPath("navarrow")
         if design then return design end
     end
-    return ARROW_MODERN
+    return QM.UI.Icon("navarrow") or ARROW_MODERN
 end
 QM.ArrowTexture = ArrowTexture
 
@@ -229,6 +229,13 @@ function QM:InitializeArrow()
     arrowContainer:SetSize(ArrowSize(), ArrowSize())
     arrowContainer:SetPoint("TOP", ArrowFrame, "TOP", 0, 0)
     ArrowFrame.arrowContainer = arrowContainer
+
+    -- A stationary compass ring keeps the arrow visible against bright terrain.
+    ArrowFrame.dial = arrowContainer:CreateTexture(nil, "BACKGROUND", nil, -5)
+    ArrowFrame.dial:SetPoint("CENTER")
+    ArrowFrame.dial:SetSize(ARROW_SIZE, ARROW_SIZE)
+    ArrowFrame.dial:SetTexture(QM.UI.Icon("dial"))
+    ArrowFrame.dial:SetShown(QM.UI.IsAstral() and QM.db.profile.arrow.style ~= "classic")
 
     -- Drop shadow for depth (offset down-right, soft) - the main 3D cue
     local shadow = arrowContainer:CreateTexture(nil, "BACKGROUND", nil, -4)
@@ -1534,6 +1541,8 @@ function QM:UpdateArrowSettings()
     if not ArrowFrame then return end
 
     -- The style the player picked (Arrow tab)
+    ArrowFrame.dial:SetTexture(QM.UI.Icon("dial"))
+    ArrowFrame.dial:SetShown(QM.UI.IsAstral() and QM.db.profile.arrow.style ~= "classic")
     ArrowFrame.arrow:SetTexture(ArrowTexture())
     ArrowFrame.shadow:SetTexture(ArrowTexture())
     ApplyArrowSize()

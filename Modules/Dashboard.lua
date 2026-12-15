@@ -81,7 +81,8 @@ function QM:InitializeDashboard()
 
     -- ===== HEADER =====
     local header = CreateFrame("Frame", nil, DashboardFrame, "BackdropTemplate")
-    header:SetHeight(36)
+    header:SetHeight(44)
+    QM.UI.Horizon(header, 40, 0.60)
     header:SetPoint("TOPLEFT", 4, -4)
     header:SetPoint("TOPRIGHT", -4, -4)
     header:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8"})
@@ -99,9 +100,9 @@ function QM:InitializeDashboard()
 
     -- Header icon
     local hIcon = header:CreateTexture(nil, "ARTWORK")
-    hIcon:SetSize(22, 22)
+    hIcon:SetSize(30, 30)
     hIcon:SetPoint("LEFT", 10, 0)
-    hIcon:SetTexture(QM.UI.Icon("time"))
+    QM.UI.SetArt(hIcon, "logo")
 
     -- Title
     local title = header:CreateFontString(nil, "OVERLAY")
@@ -115,7 +116,7 @@ function QM:InitializeDashboard()
 
     -- ===== TAB BAR =====
     local tabBar = CreateFrame("Frame", nil, DashboardFrame, "BackdropTemplate")
-    tabBar:SetHeight(28)
+    tabBar:SetHeight(32)
     tabBar:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, 0)
     tabBar:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", 0, 0)
     tabBar:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8"})
@@ -130,7 +131,7 @@ function QM:InitializeDashboard()
     local tabWidth = (DashboardFrame:GetWidth() - 20) / #tabs
     for i, tab in ipairs(tabs) do
         local btn = CreateFrame("Button", nil, tabBar)
-        btn:SetSize(tabWidth, 26)
+        btn:SetSize(tabWidth, 30)
         btn:SetPoint("LEFT", (i - 1) * tabWidth + 6, 0)
 
         btn.bg = btn:CreateTexture(nil, "BACKGROUND")
@@ -200,7 +201,7 @@ function QM:InitializeDashboard()
         accent:SetColorTexture(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3], 0.4)
         title:SetText(AccentCode() .. "Quest|r|cFFFFFFFFMaster|r |cFFAAB6C8" .. L["DASHBOARD_TITLE"] .. "|r")
         tabBar:SetBackdropColor(DESIGN.bgDark[1], DESIGN.bgDark[2], DESIGN.bgDark[3], 1)
-        hIcon:SetVertexColor(unpack(DESIGN.gold))
+        hIcon:SetVertexColor(1, 1, 1)
     end
     PaintHeader()
     QM.UI.OnRestyle(function()

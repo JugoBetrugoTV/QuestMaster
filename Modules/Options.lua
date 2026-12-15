@@ -42,7 +42,7 @@ end
 -- resized; the tabs are drawn again at the new width when it is let go)
 local CONTENT_WIDTH = 480
 local SIDEBAR_WIDTH = 170
-local WINDOW_WIDTH, WINDOW_HEIGHT = 700, 600       -- the first size
+local WINDOW_WIDTH, WINDOW_HEIGHT = 780, 650       -- the first size
 local WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT = 600, 560
 -- What is left of the window's width for a card: the sidebar, the margins,
 -- the scroll bar (700 -> 480, as it always was)
@@ -237,17 +237,26 @@ local function CreateCard(parent, y, title, iconPath, contentHeight)
 
     -- Like the tracker's cards: rounded, a hairline; the title in small
     -- capitals beside a gold tick, a line fading out to its right
-    Rounded(card, 8, 1, 1, 1, 0.035, 0.07)
+    local astral = UI.IsAstral()
+    if astral then
+        Rounded(card, 10, 0.15, 0.39, 0.44, 0.24, 0.125)
+    else
+        Rounded(card, 8, 1, 1, 1, 0.035, 0.07)
+    end
     local tick = card:CreateTexture(nil, "ARTWORK")
-    tick:SetSize(2, 12)
-    tick:SetPoint("TOPLEFT", 12, -12)
+    tick:SetSize(astral and 8 or 2, astral and 8 or 12)
+    tick:SetPoint("TOPLEFT", 12, astral and -14 or -12)
+    if astral then tick:SetRotation(math.pi / 4) end
     tick:SetColorTexture(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], 0.9)
     RegisterThemedElement(tick, "accent", 0.9)
 
     local titleText = card:CreateFontString(nil, "OVERLAY")
     titleText:SetFont(QM:GetFont(), FONT_SIZES.title, "")   -- 3.21.0: a size larger
-    titleText:SetPoint("TOPLEFT", 20, -12)
-    titleText:SetText(string.upper(title or ""))
+    titleText:SetPoint("TOPLEFT", astral and 28 or 20, -11)
+    titleText:SetText(astral and (title or "") or string.upper(title or ""))
+    titleText:SetWordWrap(false)
+    titleText:SetJustifyH("LEFT")
+    if titleText:GetStringWidth() > CONTENT_WIDTH - 72 then titleText:SetWidth(CONTENT_WIDTH - 72) end
     titleText:SetTextColor(COLORS.textWhite[1], COLORS.textWhite[2], COLORS.textWhite[3])
 
     local line = card:CreateTexture(nil, "ARTWORK")
@@ -556,10 +565,15 @@ local function CreateToggle(parent, y, label, desc, getValue, setValue, parentOn
     knob:SetFrameLevel(track:GetFrameLevel() + 1)
     knob.dot = Circle(knob, knob, TOGGLE_HEIGHT - 4, "ARTWORK")
     row.knob = knob
+    local stateIcon = knob:CreateTexture(nil, "OVERLAY")
+    stateIcon:SetSize(12, 12)
+    stateIcon:SetPoint("CENTER")
+    stateIcon:SetVertexColor(0.035, 0.105, 0.14)
 
     local hovered = false
     local function UpdateState(enabled, animate)
         knob:ClearAllPoints()
+        stateIcon:SetTexture(Icon(enabled and "done" or "minus"))
         if enabled then
             track.pill:SetColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], hovered and 1 or 0.85)
             knob:SetPoint("RIGHT", track, "RIGHT", -2, 0)
@@ -593,7 +607,7 @@ local function CreateToggle(parent, y, label, desc, getValue, setValue, parentOn
     row:SetScript("OnEnter", function()
         hovered = true; row.glow:SetColorTexture(InkA(0.035)); UpdateState(getValue())
         if row.desc and GameTooltip then
-            GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+            GameTooltip:SetOwner(row, UI.TooltipAnchor(row))
             GameTooltip:SetText(label, 1, 1, 1, 1, true)
             GameTooltip:AddLine(row.desc, 0.8, 0.8, 0.8, true)
             GameTooltip:Show()
@@ -737,13 +751,13 @@ local function CreateSlider(parent, y, label, minVal, maxVal, step, getValue, se
     minText:SetFont(QM:GetFont(), FONT_SIZES.tiny, "")
     minText:SetPoint("TOPLEFT", trackBg, "BOTTOMLEFT", 0, -2)
     minText:SetText(formatFunc and formatFunc(minVal) or tostring(minVal))
-    minText:SetTextColor(COLORS.textDark[1], COLORS.textDark[2], COLORS.textDark[3])
+    minText:SetTextColor(unpack(COLORS.textMuted))
 
     local maxText = row:CreateFontString(nil, "OVERLAY")
     maxText:SetFont(QM:GetFont(), FONT_SIZES.tiny, "")
     maxText:SetPoint("TOPRIGHT", trackBg, "BOTTOMRIGHT", 0, -2)
     maxText:SetText(formatFunc and formatFunc(maxVal) or tostring(maxVal))
-    maxText:SetTextColor(COLORS.textDark[1], COLORS.textDark[2], COLORS.textDark[3])
+    maxText:SetTextColor(unpack(COLORS.textMuted))
     -- compact: no room under the track; the value beside it says enough
     if compact then minText:Hide(); maxText:Hide() end
 
@@ -1052,6 +1066,10 @@ end
 -- Main Panel
 -- ============================================================================
 
+local function LookNow()
+    return (QM.activeSkin or QM.DEFAULT_SKIN) .. "/" .. (QM.Design and QM.Design:Active() or "none")
+end
+
 function QM:CreateSettingsPanel()
     if SettingsFrame then return SettingsFrame end
 
@@ -1121,7 +1139,8 @@ function QM:CreateSettingsPanel()
     header:SetHeight(52)
     header:SetPoint("TOPLEFT", 4, -4)
     header:SetPoint("TOPRIGHT", -4, -4)
-    SettingsFrame.header = header  -- Store reference for theme updates
+    SettingsFrame.header = header
+    UI.Horizon(header, 48, 0.57)
 
     local headerBg = header:CreateTexture(nil, "BACKGROUND")
     headerBg:SetAllPoints()
@@ -1144,9 +1163,9 @@ function QM:CreateSettingsPanel()
 
     -- Icon
     local icon = header:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(34, 34)
+    icon:SetSize(40, 40)
     icon:SetPoint("LEFT", 14, 0)
-    icon:SetTexture(Icon("logo"))
+    UI.SetArt(icon, "logo")
 
     -- Title
     local title = header:CreateFontString(nil, "OVERLAY")
@@ -1158,7 +1177,8 @@ function QM:CreateSettingsPanel()
     local subtitle = header:CreateFontString(nil, "OVERLAY")
     subtitle:SetFont(QM:GetFont(), FONT_SIZES.small, "")
     subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 1, -1)
-    subtitle:SetText("|cFF666666" .. L["SETTINGS"] .. "|r")
+    subtitle:SetTextColor(unpack(COLORS.textGray))
+    subtitle:SetText(L["SETTINGS"])
 
     -- Version badge
     local badge = CreateFrame("Frame", nil, header)
@@ -1172,6 +1192,7 @@ function QM:CreateSettingsPanel()
     badgeText:SetPoint("CENTER")
     -- Read from the TOC so this never drifts out of sync with the release
     badgeText:SetText(QM.UI.AccentCode() .. "v" .. (QM.version or "?") .. "|r")
+    badge:SetWidth(math.max(46, math.ceil(badgeText:GetStringWidth()) + 14))
 
     -- Close button (using texture, not unicode)
     local closeBtn = CreateFrame("Button", nil, header)
@@ -1283,7 +1304,11 @@ function QM:CreateSettingsPanel()
         box:SetTextColor(COLORS.textWhite[1], COLORS.textWhite[2], COLORS.textWhite[3])
         box:SetTextInsets(30, 8, 0, 0)
         box:SetMaxLetters(60)
-        box.surface, box.outline = Rounded(box, 6, 1, 1, 1, 0.07, 0.12)
+        if UI.IsAstral() then
+            box.surface, box.outline = Rounded(box, 8, 0.01, 0.045, 0.07, 0.88, 0.24)
+        else
+            box.surface, box.outline = Rounded(box, 6, 1, 1, 1, 0.07, 0.12)
+        end
 
         box.glass = box:CreateTexture(nil, "OVERLAY")
         box.glass:SetSize(15, 15)
@@ -1294,6 +1319,9 @@ function QM:CreateSettingsPanel()
         box.hint = box:CreateFontString(nil, "OVERLAY")
         box.hint:SetFont(QM:GetFont(), FONT_SIZES.normal, "")
         box.hint:SetPoint("LEFT", 30, 0)
+        box.hint:SetPoint("RIGHT", -8, 0)
+        box.hint:SetJustifyH("LEFT")
+        box.hint:SetWordWrap(false)
         box.hint:SetText(L["SEARCH_SETTINGS"])
         box.hint:SetTextColor(COLORS.textMuted[1], COLORS.textMuted[2], COLORS.textMuted[3])
 
@@ -1348,7 +1376,7 @@ function QM:CreateSettingsPanel()
     sidebar:SetPoint("TOPLEFT", 4, -56)
     sidebar:SetPoint("BOTTOMLEFT", 4, 4)
     sidebar:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8"})
-    sidebar:SetBackdropColor(COLORS.sidebarBg[1], COLORS.sidebarBg[2], COLORS.sidebarBg[3], 0)
+    sidebar:SetBackdropColor(COLORS.sidebarBg[1], COLORS.sidebarBg[2], COLORS.sidebarBg[3], UI.IsAstral() and 0.72 or 0)
 
     -- Right border
     local sidebarBorder = sidebar:CreateTexture(nil, "ARTWORK")
@@ -1366,7 +1394,7 @@ function QM:CreateSettingsPanel()
         if tabData.group then
             local head = sidebar:CreateFontString(nil, "OVERLAY")
             head:SetFont(QM:GetFont(), FONT_SIZES.tiny, "")
-            head:SetTextColor(COLORS.textDark[1], COLORS.textDark[2], COLORS.textDark[3])
+            head:SetTextColor(unpack(COLORS.textMuted))
             head:SetText(string.upper(L[tabData.group] or tabData.group))
             head:SetJustifyH("LEFT")
             SettingsFrame.groupHeads[tabData.id] = head
@@ -1399,11 +1427,11 @@ function QM:CreateSettingsPanel()
             tab.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             tab.icon:SetDesaturated(true)
         end
-        tab.icon:SetVertexColor(0.5, 0.5, 0.5)
+        tab.icon:SetVertexColor(unpack(COLORS.textMuted))
 
         -- Name
         tab.name = tab:CreateFontString(nil, "OVERLAY")
-        tab.name:SetFont(QM:GetFont(), FONT_SIZES.normal, "")
+        tab.name:SetFont(QM:GetFont(), FONT_SIZES.title, "")
         tab.name:SetPoint("LEFT", tab.icon, "RIGHT", 8, 3)
         tab.name:SetText(L[tabData.nameKey])
         tab.name:SetTextColor(COLORS.textGray[1], COLORS.textGray[2], COLORS.textGray[3])
@@ -1413,7 +1441,7 @@ function QM:CreateSettingsPanel()
         tab.desc:SetFont(QM:GetFont(), FONT_SIZES.tiny, "")
         tab.desc:SetPoint("TOPLEFT", tab.name, "BOTTOMLEFT", 0, -1)
         tab.desc:SetText(L[tabData.descKey])
-        tab.desc:SetTextColor(COLORS.textDark[1], COLORS.textDark[2], COLORS.textDark[3])
+        tab.desc:SetTextColor(unpack(COLORS.textMuted))
         tab.desc:SetWordWrap(false)
         tab.desc:SetPoint("RIGHT", tab, "RIGHT", -4, 0)
         tab.name:SetPoint("RIGHT", tab, "RIGHT", -4, 3)
@@ -1439,7 +1467,7 @@ function QM:CreateSettingsPanel()
             if (QM.SETTINGS_TAB_HOME[SettingsFrame.currentTab] or SettingsFrame.currentTab) ~= self.id then
                 TabBackground(self, 0, 0, 0, 0)
                 self.icon:SetDesaturated(true)
-                self.icon:SetVertexColor(0.5, 0.5, 0.5)
+                self.icon:SetVertexColor(unpack(COLORS.textMuted))
             end
         end)
 
@@ -1580,14 +1608,13 @@ function QM:CreateSettingsPanel()
     self:SelectTab("general")
 
     -- 3.6.0: the look it is built in (QM:RebuildSettingsWindow)
-    SettingsFrame.builtLook = QM.Design and QM.Design.Active and QM.Design:Active() or "none"
+    SettingsFrame.builtLook = LookNow()
     SettingsFrame:Hide()
     return SettingsFrame
 end
 
 -- 3.6.0: the look changed (the design): the window built anew in it - its colours are taken when
 -- its parts are made - on the tab it was on, open if it was
-local function LookNow() return QM.Design and QM.Design.Active and QM.Design:Active() or "none" end
 
 function QM:RebuildSettingsWindow()
     if not SettingsFrame then return false end
@@ -1624,7 +1651,7 @@ function QM:RefreshSettingsStrings()
     for _, tabData in ipairs(TABS) do
         local tab = SettingsFrame.tabs and SettingsFrame.tabs[tabData.id]
         if tab then
-            tab.name:SetFont(font, FONT_SIZES.normal, "")
+            tab.name:SetFont(font, FONT_SIZES.title, "")
             tab.name:SetText(L[tabData.nameKey])
             tab.desc:SetFont(font, FONT_SIZES.tiny, "")
             tab.desc:SetText(L[tabData.descKey])
@@ -1774,7 +1801,7 @@ function QM:ResetTabSettings(tabId)
     end
     if tabId == "appearance" then
         Call("ApplyTheme", profile.theme or "gold")
-        Call("ApplySkin", profile.skin or "modern")
+        Call("ApplySkin", profile.skin or QM.DEFAULT_SKIN)
         Call("SetFontChoice", profile.font or "auto")
     end
     for _, name in ipairs(RESET_REFRESH) do Call(name) end
@@ -1885,9 +1912,9 @@ function QM:SelectTab(tabId)
         else
             TabBackground(tab, 0, 0, 0, 0)
             tab.icon:SetDesaturated(true)
-            tab.icon:SetVertexColor(0.5, 0.5, 0.5)
+            tab.icon:SetVertexColor(unpack(COLORS.textMuted))
             tab.name:SetTextColor(COLORS.textGray[1], COLORS.textGray[2], COLORS.textGray[3])
-            tab.desc:SetTextColor(COLORS.textDark[1], COLORS.textDark[2], COLORS.textDark[3])
+            tab.desc:SetTextColor(unpack(COLORS.textMuted))
             tab.indicator:Hide()
         end
     end
