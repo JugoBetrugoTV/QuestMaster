@@ -2041,7 +2041,7 @@ local function LineText(line)
     local text = line.title
     if line.count then text = text .. "  " .. AccentCode() .. line.count .. "|r" end
     if line.more and line.more > 0 then text = text .. "  |cFF777777+" .. line.more .. "|r" end
-    if line.sub and line.sub ~= "" then text = text .. "  |cFF6E6E74" .. line.sub .. "|r" end
+    if line.sub and line.sub ~= "" then text = text .. (QM.UI.IsAstral() and "  |cFF9AC3C9" or "  |cFF6E6E74") .. line.sub .. "|r" end
     return text
 end
 
@@ -2360,11 +2360,19 @@ local function LineStyle(line, size)
     elseif kind == "action" then
         if line.done then s.r, s.g, s.b = 0.5, 0.7, 0.54 end
     elseif kind == "next" or kind == "away" then
-        s.r, s.g, s.b = 0.62, 0.63, 0.68
+        if QM.UI.IsAstral() then
+            s.r, s.g, s.b = unpack(DESIGN.textGray)
+        else
+            s.r, s.g, s.b = 0.62, 0.63, 0.68
+        end
         s.dim = true
     elseif kind == "unplaced" then
         s.size = math.max(8, size - 2)
-        s.r, s.g, s.b = 0.5, 0.5, 0.54
+        if QM.UI.IsAstral() then
+            s.r, s.g, s.b = unpack(DESIGN.textMuted)
+        else
+            s.r, s.g, s.b = 0.5, 0.5, 0.54
+        end
     elseif kind == "done" then
         s.indent = 8
         s.r, s.g, s.b = DESIGN.textGray[1], DESIGN.textGray[2], DESIGN.textGray[3]

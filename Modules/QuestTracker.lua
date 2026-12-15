@@ -6463,7 +6463,10 @@ end
 -- when clicked, and details to fold out
 -- ----------------------------------------------------------------------------
 
-local GREEN, MUTED_TEXT = "|cFF5FD07A", "|cFF7A7A82"
+local GREEN = "|cFF5FD07A"
+local function MutedText()
+    return UI.IsAstral() and "|cFFA8CDD2" or "|cFF7A7A82"
+end
 -- From this inner width on the level line shows the XP too; a detail column
 -- needs about this much
 local INFO_WIDE, INFO_COLUMN = 300, 150
@@ -6678,32 +6681,46 @@ end
 
 -- The folded-out details: {label, value, icon = symbol, legend = shown by the level's
 -- bar and its key instead of a tile (2.43.0)}
-function QM:InfoPanelRows()
+-- Only the Astral tracker passes its visible chips. The stage and other
+-- skins still need the complete list, including the XP legend.
+function QM:InfoPanelRows(chips, shortened, hasXPBar)
+    local rateShown, levelShown, averageShown
+    for _, chip in ipairs(chips or {}) do
+        if chip.stat == "rate" then rateShown = true end
+        if chip.stat == "level" then
+            levelShown = true
+            averageShown = not shortened and chip.text ~= chip.short
+        end
+    end
     local rows = {}
     local function Add(label, value, icon, legend) rows[#rows + 1] = {label, value or "-", icon = icon, legend = legend} end
     local summary = self:GetStatsSummary() or {}
     local perHour = self:GetXPPerHour() or 0
     local maxXP = UnitXPMax and UnitXPMax("player") or 0
-    if maxXP > 0 then
+    if maxXP > 0 and not hasXPBar then
         Add(L["XP_REMAINING"], Short(maxXP - (UnitXP("player") or 0)), "xp", true)
-        Add(L["TIME_TO_LEVEL"], perHour > 0 and self:FormatTimeToLevel() or "-", "time")
     end
-    Add(L["XP_PER_HOUR_LABEL"], perHour > 0 and Short(perHour) or "-", "xp")
+    if not chips or perHour > 0 then
+        if maxXP > 0 and (not rateShown or shortened) then
+            Add(L["TIME_TO_LEVEL"], perHour > 0 and self:FormatTimeToLevel() or "-", "time")
+        end
+        if not rateShown then Add(L["XP_PER_HOUR_LABEL"], perHour > 0 and Short(perHour) or "-", "xp") end
+    end
     Add(L["SESSION_XP"], Short(summary.sessionXP), "xp")
     Add(L["SESSION_TIME"], self:FormatPlayTime(GetTime() - (self.sessionStartTime or GetTime())), "time")
-    Add(L["SESSION_QUESTS"], string.format("%d  %s(%.1f/h)|r", summary.sessionCompleted or 0, MUTED_TEXT, summary.questsPerHour or 0), "quests")
-    if maxXP > 0 then
+    Add(L["SESSION_QUESTS"], string.format("%d  %s(%.1f/h)|r", summary.sessionCompleted or 0, MutedText(), summary.questsPerHour or 0), "quests")
+    if maxXP > 0 and not hasXPBar then
         local count, ready = self:ReadyTurnIns()
         if count > 0 then Add(L["INFO_READY_QUESTS"], string.format("%d  %s+%s|r", count, GREEN, Short(ready)), "turnin", true) end
         local logXP = self:LogQuestXP()
         if logXP > 0 then
-            Add(L["INFO_LOG_XP"], string.format("+%s  %s(%d%%)|r", Short(logXP), MUTED_TEXT, math.floor(logXP / maxXP * 100)), "quests", true)
+            Add(L["INFO_LOG_XP"], string.format("+%s  %s(%d%%)|r", Short(logXP), MutedText(), math.floor(logXP / maxXP * 100)), "quests", true)
         end
     end
     local onLevel = self:GetCurrentLevelTime()
-    if onLevel and onLevel > 0 then Add(L["CURRENT_LEVEL_LABEL"], self:FormatLevelTime(onLevel), "time") end
+    if not levelShown and onLevel and onLevel > 0 then Add(L["CURRENT_LEVEL_LABEL"], self:FormatLevelTime(onLevel), "time") end
     local average = self:GetAverageLevelTime()
-    if average then Add(L["AVERAGE_PER_LEVEL"], self:FormatLevelTime(average), "time") end
+    if average and not averageShown then Add(L["AVERAGE_PER_LEVEL"], self:FormatLevelTime(average), "time") end
     return rows
 end
 
@@ -6778,28 +6795,20 @@ end
 -- What the bar shows: {icon, r, g, b, text, warn}
 function QM:InfoBarChips()
     local chips = {}
-    local VALUE, MUTED = "|cFFF0F0F3", "|cFF7A7A82"
+    local VALUE, MUTED = "|cFFF0F0F3", MutedText()
     local p = QM.db.profile
 
     local rate = self:GetXPPerHour() or 0
     local stats = StatsInTracker()
     if stats and p.xpTracker.enabled and p.xpTracker.showInTracker and rate > 0 then
-        local xpPerHour = self:GetXPPerHour() or 0
-        local value
-        if xpPerHour >= 1000 then
-            value = VALUE .. string.format("%.1fk", xpPerHour / 1000) .. "|r"
-        elseif xpPerHour > 0 then
-            value = VALUE .. string.format("%d", xpPerHour) .. "|r"
-        else
-            -- Nothing earned yet this session: no number rather than a 0
-            value = MUTED .. "-|r"
-        end
+        local value = VALUE .. (rate >= 1000 and string.format("%.1fk", rate / 1000)
+            or string.format("%d", rate)) .. "|r"
         -- With a rate, how long the level still takes
         local eta = ""
-        if xpPerHour > 0 and (UnitXPMax and UnitXPMax("player") or 0) > 0 then
+        if (UnitXPMax and UnitXPMax("player") or 0) > 0 then
             eta = " " .. MUTED .. "~" .. (self:FormatTimeToLevel() or "") .. "|r"
         end
-        chips[#chips + 1] = {icon = "xp", r = DESIGN.gold[1], g = DESIGN.gold[2], b = DESIGN.gold[3],
+        chips[#chips + 1] = {stat = "rate", icon = "xp", r = DESIGN.gold[1], g = DESIGN.gold[2], b = DESIGN.gold[3],
             text = value .. " " .. MUTED .. L["XP_PER_HOUR_UNIT"] .. "|r" .. eta,
             short = value .. " " .. MUTED .. L["XP_PER_HOUR_UNIT"] .. "|r"}
     end
@@ -6838,7 +6847,7 @@ function QM:InfoBarChips()
                 text = text .. " " .. MUTED .. string.format(L["AVG_FORMAT"], self:FormatLevelTime(avgTime)) .. "|r"
             end
         end
-        chips[#chips + 1] = {icon = "time", r = 0.62, g = 0.63, b = 0.68, text = text, short = short}
+        chips[#chips + 1] = {stat = "level", icon = "time", r = 0.62, g = 0.63, b = 0.68, text = text, short = short}
     end
 
     -- Bags and repair: only when they need attention, in the warning colour
@@ -6978,6 +6987,7 @@ function QM:UpdateInfoBar()
         return
     end
 
+    local astral = UI.IsAstral()
     local list = self:InfoBarChips()
     -- The stage layout (Modules\TrackerStage.lua): a level line and a slim
     -- bar; only a warning keeps its chip, the rest is in the statistics
@@ -7044,12 +7054,13 @@ function QM:UpdateInfoBar()
         local inner = avail - (lx - 8)
         local lineTop = top
         -- Left: the level and percent; on a wide bar the XP as well
-        local levelLine = string.format(L["INFO_LEVEL"], xpInfo.level) .. "  " .. MUTED_TEXT .. pct .. "%|r"
+        local levelLine = astral and badge and (pct .. "%") or
+            (string.format(L["INFO_LEVEL"], xpInfo.level) .. "  " .. MutedText() .. pct .. "%|r")
         -- The XP so far and of the level only beside the hand-ins: with none, the right
         -- side says what is still to go, and both said the XP twice (2.32.0)
         local toGo = not xpInfo.levelUp and (xpInfo.ready or 0) <= 0
         if avail >= INFO_WIDE and not toGo then
-            levelLine = levelLine .. MUTED_TEXT .. "  " .. Short(xpInfo.xp) .. " / " .. Short(xpInfo.max) .. "|r"
+            levelLine = levelLine .. MutedText() .. "  " .. Short(xpInfo.xp) .. " / " .. Short(xpInfo.max) .. "|r"
         end
         -- A design may set the level apart from the numbers: "Level 8" on the
         -- left, "1,929 / 5,400 (35%)" on the right of the same line
@@ -7073,12 +7084,12 @@ function QM:UpdateInfoBar()
             full = GREEN .. string.format(L["INFO_READY"], Short(xpInfo.ready)) .. "|r"
             short = GREEN .. "+" .. Short(xpInfo.ready) .. "|r"
         else
-            full = MUTED_TEXT .. string.format(L["INFO_TO_GO"], Short(xpInfo.max - xpInfo.xp)) .. "|r"
-            short = MUTED_TEXT .. Short(xpInfo.max - xpInfo.xp) .. "|r"
+            full = MutedText() .. string.format(L["INFO_TO_GO"], Short(xpInfo.max - xpInfo.xp)) .. "|r"
+            short = MutedText() .. Short(xpInfo.max - xpInfo.xp) .. "|r"
         end
         if split then
-            full = MUTED_TEXT .. Grouped(xpInfo.xp) .. " / " .. Grouped(xpInfo.max) .. " (" .. pct .. "%)|r"
-            short = MUTED_TEXT .. pct .. "%|r"
+            full = MutedText() .. Grouped(xpInfo.xp) .. " / " .. Grouped(xpInfo.max) .. " (" .. pct .. "%)|r"
+            short = MutedText() .. pct .. "%|r"
         end
         info.readyText:SetFont(QM:GetFont(), fs, QM:TrackerTextFlags())
         info.readyText:SetWidth(0)
@@ -7339,7 +7350,7 @@ function QM:UpdateInfoBar()
     -- The details (2.43.0: a picture, not a list of words): the level as one bar -
     -- earned, ready to hand in, still in the log's quests, still to go - with its
     -- key, then a tile per value: its symbol, the value large, its name under it
-    local rows = expanded and self:InfoPanelRows() or {}
+    local rows = expanded and self:InfoPanelRows(astral and list or nil, useShort, astral and xpInfo ~= nil) or {}
     local used = 0
     local parts = info.breakdown
     if not parts then
@@ -7361,7 +7372,7 @@ function QM:UpdateInfoBar()
         local g = DESIGN.gold
         local ir, ig, ib = UI.Ink()
         local maxXP = xpInfo and xpInfo.max or 0
-        local withBar = maxXP > 0
+        local withBar = maxXP > 0 and not astral
         if withBar then
             local width = math.max(10, avail - 4)
             local H = math.max(8, math.floor(fs * 0.9))
@@ -7450,7 +7461,12 @@ function QM:UpdateInfoBar()
             line.bg:ClearAllPoints()
             line.bg:SetPoint("TOPLEFT", info, "TOPLEFT", left, -tileTop)
             line.bg:SetSize(tileW, tileH)
-            line.bg:SetColorTexture(ir, ig, ib, IsMinimal() and 0.03 or 0.055)
+            if astral and not IsMinimal() then
+                local c = DESIGN.bgCard
+                line.bg:SetColorTexture(c[1], c[2], c[3], 0.94)
+            else
+                line.bg:SetColorTexture(ir, ig, ib, IsMinimal() and 0.03 or 0.055)
+            end
             line.bg:Show()
             line.icon:SetTexture(UI.Art(r.icon or "info") or UI.Icon("info"))
             line.icon:SetVertexColor(UI.Tone(g[1], g[2], g[3]))
@@ -7468,7 +7484,12 @@ function QM:UpdateInfoBar()
             line.value:SetPoint("TOPLEFT", info, "TOPLEFT", textLeft, -(tileTop + 5))
             line.value:SetWidth(textW)
             line.label:SetFont(QM:GetFont(), math.max(8, fs - 1), QM:TrackerTextFlags())
-            line.label:SetTextColor(UI.Tone(0.6, 0.61, 0.66))
+            if astral then
+                local c = DESIGN.textGray
+                line.label:SetTextColor(c[1], c[2], c[3])
+            else
+                line.label:SetTextColor(UI.Tone(0.6, 0.61, 0.66))
+            end
             line.label:SetJustifyH("LEFT")
             line.label:SetText(UI.ToneText(r[1]))
             line.label:ClearAllPoints()

@@ -4,6 +4,16 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.4] - 2026-12-15 — Astral
+
+- The expanded Astral tracker now uses one XP bar. Hover over it for the full breakdown.
+- Session cards skip empty estimates and values already visible above. Short chips keep the time estimate in the details.
+- Brighter guide steps, XP figures and labels improve readability.
+
+**Deutsch** — Astral zeigt eine einzelne EP-Leiste. Fahre für Details mit der Maus darüber. Die Sitzungsstatistik lässt doppelte Werte und leere Prognosen weg. Guide und Statistik sind heller beschriftet.
+
+---
+
 ## [3.31.0-beta.3] - 2026-12-15 — Astral
 
 - Astral now activates automatically for all existing profiles on first login with this beta. Illustrated designs are deselected once. Their settings and your accent colour are preserved.

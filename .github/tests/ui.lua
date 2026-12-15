@@ -250,4 +250,31 @@ QM:UpdateETA(10, 0, 90)
 assert(arrow.eta:GetText():find(QM.L.MOVE_TO_CALCULATE, 1, true))
 QM:ResetETATracking()
 assert(arrow.eta:GetText() == "" and not arrow.etaData)
+-- Expanded Astral panel with the XP bar and current level time already visible.
+do
+    local rate = 0
+    function UnitXPMax() return 23200 end
+    function UnitXP() return 21894 end
+    local stats = {
+        GetStatsSummary = function() return {} end,
+        GetXPPerHour = function() return rate end,
+        GetCurrentLevelTime = function() return 19080 end,
+        GetAverageLevelTime = function() end,
+        FormatLevelTime = function() return "5h 18m" end,
+        FormatPlayTime = function() return "21s" end,
+        FormatTimeToLevel = function() return "12m" end,
+        ReadyTurnIns = function() return 7, 2400 end,
+        LogQuestXP = function() return 3200 end,
+    }
+    local chips = {{stat = "level", text = "5h 18m", short = "5h 18m"}}
+    local rows = QM.InfoPanelRows(stats, chips, false, true)
+    assert(#rows == 3 and rows[1][1] == QM.L.SESSION_XP and rows[2][2] == "21s")
+    assert(#QM.InfoPanelRows(stats) == 9) -- full stage and legacy data
+    assert(#QM.InfoPanelRows(stats, {}, false, false) == 7) -- no bar or chips
+    rate = 6000
+    chips[2] = {stat = "rate"}
+    assert(#QM.InfoPanelRows(stats, chips, false, true) == 3)
+    rows = QM.InfoPanelRows(stats, chips, true, true)
+    assert(#rows == 4 and rows[1][2] == "12m") -- short chip omits the ETA
+end
 print("UI regression checks passed")
