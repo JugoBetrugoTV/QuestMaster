@@ -241,6 +241,7 @@ local function AtlasButton(parent, atlas, withIcon)
     b:SetScript("OnSizeChanged", PlaceArt)
     b:SetScript("OnEnter", function(self)
         self.over = true
+        if self.def and self.icon and UI.IsAstral() then UI.Pop(self.icon, 1.16) end
         Skin(self)
         if self.tip then
             GameTooltip:SetOwner(self, "ANCHOR_TOP")

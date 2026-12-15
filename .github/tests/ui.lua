@@ -126,8 +126,16 @@ assert(QM.ArrowTexture():match("Astral.*navarrow$"))
 profile.arrow.style = "classic"
 assert(not QM.ArrowTexture():find("Astral"))
 profile.arrow.style = nil
-for _, name in ipairs({"logo", "horizon", "card", "border", "marker_pin", "marker_ground",
-                       "dial", "navarrow", "star", "medal_ring", "medal_crest"}) do
+for _, name in ipairs({
+    "accept", "badge_collect", "badge_kill", "badge_use", "border", "card",
+    "destination", "dial", "done", "flag", "flare", "focus_off",
+    "focus_on", "go", "grip", "horizon", "level_ring", "logo",
+    "marker_ground", "marker_pin", "medal_crest", "medal_ring", "minus", "navarrow",
+    "navigate", "note", "party", "pill", "plus", "quest_panel",
+    "quests", "rested", "section_band", "settings", "skip", "sort",
+    "star", "svc_book", "time", "turnin", "type_talk", "undo",
+    "window_bg", "window_frame", "xp", "xp_fill", "xp_trough", "zone",
+}) do
     local path = QM.UI.Icon(name):gsub("\\", "/"):gsub("^Interface/AddOns/QuestMaster/", "")
     assert(io.open(path .. ".tga", "rb")):close()
 end
@@ -310,5 +318,45 @@ do
         assert((actions.buttons[2].text:GetText() ~= "") == (width == 640))
     end
     QM.Guide = guide
+end
+-- Only changed data should play a flare. Recycled cards must be able to
+-- cancel it, and the next event must reuse the texture and group.
+do
+    local owner = CreateFrame("Frame")
+    local anchor = owner:CreateTexture()
+    local calls = 0
+    local function group()
+        calls = calls + 1
+        local g = CreateFrame("AnimationGroup")
+        function g:CreateAnimation(kind) return CreateFrame(kind) end
+        function g:Stop() self.scripts.OnStop() end
+        function g:Play() self.played = (self.played or 0) + 1 end
+        return g
+    end
+    widget.CreateAnimationGroup = group
+    profile.animations = false
+    QM.UI.AstralFlare(owner, anchor)
+    assert(not owner.astralLight)
+    profile.animations = true
+    QM.UI.AstralFlare(owner, anchor)
+    local light = owner.astralLight
+    assert(light:IsShown() and light.path:match("Astral.*flare$"))
+    local motion = light.qmMotion.flare
+    motion.scripts.OnFinished()
+    assert(not light:IsShown())
+    QM.UI.AstralFlare(owner, anchor)
+    assert(calls == 1 and motion.played == 2 and light:IsShown())
+    QM.UI.AstralFlare(owner, nil)
+    assert(not light:IsShown())
+    QM.UI.AstralFlare(owner, anchor)
+    profile.animations = false
+    QM.UI.AstralFlare(owner, anchor)
+    assert(not light:IsShown() and motion.played == 3)
+    widget.CreateAnimationGroup = nil
+    QM.UI.AstralFlare(CreateFrame("Frame"), anchor)
+    QM:ApplySkin("modern")
+    assert(QM.UI.Art("quest_panel") == QM.UI.Icon("card") and not QM.UI.Icon("flare"))
+    QM:ApplySkin("astral")
+    assert(QM.UI.Art("destination"):match("Astral.*destination$"))
 end
 print("UI regression checks passed")

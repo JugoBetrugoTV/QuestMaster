@@ -117,3 +117,77 @@ preview = f"""
 <g transform="translate(926 24) scale(1.2)">{art['marker_pin']}</g>
 </svg>"""
 cairosvg.svg2png(bytestring=preview.encode(), write_to=str(Path(__file__).with_name("astral.png")))
+
+# Tracker surfaces. The outer quarters stay fixed in the nine-slice renderer.
+def gradient(top, bottom):
+    return f'''<defs><linearGradient id="t" x2="0" y2="1">
+    <stop stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/>
+    </linearGradient></defs>'''
+
+
+draw("window_bg", 128, 128, gradient("#0d283d", "#06121f") + """
+<rect x="1" y="1" width="126" height="126" rx="9" fill="url(#t)"/>""")
+draw("window_frame", 128, 128, """
+<g fill="none" stroke="#77e6de">
+<rect x="2" y="2" width="124" height="124" rx="8" opacity=".48"/>
+<path stroke-width="2" d="M3 25V10Q3 3 10 3H25M103 3H118Q125 3 125 10V25
+ M3 103V118Q3 125 10 125H25M103 125H118Q125 125 125 118V103"/>
+</g><path fill="#ffe5aa" d="M6 6h7l-7 7zM122 6h-7l7 7zM6 122h7l-7-7zM122 122h-7l7-7z"/>""")
+draw("section_band", 128, 32, gradient("#19445b", "#10293d") + """
+<rect x="1" y="1" width="126" height="30" rx="6" fill="url(#t)"/>
+<path d="M5 2H123M5 30H123" stroke="#79dfed" opacity=".36"/>
+<path d="M3 8V24M125 8V24" stroke="#8ef9ed" stroke-width="3"/>""")
+draw("quest_panel", 64, 64, gradient("#123249", "#0c2234") + """
+<rect x="1" y="1" width="62" height="62" rx="11" fill="url(#t)" stroke="#2d5366" stroke-width="2"/>
+<path d="M11 2H53" stroke="#baf5ff" opacity=".16"/>""")
+draw("destination", 128, 64, gradient("#195163", "#103048") + """
+<rect x="1" y="1" width="126" height="62" rx="7" stroke="#448391" fill="url(#t)"/>
+<path d="M3 11V53" stroke="#8fffea" stroke-width="3"/>
+<path d="M10 2H118" stroke="#bafaff" opacity=".46"/>""")
+draw("pill", 64, 32, gradient("#ffffff", "#b8d5e0") + """
+<rect x="1" y="1" width="62" height="30" rx="10" stroke="white" fill="url(#t)" stroke-width="2"/>""")
+draw("xp_trough", 256, 32, gradient("#071524", "#122f41") + """
+<rect x="1" y="1" width="254" height="30" rx="8" fill="url(#t)" stroke="#498293" stroke-width="2"/>
+<path stroke="#030d17" stroke-width="3" d="M7 6H249"/>""")
+draw("xp_fill", 64, 32, gradient("#ffffff", "#b8c5d6") + """
+<path fill="url(#t)" d="M0 0H64V32H0Z"/>
+<path fill="white" opacity=".28" d="M0 0H64V6H0ZM0 32L32 0H48L16 32Z"/>""")
+draw("flare", 256, 32, """
+<defs><radialGradient id="light"><stop stop-color="#f6fffe"/><stop offset=".23" stop-color="#83ffe8" stop-opacity=".88"/>
+<stop offset="1" stop-color="#33bedb" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="128" cy="16" rx="128" ry="16" fill="url(#light)"/>
+<path fill="white" d="M14 16L121 15 128 7 135 15 242 16 135 17 128 25 121 17Z"/>""")
+draw("level_ring", 64, 64, """
+<path fill="none" stroke="white" stroke-width="3" d="M32 2L55 12 62 32 55 52 32 62 9 52 2 32 9 12Z"/>
+<circle cx="32" cy="32" r="25" stroke="white" opacity=".48" fill="none" stroke-width="2"/>""")
+# 24-unit monoline symbols with generous spacing for 12-16 px labels.
+icons = {
+    "badge_kill": "M3 21L18 6M7 6L14 3 21 10 18 17 14 12 12 8Z",
+    "badge_collect": "M4 8H20L22 21H2ZM8 9V6Q8 2 12 2T16 6V9M9 14H15",
+    "badge_use": "M12 2L21 7V17L12 22 3 17V7ZM12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8",
+    "navigate": "M3 11L21 3 13 21 10 14Z",
+    "skip": "M4 5L11 12 4 19M13 5L20 12 13 19",
+    "undo": "M9 4L3 10 9 16M4 10H14Q21 10 21 20",
+    "flag": "M5 22V3M5 4Q9 1 13 4T21 4V14Q17 17 13 14T5 14",
+    "quests": "M4 3H20V21H4ZM8 8H16M8 12H16M8 16H13",
+    "note": "M10 4H4V20H20V14M9 15L10 11 19 2 22 5 13 14Z",
+    "svc_book": "M12 6Q7 3 2 4V19Q7 18 12 21Q17 18 22 19V4Q17 3 12 6V21",
+    "sort": "M3 6H21M6 12H18M9 18H15",
+    "settings": "M3 6H8M13 6H21M3 17H13M18 17H21M8 3V9H13V3ZM13 14V20H18V14Z",
+    "turnin": "M6 8C6 0 19 1 18 8Q18 11 12 13V15M12 20V21",
+    "accept": "M12 3V14M12 19V21",
+    "done": "M3 12L9 18 21 5",
+    "time": "M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2M12 6V12L16 15",
+    "xp": "M12 2L15 9 22 12 15 15 12 22 9 15 2 12 9 9Z",
+    "rested": "M20 16A10 10 0 0 1 8 3A10 10 0 1 0 20 16ZM17 3V9M14 6H20",
+    "zone": "M2 5L9 2 15 5 22 2V19L15 22 9 19 2 22ZM9 2V19M15 5V22",
+    "go": "M12 22Q4 14 4 10A8 8 0 1 1 20 10Q20 14 12 22ZM12 7A3 3 0 1 0 12 13A3 3 0 1 0 12 7",
+    "type_talk": "M3 4H21V17H12L6 22V17H3ZM7 9H17M7 13H13",
+    "party": "M9 3A4 4 0 1 0 9 11A4 4 0 1 0 9 3M2 21Q2 14 9 14T16 21M16 4Q22 7 16 11M18 14Q22 16 22 20",
+    "focus_off": "M12 4A8 8 0 1 0 12 20A8 8 0 1 0 12 4M12 1V7M12 17V23M1 12H7M17 12H23",
+    "minus": "M4 12H20", "plus": "M4 12H20M12 4V20",
+    "grip": "M4 20L20 4M13 20L20 13",
+}
+icons["focus_on"] = icons["focus_off"] + "M11 12H13"
+for name, path in icons.items():
+    draw(name, 64, 64, f'<path transform="scale(2.66667)" d="{path}" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')

@@ -4,6 +4,16 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.6] - 2026-12-15 — Astral
+
+- 37 new textures for the tracker, including the frame, zone headers, quest cards, guide destination, level badge, XP bar and controls.
+- Quest log capacity now sits under the count. The wide bar shows level progress.
+- Brief light effects mark XP gains, quest progress and target changes. Session stats fade in when expanded. The animation setting controls these effects.
+
+**Deutsch** — Der Astral-Tracker erhält 37 neue Texturen. Die Belegung des Questlogs steht direkt am Zähler. Kurze Lichteffekte markieren EP-Gewinne, Zielfortschritt und Zielwechsel. Beim Aufklappen erscheinen die Sitzungswerte nacheinander. Die Effekte lassen sich über die Animationseinstellung abschalten.
+
+---
+
 ## [3.31.0-beta.5] - 2026-12-15 — Astral
 
 - Guide filters share the header when they fit and wrap below it on narrow trackers.

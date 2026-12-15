@@ -2161,7 +2161,7 @@ local function BuildTrackerBlock(parent)
     block.hero = block:CreateTexture(nil, "BACKGROUND", nil, 1)
     block.hero:SetColorTexture(0, 0, 0, 0)
     block.hero:Hide()
-    block.heroSlice = QM.UI.NineSlice(block, QM.UI.ArtRef("card"), 5, nil, nil, "BACKGROUND", 1, block.hero)
+    block.heroSlice = QM.UI.NineSlice(block, QM.UI.ArtRef("destination"), 5, nil, nil, "BACKGROUND", 1, block.hero)
     block.heroSlice:Hide()
 
     -- Between "here" and "later": a small "Then" and a plain hairline after it
@@ -2857,6 +2857,11 @@ function Guide:RenderInTracker(parent, yOffset)
             end
         end
     end
+    if not heroTop or not QM.UI.IsAstral() or not QM.UI.AnimationsOn() then
+        QM.UI.AstralFlare(block, nil)
+    elseif stopKey and block.lastStopKey and block.lastStopKey ~= stopKey then
+        QM.UI.AstralFlare(block, block.track)
+    end
     block.lastStopKey = stopKey
 
     if heroTop and heroBottom then
@@ -2866,8 +2871,7 @@ function Guide:RenderInTracker(parent, yOffset)
         block.hero:SetHeight(heroBottom - heroTop + 4)
         block.hero:Show()
         if QM.UI.IsAstral() then
-            local c = DESIGN.bgLight
-            block.heroSlice:SetColor(c[1], c[2], c[3], 0.95)
+            block.heroSlice:SetColor(1, 1, 1, 0.96)
         else
             block.heroSlice:SetColor(g[1], g[2], g[3], 0.08)
         end

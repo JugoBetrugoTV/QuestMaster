@@ -92,8 +92,16 @@ for _, name in ipairs(QM.UI.ICON_NAMES) do QM.UI.ICONS[name] = ICON_DIR .. name 
 -- its own silhouette, symbols and tracker spacing.
 local astralDir = "Interface\\AddOns\\QuestMaster\\Media\\Astral\\"
 local astralArt = {}
-for _, name in ipairs({"logo", "star", "card", "border", "horizon", "navarrow",
-                       "dial", "marker_ground", "marker_pin", "medal_ring", "medal_crest"}) do
+for _, name in ipairs({
+    "accept", "border", "card", "destination", "dial", "done",
+    "flag", "flare", "focus_off", "focus_on", "go", "grip",
+    "horizon", "level_ring", "logo", "marker_ground", "marker_pin", "medal_crest",
+    "medal_ring", "minus", "navarrow", "navigate", "note", "party",
+    "pill", "plus", "quest_panel", "quests", "rested", "section_band",
+    "settings", "skip", "sort", "star", "svc_book", "time",
+    "turnin", "type_talk", "undo", "window_bg", "window_frame", "xp",
+    "xp_fill", "xp_trough", "zone", "badge_kill", "badge_collect", "badge_use",
+}) do
     astralArt[name] = astralDir .. name
 end
 astralArt.card_solid = astralArt.card
@@ -122,7 +130,8 @@ function QM.UI.Horizon(parent, height, opacity)
 end
 
 local astralLook = {
-    headerExtra = 8, emblemSize = 25, brandHex = "E3FCF5",
+    sectionStyle = "band", xpArt = true,
+    headerExtra = 10, emblemSize = 28, brandHex = "E3FCF5",
     headerRest = {0.74, 0.88, 0.91}, headerRule = {0.38, 0.84, 0.81, 0.45},
     infoRule = {0.38, 0.84, 0.81, 0.28}, sectionExtra = 3,
     sectionIcon = "star", sectionLine = {0.49, 0.81, 0.84, 0.46},
@@ -183,6 +192,7 @@ end
 -- QuestMaster's own. New slots a design alone has (window_bg, emblem, ...)
 -- answer nil without a design.
 function UI.Art(name)
+    if (name == "quest_panel" or name == "destination") and not UI.IsAstral() then name = "card" end
     local design = QM.Design
     local path = design and design.AssetPath and design:AssetPath(name) or nil
     if path then return path end
@@ -846,6 +856,43 @@ local function Move(ag, x, y, duration, order, delay)
     if delay and t.SetStartDelay then t:SetStartDelay(delay) end
     if t.SetSmoothing then t:SetSmoothing("OUT") end
     return t
+end
+
+-- A single expanding glint. Animate only the decorative texture so the
+-- tracker never moves a hit target or a protected frame. Reuse it on redraw.
+function UI.AstralFlare(owner, anchor)
+    local light = owner.astralLight
+    if not (anchor and UI.IsAstral() and UI.AnimationsOn()) then
+        if light then
+            local group = light.qmMotion.flare
+            if group then group:Stop() end
+            light:Hide()
+        end
+        return
+    end
+    if not light then
+        light = owner:CreateTexture(nil, "OVERLAY", nil, 4)
+        owner.astralLight = light
+        light:SetTexture(UI.Icon("flare"))
+        light:SetBlendMode("ADD")
+        light:SetSize(96, 12)
+        light:Hide()
+    end
+    local group = Group(light, "flare", function(g)
+        Alpha(g, 0, 0.88, 0.10, 1)
+        Scale(g, 0.32, 1, 0.10, 1)
+        Alpha(g, 0.88, 0, 0.36, 2)
+        Scale(g, 1, 1.4, 0.36, 2)
+        local function hide() light:Hide() end
+        g:SetScript("OnFinished", hide)
+        g:SetScript("OnStop", hide)
+    end)
+    if not group then return end
+    group:Stop()
+    light:ClearAllPoints()
+    light:SetPoint("CENTER", anchor, "CENTER")
+    light:Show()
+    group:Play()
 end
 
 -- Fade in, optionally sliding in from `slide` pixels to the right; `delay`
