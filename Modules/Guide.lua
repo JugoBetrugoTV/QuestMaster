@@ -2175,6 +2175,26 @@ local function BuildTrackerBlock(parent)
     block.laterLabel:SetFont(font, 9, TextFlags())
     block.laterLabel:Hide()
 
+    local preview = CreateFrame("Button", nil, block)
+    block.preview = preview
+    preview.label = preview:CreateFontString(nil, "OVERLAY")
+    preview.label:SetPoint("LEFT", 20, 0)
+    preview.label:SetPoint("RIGHT", -8, 0)
+    preview.label:SetJustifyH("LEFT")
+    preview.label:SetWordWrap(false)
+    preview.arrow = preview:CreateTexture(nil, "ARTWORK")
+    preview.arrow:SetSize(8, 8)
+    preview.arrow:SetPoint("LEFT", 5, 0)
+    preview.chevron = QM.Tracker.MakeChevron(preview, preview.arrow)
+    preview:SetScript("OnClick", function(self)
+        self.open = not self.open
+        self.reveal = self.open
+        QM:UpdateTracker()
+    end)
+    preview:SetScript("OnEnter", function(self) self.label:SetAlpha(1) end)
+    preview:SetScript("OnLeave", function(self) self.label:SetAlpha(0.8) end)
+    preview:Hide()
+
     block.rows = {}
     block.GetRow = function(self, i)
         local row = self.rows[i]
@@ -2353,7 +2373,8 @@ local function LineStyle(line, size)
     local s = {indent = 16, size = math.max(8, size - 1), r = 0.9, g = 0.9, b = 0.92}
     local kind = line.kind
     if kind == "stop" or kind == "zone" then
-        s.indent, s.size = 8, QM.UI.IsAstral() and size + 1 or size
+        s.indent, s.size = 8, size
+        if QM.UI.IsAstral() then s.indent, s.size = 10, size + 2 end
         if kind == "zone" then s.r, s.g, s.b = DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3]
         else s.r, s.g, s.b = 0.97, 0.97, 0.99 end
         s.accent = true
@@ -2388,10 +2409,10 @@ local function LineStyle(line, size)
 end
 
 -- One line of the block: icon, level, text, distance chip
-local function DrawRow(row, line, style, used, rowHeight, font, size)
+local function DrawRow(row, line, style, used, rowHeight, font, size, inset)
     row:ClearAllPoints()
     row:SetPoint("TOPLEFT", style.indent, -used)
-    row:SetPoint("TOPRIGHT", -6, -used)
+    row:SetPoint("TOPRIGHT", -(inset or 6), -used)
     row:SetHeight(rowHeight)
 
     -- Icon
@@ -2461,7 +2482,7 @@ local function DrawRow(row, line, style, used, rowHeight, font, size)
             row.chip:SetColor(ir, ig, ib, 0.06)
             row.right:SetTextColor(DESIGN.textMuted[1], DESIGN.textMuted[2], DESIGN.textMuted[3])
         end
-        row.chip:Show()
+        row.chip:SetShown(not QM.UI.IsAstral())
         rightAnchor, rightPoint = row.chip.left, "LEFT"
     else
         row.chip:Hide()
@@ -2556,6 +2577,8 @@ function Guide:RenderInTracker(parent, yOffset)
     end
 
     local block = BuildTrackerBlock(parent)
+    local astral = QM.UI.IsAstral()
+    block.stripe:SetShown(not astral)
     self.blockShown = true
     local g = DESIGN.gold
     -- Every draw: the theme may have changed since the block was built
@@ -2576,7 +2599,7 @@ function Guide:RenderInTracker(parent, yOffset)
         end
         block.title:SetTextColor(name[1], name[2], name[3])
         block.wash:SetVertexColor(g[1], g[2], g[3], 0.16)
-        block.wash:SetShown(QM.UI.Look("sectionStyle", nil) ~= "band")
+        block.wash:SetShown(not astral and QM.UI.Look("sectionStyle", nil) ~= "band")
         local ir, ig, ib = QM.UI.Ink()
         block.headerHit.hl:SetColorTexture(ir, ig, ib, 0.04)
     end
@@ -2598,7 +2621,7 @@ function Guide:RenderInTracker(parent, yOffset)
     local headerHeight = math.max(BLOCK_HEADER_HEIGHT, size + 9)
     block.wash:SetHeight(headerHeight - 2)
     block.title:SetFont(font, math.max(9, size), TextFlags())
-    block.title:SetText(string.upper(L["GUIDE_TITLE"]))
+    block.title:SetText(astral and L["GUIDE_TITLE"] or string.upper(L["GUIDE_TITLE"]))
     -- Folded by the player, or by the tracker while it is minimised
     local collapsed = (Settings().collapsed or self.forceFolded) and true or false
     -- Chevron: "v" open, ">" folded
@@ -2764,6 +2787,7 @@ function Guide:RenderInTracker(parent, yOffset)
                 chip.text:SetTextColor(QM.UI.Tone(lit and 0.92 or 0.5, lit and 0.92 or 0.5, lit and 0.95 or 0.55))
                 chip.empty = empty
                 if chip.pill then
+                    chip.pill:SetShown(not astral)
                     local cap = chipHeight / 2
                     chip.pill.mid:ClearAllPoints()
                     chip.pill.mid:SetPoint("TOPLEFT", chip, "TOPLEFT", cap, 0)
@@ -2788,28 +2812,76 @@ function Guide:RenderInTracker(parent, yOffset)
     local heroTop, heroBottom
     block.divider:Hide()
     block.laterLabel:Hide()
-    -- Navigate, Skip and Back under the stop, where the eye already is
-    local actionsPlaced = false
-    local function PlaceActions()
-        if actionsPlaced or not inBlock then return end
-        actionsPlaced = true
-        if not block.actions then
-            block.actions = Stage.MakeActionRow(block, nil)
-            block.actions.alwaysBack = true
+    local preview = block.preview
+    preview:Hide()
+    local inset, actionsPlaced
+    local function BeginStop()
+        if inBlock then
+            if not block.actions then block.actions = Stage.MakeActionRow(block, nil) end
+            block.actions.alwaysBack = not astral
+            inset = Stage.RefreshActionRow(block.actions, size, astral and width or nil)
         end
-        used = used + 4
-        -- in the middle, under the stop they act on (2.46.0: they sat at the left)
-        Stage.RefreshActionRow(block.actions, size)
-        block.actions.frame:ClearAllPoints()
-        block.actions.frame:SetPoint("TOP", block, "TOP", 0, -used)
-        block.actions.frame:Show()
-        used = used + (Stage.ACTION_HEIGHT or 30) + 2
-        if heroTop and not divided then heroBottom = used end
+        if astral then used = used + 6 end
+        heroTop = used
+    end
+    local function PlaceActions()
+        if actionsPlaced or not heroTop then return end
+        actionsPlaced = true
+        if inBlock then
+            local frame = block.actions.frame
+            local height = Stage.ACTION_HEIGHT or 30
+            frame:ClearAllPoints()
+            if inset then
+                used = math.max(used, heroTop + height)
+                frame:SetPoint("RIGHT", block, "TOPRIGHT", -10, -(heroTop + used) / 2)
+            else
+                used = used + 4
+                frame:SetPoint("TOP", block, "TOP", 0, -used)
+                used = used + height + 2
+            end
+            frame:Show()
+        end
+        if astral then used = used + 6 end
+        heroBottom = used
+    end
+
+    -- The preview folds only upcoming stops. Keep party waypoints and
+    -- current actions visible and preserve their own click handlers.
+    local previewAt, nextLine
+    if astral then
+        for i, line in ipairs(lines) do
+            if line.kind == "next" or line.kind == "away" then
+                previewAt, nextLine = i, line
+                break
+            end
+        end
+        if previewAt and not preview.open then
+            local visible = {}
+            for i, line in ipairs(lines) do
+                if i < previewAt or line.kind == "party" then visible[#visible + 1] = line end
+            end
+            lines = visible
+        end
+    end
+    local function PlacePreview()
+        PlaceActions()
+        preview:ClearAllPoints()
+        preview:SetPoint("TOPLEFT", block, "TOPLEFT", 3, -used - 4)
+        preview:SetSize(width - 6, rowHeight)
+        preview.label:SetFont(font, small, TextFlags())
+        preview.label:SetTextColor(unpack(DESIGN.textGray))
+        preview.label:SetAlpha(0.8)
+        local title = nextLine.title or nextLine.text or ""
+        preview.label:SetText(L["DESIGN_SECTION_THEN"] .. (preview.open and "" or "   " .. title))
+        QM.Tracker.SetChevron(preview.chevron, not preview.open, 6)
+        preview:Show()
+        used = used + rowHeight + 4
+        divided = true
     end
     for i, line in ipairs(lines) do
-        if heroTop and not (line.kind == "stop" or line.kind == "action" or line.kind == "zone" or line.kind == "hub") then
-            PlaceActions()
-        end
+        if i == previewAt then PlacePreview() end
+        local current = line.kind == "stop" or line.kind == "action" or line.kind == "zone" or line.kind == "hub"
+        if not current then PlaceActions() end
         if line.kind == "next" and not divided then
             used = used + 5
             local label = block.laterLabel
@@ -2831,17 +2903,18 @@ function Guide:RenderInTracker(parent, yOffset)
             used = used + labelSize + 4
             divided = true
         end
-        if (line.kind == "stop" or line.kind == "zone") and not heroTop then heroTop = used end
-        if heroTop and not divided and (line.kind == "stop" or line.kind == "action"
-            or line.kind == "zone" or line.kind == "hub") then
-            heroBottom = used + rowHeight
+        if (line.kind == "stop" or line.kind == "zone") and not heroTop then BeginStop() end
+        DrawRow(block:GetRow(i), line, LineStyle(line, size), used, rowHeight, font, size, current and inset)
+        if preview.reveal and previewAt and i >= previewAt and line.kind ~= "party" then
+            QM.UI.FadeIn(block.rows[i], 0.16, 4, math.min(4, i - previewAt) * 0.025)
         end
-        DrawRow(block:GetRow(i), line, LineStyle(line, size), used, rowHeight, font, size)
         used = used + rowHeight
         count = i
     end
-    if heroTop then PlaceActions() end
-    if block.actions and not actionsPlaced then block.actions.frame:Hide() end
+    preview.reveal = nil
+    if previewAt == #lines + 1 then PlacePreview() end
+    PlaceActions()
+    if block.actions and not (inBlock and actionsPlaced) then block.actions.frame:Hide() end
     -- A new current stop: its rows slide in one after another. Not on the
     -- first draw (a login is not news) and not while the stop stays the same.
     local first = lines[1]
@@ -2870,19 +2943,22 @@ function Guide:RenderInTracker(parent, yOffset)
         block.hero:SetPoint("TOPRIGHT", block, "TOPRIGHT", -4, -(heroTop - 2))
         block.hero:SetHeight(heroBottom - heroTop + 4)
         block.hero:Show()
-        if QM.UI.IsAstral() then
-            block.heroSlice:SetColor(1, 1, 1, 0.96)
+        if astral then
+            block.hero:SetTexture(QM.UI.Icon("pass"))
+            block.hero:SetVertexColor(1, 1, 1, trackerSettings.windowStyle == "minimal" and 0.12 or 1)
+            block.heroSlice:Hide()
         else
+            block.hero:SetColorTexture(0, 0, 0, 0)
             block.heroSlice:SetColor(g[1], g[2], g[3], 0.08)
+            block.heroSlice:Show()
         end
-        block.heroSlice:Show()
     else
         block.hero:Hide()
         block.heroSlice:Hide()
     end
     for i = count + 1, #block.rows do block.rows[i]:Hide() end
 
-    if #lines == 0 or (#lines == 1 and lines[1].kind == "unplaced") then
+    if (#lines == 0 and not nextLine) or (#lines == 1 and lines[1].kind == "unplaced") then
         local row = block:GetRow(count + 1)
         local line = {kind = "done", text = #self.steps > 0 and L["GUIDE_ZONE_DONE"]
             or (self:FilterActive() and L["GUIDE_FILTERED_EMPTY"]) or L["GUIDE_NO_STEPS"]}

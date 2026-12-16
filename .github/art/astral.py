@@ -311,3 +311,34 @@ draw("launcher", 128, 128, """
 <circle cx="64" cy="64" r="62" fill="#081e2f" stroke="#72e6dd" stroke-width="4"/>
 <circle cx="64" cy="64" r="41" fill="#0c4753" stroke="#e1ae61" stroke-width="3"/>
 <g stroke="#98eceb">""" + ticks(56, 16, 10, 5) + '</g>' + rose)
+
+# Wide tracker banner. Keep the left half dark for long destination names.
+night = Random(31)
+stars = "".join(
+    f'<circle cx="{night.randrange(100, 1024)}" cy="{night.randrange(2, 112)}" '
+    f'r="{night.choice([0.6, 1, 1.5])}" opacity="{night.uniform(.1,.55):.2f}" fill="#b9faf6"/>'
+    for _ in range(125)
+)
+draw("pass", 1024, 128, """
+<defs>
+ <linearGradient id="sky" x2="1" y2=".17">
+  <stop stop-color="#122235"/><stop offset=".62" stop-color="#1b3650"/><stop offset="1" stop-color="#262947"/>
+ </linearGradient>
+ <radialGradient id="light"><stop stop-color="#58dfdb" stop-opacity=".32"/><stop offset="1" stop-color="#477aed" stop-opacity="0"/></radialGradient>
+ <linearGradient id="mist"><stop stop-color="#112337"/><stop offset=".4" stop-color="#112337" stop-opacity=".8"/><stop offset="1" stop-color="#112337" stop-opacity=".1"/></linearGradient>
+ <clipPath id="frame"><rect width="1024" height="128" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="1024" height="128" fill="url(#sky)"/>
+<ellipse cx="631" cy="68" rx="300" ry="134" fill="url(#light)"/>
+""" + stars + """
+<path d="M288 23Q460 110 615 39T1040 36" stroke="#74e1d8" fill="none" stroke-opacity=".21"/>
+<path d="M413 5L485 25 547 17 621 39 682 12" stroke="#adf1f2" stroke-width="1.5" opacity=".36" fill="none"/>
+<g fill="#c2fbf2"><circle cx="485" cy="25" r="2"/><circle cx="547" cy="17" r="3"/>
+<path d="M621 27L623 37 632 39 623 41 621 51 619 41 610 39 619 37Z"/></g>
+<path d="M306 128L395 83 428 88 465 66 492 79 541 48 610 95 690 62 720 70 805 40 847 60 897 49 976 83 1024 64V128Z" fill="#38607b"/>
+<path d="M541 48L520 75 539 61 552 67 559 63 579 75Z M805 40L780 63 803 51 827 55Z" fill="#79bdc7"/>
+<path d="M200 128L350 94 425 103 470 86 578 112 654 70 691 91 751 69 845 98 930 61 983 74 1024 55V128Z" fill="#1d354f"/>
+<path d="M390 128L492 111 532 118 591 101 638 111 701 92 800 117 943 89 1024 97V128Z" fill="#102539"/>
+<rect width="1024" height="128" fill="url(#mist)"/>
+</g>""")

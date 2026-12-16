@@ -785,7 +785,7 @@ local function DesignArt(minimal)
 
     -- The frame around the whole window
     local framePath = (not minimal) and UI.Art("window_frame") or nil
-    if UI.IsAstral() and (f.minimized or Settings().showBorder == false) then framePath = nil end
+    if UI.IsAstral() then framePath = nil end
     if framePath then
         if not f.frameArt then f.frameArt = UI.NineSlice(f, framePath, 28, nil, nil, "BORDER", 2) end
         f.frameArt:SetTexture(framePath)
@@ -813,14 +813,6 @@ local function DesignArt(minimal)
         elseif tex then
             tex:Hide()
         end
-    end
-
-    if not minimal and UI.IsAstral() then
-        header.sky = header.sky or UI.Horizon(header, 24, 0.47)
-        header.sky:SetHeight(HeaderHeight() - 5)
-        header.sky:Show()
-    elseif header.sky then
-        header.sky:Hide()
     end
 
     -- The band behind the header
@@ -889,11 +881,11 @@ local function ApplyWindowBackdrop()
         WindowArt()
         -- A design's own surface picture, else the card shape in the
         -- skin's colour (what was always drawn)
-        local art = UI.Art("window_bg")
+        local art = not UI.IsAstral() and UI.Art("window_bg")
         local want = art or UI.Icon("card")
         if TrackerFrame.surface.path ~= want then
             TrackerFrame.surface:SetTexture(want)
-            TrackerFrame.surface:SetCorner(art and (UI.IsAstral() and 12 or 24) or 8)
+            TrackerFrame.surface:SetCorner(art and 24 or 8)
         end
         if art then
             local tint = UI.Look("artTint", nil)
@@ -1155,10 +1147,10 @@ local function PaintCard(card, hover)
     -- Minimal: no surface, only a faint one under the mouse
     if IsMinimal() then base, lift = 0, 0.05 end
     local tint = UI.Look("cardTint", nil)
-    if UI.IsAstral() and not IsMinimal() then
-        local shade = hover and 1 or (card.tracked and 0.96 or 0.84)
-        card.surface:SetColor(shade, shade, shade, hover and 1 or 0.91)
-    elseif tint then
+    -- Use a neutral mask for the flat list. Pooled rows may change skins.
+    local path = UI.Art(UI.IsAstral() and "card" or "quest_panel")
+    if card.surface.path ~= path then card.surface:SetTexture(path) end
+    if tint then
         card.surface:SetColor(tint[1], tint[2], tint[3], hover and (base + lift) or base)
     else
         card.surface:SetColor(1, 1, 1, hover and (base + lift) or base)
@@ -1166,7 +1158,7 @@ local function PaintCard(card, hover)
     -- The quest the arrow points at: an outline in the accent, and since 2.31.0 a wash
     -- behind it and a wider stripe, so the selected quest is seen at a glance
     local goal = (card.tracked or card.variant == "hero") and not IsMinimal()
-    if goal then
+    if goal and not UI.IsAstral() then
         local o = UI.Look("cardOutline", nil)
         if o then
             card.outline:SetColor(o[1], o[2], o[3], o[4])
@@ -1178,7 +1170,7 @@ local function PaintCard(card, hover)
         card.outline:Hide()
     end
     if card.selWash then
-        if card.tracked then
+        if card.tracked and not UI.IsAstral() then
             local a = UI.Look("cardTrackedWash", 0.11) * (IsMinimal() and 0.7 or 1)
             card.selWash:SetColor(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3], hover and a + 0.04 or a)
             card.selWash:Show()
@@ -1186,7 +1178,7 @@ local function PaintCard(card, hover)
             card.selWash:Hide()
         end
     end
-    if card.strip then card.strip:SetWidth(card.tracked and (UI.IsAstral() and 4 or 3) or 2) end
+    if card.strip then card.strip:SetWidth(card.tracked and 3 or 2) end
     -- A design's marker at the goal's left edge
     local markerPath = goal and UI.Art("goal_marker") or nil
     if markerPath then
@@ -1976,7 +1968,7 @@ local function SetDistanceText(f, dist)
                 local ir, ig, ib = UI.Ink()
                 f.distChip:SetColor(ir, ig, ib, 0.06)
             end
-            f.distChip:Show()
+            f.distChip:SetShown(not UI.IsAstral())
         else
             f.distChip:Hide()
         end
@@ -3257,7 +3249,7 @@ function QM:InitializeTracker()
     info.toggle = CreateFrame("Button", nil, info)
     info.toggle:SetSize(16, 14)
     info.toggle.chevron = MakeChevron(info.toggle, info.toggle)
-    info.toggle:SetScript("OnClick", function() QM:ToggleInfoDetails() end)
+    info.toggle:SetScript("OnClick", function() QM:ToggleInfoDetails(true) end)
     -- The navigation arrow's line (Settings > Tracker): a small arrow that
     -- turns to the target, the distance, the time and what it is for
     info.nav = {}
@@ -3328,7 +3320,7 @@ function QM:InitializeTracker()
         TrackerFrame.scrollFade = UI.AttachScrollFade(scroll, {height = 18, color = function()
             if IsMinimal() then return 0, 0, 0, 0 end
             -- Over a surface picture a flat fade would show as a band
-            if UI.Art("window_bg") then return 0, 0, 0, 0 end
+            if not UI.IsAstral() and UI.Art("window_bg") then return 0, 0, 0, 0 end
             local t = Settings()
             local look = UI.Look("surface", nil)
             if look then return look[1], look[2], look[3], math.min(1, (t.alpha or t.bgAlpha or 0.9) + 0.05) end
@@ -3621,20 +3613,28 @@ function QM:UpdateTrackerLayout(width, height)
     local simple = QM.SimpleMode ~= nil and QM.SimpleMode:IsOn()
     -- 3.21.0: the menus layout (the default) - the style, the diary and the stories are in the
     -- "More" menu; the header: hand-in, journal, More, view, settings, minimise
+    local astral = UI.IsAstral()
     local menus = not staged and not railed and QM.Rails ~= nil and QM.Rails.Layout ~= nil
-        and QM.Rails:Layout() == "menus"
+        and (QM.Rails:Layout() == "menus" or (astral and not simple))
     local calm = simple or menus
+    local gap = astral and width >= 300 and 7 or 1
+    header.settingsBtn:ClearAllPoints()
+    header.settingsBtn:SetPoint("RIGHT", header.minimize, "LEFT", -gap, 0)
     header.sortBtn:SetShown(not veryNarrow and not staged and not railed)
     header.styleBtn:SetShown(not veryNarrow and not staged and not railed and not calm)
     -- the view menu takes the style button's place, no gap
     header.sortBtn:ClearAllPoints()
-    header.sortBtn:SetPoint("RIGHT", calm and header.settingsBtn or header.styleBtn, "LEFT", -1, 0)
-    if header.moreBtn then header.moreBtn:SetShown(menus and not veryNarrow) end
+    header.sortBtn:SetPoint("RIGHT", calm and header.settingsBtn or header.styleBtn, "LEFT", -gap, 0)
+    if header.moreBtn then
+        header.moreBtn:ClearAllPoints()
+        header.moreBtn:SetPoint("RIGHT", veryNarrow and header.settingsBtn or header.sortBtn, "LEFT", -gap, 0)
+        header.moreBtn:SetShown(menus and (astral or not veryNarrow))
+    end
     local beforeJournal = (header.moreBtn and header.moreBtn:IsShown()) and header.moreBtn or header.sortBtn
     header.journalBtn:ClearAllPoints()
-    header.journalBtn:SetPoint("RIGHT", beforeJournal, "LEFT", -1, 0)
+    header.journalBtn:SetPoint("RIGHT", beforeJournal, "LEFT", -gap, 0)
     header.journalBtn:SetShown(not veryNarrow and not staged and not railed)
-    header.turnInBtn:SetShown(not narrow and not staged and not railed)
+    header.turnInBtn:SetShown(not narrow and not staged and not railed and not (menus and astral))
     -- 3.7.0: the diary and the stories - in the stage layout too (it has nowhere else for them)
     local diaryWanted = QM.Diary ~= nil and not veryNarrow and not railed and not calm
     local storiesWanted = (QM.Compendium ~= nil and QM.Hub ~= nil) and not narrow and not railed and not calm
@@ -3656,9 +3656,9 @@ function QM:UpdateTrackerLayout(width, height)
     -- The title: the long one while it fits beside the buttons, else the short ones
     local buttons = 0
     for _, button in ipairs(header.buttons) do if button:IsShown() then buttons = buttons + 1 end end
-    local room = width - buttons * 19 - 40
+    local room = width - buttons * (18 + gap) - (astral and 52 or 40)
     local brand = "|cFF" .. UI.Look("brandHex", "FFD700")
-    local title = veryNarrow and L["QM_SHORT"] or (narrow and L["QUESTS_SHORT"] or L["TRACKER_TITLE"])
+    local title = veryNarrow and L["QM_SHORT"] or ((narrow or astral) and L["QUESTS_SHORT"] or L["TRACKER_TITLE"])
     header.title:SetText(brand .. title .. "|r")
     local countWidth = (not veryNarrow and header.count.GetStringWidth) and ((header.count:GetStringWidth() or 0) + 22) or 0
     local function Fits() return ((header.title:GetStringWidth() or 0) + countWidth) <= room end
@@ -3686,9 +3686,10 @@ function QM:UpdateTrackerLayout(width, height)
         header.lockIcon:ClearAllPoints()
         header.lockIcon:SetPoint("RIGHT", leftmost, "LEFT", -4, 0)
     end
-    header.count:SetShown(not veryNarrow)
-    header.countBg:SetShown(not veryNarrow)
-    header.countHit:SetShown(not veryNarrow)
+    local showCount = not veryNarrow and (not astral or Fits())
+    header.count:SetShown(showCount)
+    header.countBg:SetShown(showCount and not astral)
+    header.countHit:SetShown(showCount)
 
     if TrackerFrame.scrollBar and TrackerFrame.scrollBar.Refresh then TrackerFrame.scrollBar:Refresh() end
 end
@@ -3731,7 +3732,7 @@ function QM:SetTrackerMinimized(state)
         TrackerFrame.resizeButton.point = "RIGHT"
         self:UpdateResizeHandles()
         TrackerFrame.infoBar:Hide()
-        TrackerFrame.scrollFrame:SetPoint("TOPLEFT", TrackerFrame.body, "TOPLEFT", 2, -2)
+        QM.Tracker.PlaceInfo(TrackerFrame, false)
         UI.SetScroll(TrackerFrame.scrollFrame, 0)
         header.minimize.line2:Show()
         FitMinimized(0)
@@ -3881,7 +3882,6 @@ function QM:UpdateTracker()
     ApplyWindowBackdrop()
     self:UpdateResizeHandles()
     self:ApplyTrackerFonts()
-    self:UpdateTrackerLayout()
     ReleaseAll()
     -- Compare quest identities, never pooled frames. Skip the initial draw.
     local focus = self.currentWaypoint and self.currentWaypoint.questId or false
@@ -3925,23 +3925,18 @@ function QM:UpdateTracker()
     local count = TrackerFrame.header.count
     count:SetText(maxQuests and (total .. "/" .. maxQuests) or tostring(total))
     count.total, count.max = total, maxQuests
+    self:UpdateTrackerLayout()
     local fill = TrackerFrame.header.fill
-    if maxQuests and maxQuests > 0 and total > 0 then
-        -- Capacity belongs to the quest count. Leave the full-width bar for XP.
+    if maxQuests and maxQuests > 0 and total > 0 and UI.Look("headerFill", true) then
         local span = WindowWidth() - 2 * Edge()
         fill:ClearAllPoints()
-        if UI.IsAstral() then
-            span = math.ceil(count:GetStringWidth() or 0) + 4
-            fill:SetPoint("TOPLEFT", count, "BOTTOMLEFT", -2, -2)
-        else
-            fill:SetPoint("BOTTOMLEFT", 0, 0)
-        end
+        fill:SetPoint("BOTTOMLEFT", 0, 0)
         local full = span * math.min(1, total / maxQuests)
         fill:SetWidth(math.max(1, full))
         if total >= maxQuests then fill:SetColorTexture(1, 0.35, 0.35, 0.9)
         else fill:SetColorTexture(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3], 0.85) end
         -- A design with a plate round its title has no line under it
-        fill:SetShown(UI.Look("headerFill", true))
+        fill:Show()
     else
         fill:Hide()
     end
@@ -4019,10 +4014,10 @@ function QM:UpdateTracker()
             r, g, b = DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3]
         end
         local plain = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-        f.name:SetFont(QM:GetFont(), math.max(9, fs), "")
+        f.name:SetFont(QM:GetFont(), math.max(9, UI.IsAstral() and fs - 1 or fs), "")
         f.count:SetFont(QM:GetFont(), math.max(8, fs - 1), "")
         f.name:SetWidth(0)
-        f.name:SetText(plain:upper())
+        f.name:SetText(UI.IsAstral() and plain or plain:upper())
         local room = InnerWidth() - 70
         if (f.name:GetStringWidth() or 0) > room then f.name:SetWidth(room) end
         f.count:SetText(number ~= nil and tostring(number) or "")
@@ -4063,7 +4058,7 @@ function QM:UpdateTracker()
             f.nameColor = n
             f.name:SetTextColor(n[1], n[2], n[3])
             -- a design's ribbon has its own strip
-            if UI.Look("sectionStyle", nil) == "band" then
+            if UI.IsAstral() or UI.Look("sectionStyle", nil) == "band" then
                 f.wash:Hide()
             else
                 f.wash:SetVertexColor(cr, cg, cb, 0.16)
@@ -4266,7 +4261,7 @@ function QM:UpdateTracker()
         end
         card.astralQuest = quest.id
         -- The journal layout has no colour stripe: the card's symbol says it
-        if variant then card.strip:Hide() else card.strip:Show() end
+        card.strip:SetShown(not variant and (not UI.IsAstral() or card.tracked))
         card.variant = variant
         PaintCard(card, false)
         -- The whole quest's progress along the card's foot: where its lines
@@ -4275,12 +4270,20 @@ function QM:UpdateTracker()
         if t.showProgressBar ~= false and not quest.isComplete and not compact
             and (#objectives > 1 or collapsed) then
             local done = math.max(0, math.min(1, self:GetQuestProgress(quest) or 0))
-            local texture = UI.IsAstral() and UI.Icon("xp_fill") or nil
-            if card.progress.astralTexture ~= texture then
-                card.progress:SetStatusBarTexture(texture or WHITE)
-                card.progress.astralTexture = texture
+            -- A folded row carries its meter under the count. Expanded
+            -- objectives use the full line, also on the other skins.
+            local short = UI.IsAstral() and collapsed and card.row and card.row.count:IsShown() or false
+            if short or card.progress.short ~= short then
+                card.progress:ClearAllPoints()
+                if short then
+                    card.progress:SetPoint("TOPLEFT", card.row.count, "BOTTOMLEFT", 0, -2)
+                    card.progress:SetPoint("TOPRIGHT", card.row.count, "BOTTOMRIGHT", 0, -2)
+                else
+                    card.progress:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", CARD_CORNER, 1)
+                    card.progress:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", -CARD_CORNER, 1)
+                end
+                card.progress.short = short
             end
-            card.progress:SetHeight(UI.IsAstral() and 3 or 2)
             card.progress:SetValue(done)
             card.progress:SetStatusBarColor(c.r, c.g, c.b, UI.IsAstral() and 0.85 or 0.55)
             if card.progress.track then card.progress.track:SetColorTexture(c.r, c.g, c.b, 0.12) end
@@ -6672,15 +6675,22 @@ function QM:InfoBarXP()
         rested = rested, levelUp = ready > 0 and xp + ready >= maxXP}
 end
 
-function QM:ToggleInfoDetails()
+-- Astral opens its own drawer. A profile that used the old top panel
+-- keeps that preference for the other layouts, including the stage tabs.
+function QM:ToggleInfoDetails(fromChevron)
     -- Without the statistics in the tracker, a click on the bar opens them in the journal
-    if not StatsInTracker() then
+    local info = TrackerFrame and TrackerFrame.infoBar
+    if not StatsInTracker() and not (fromChevron and info and info.docked) then
         if self.Journal and self.Journal.Toggle then self.Journal:Toggle("session") end
         return
     end
     local s = Settings()
-    s.infoExpanded = not s.infoExpanded
+    local key = info and info.docked and "astralDetails" or "infoExpanded"
+    s[key] = not s[key]
     self:UpdateInfoBar()
+    if info and info.overflow and self.Journal and self.Journal.Toggle then
+        self.Journal:Toggle("session")
+    end
 end
 
 -- Bags full: the nearest vendor of any kind that buys
@@ -7019,6 +7029,32 @@ function QM:UpdateInlineArrow(elapsed)
     end
 end
 
+-- The action bar can appear independently of the XP and session data.
+-- Keep it outermost, then the drawer, then the scrolling list.
+function QM.Tracker.PlaceInfo(f, docked, bar)
+    local info, body, scroll = f.infoBar, f.body, f.scrollFrame
+    local anchor = bar and bar:IsShown() and bar or body
+    local edge = anchor == body and "BOTTOM" or "TOP"
+    info.docked = docked
+    info:ClearAllPoints()
+    info.separator:ClearAllPoints()
+    if docked then
+        info:SetPoint("BOTTOMLEFT", anchor, edge .. "LEFT", 0, 0)
+        info:SetPoint("BOTTOMRIGHT", anchor, edge .. "RIGHT", 0, 0)
+        info.separator:SetPoint("TOPLEFT")
+        info.separator:SetPoint("TOPRIGHT")
+        if info:IsShown() then anchor, edge = info, "TOP" end
+    else
+        info:SetPoint("TOPLEFT", body, "TOPLEFT")
+        info:SetPoint("TOPRIGHT", body, "TOPRIGHT")
+        info.separator:SetPoint("BOTTOMLEFT")
+        info.separator:SetPoint("BOTTOMRIGHT")
+    end
+    local above = not docked and info:IsShown()
+    scroll:SetPoint("TOPLEFT", above and info or body, above and "BOTTOMLEFT" or "TOPLEFT", 2, -2)
+    scroll:SetPoint("BOTTOMRIGHT", anchor, edge .. "RIGHT", -(GUTTER - 2), 3)
+end
+
 function QM:UpdateInfoBar()
     if not TrackerFrame or not TrackerFrame.infoBar then return end
 
@@ -7034,22 +7070,36 @@ function QM:UpdateInfoBar()
     if TrackerFrame.minimized then
         if info.nav then info.nav.active = false end
         info:Hide()
-        TrackerFrame.scrollFrame:SetPoint("TOPLEFT", TrackerFrame.body, "TOPLEFT", 2, -2)
+        QM.Tracker.PlaceInfo(TrackerFrame, false)
         return
     end
 
     local astral = UI.IsAstral()
     local list = self:InfoBarChips()
+    local xpInfo = self:InfoBarXP()
     -- The stage layout (Modules\TrackerStage.lua): a level line and a slim
     -- bar; only a warning keeps its chip, the rest is in the statistics
     local stage = QM.Stage and QM.Stage:Active() and true or false
+    local docked = astral and not stage
+    local details = Settings()[docked and "astralDetails" or "infoExpanded"]
+    local expanded = not stage and StatsInTracker() and details and true or false
+    local drawer = docked and (StatsInTracker() or #list > 0)
     -- 3.9.0: with the side rails every chip stands in the right rail, none in the bar
     if QM.Rails and QM.Rails:Active() then
         QM.Rails:SetInfo(list)
+        drawer = docked and StatsInTracker()
         list = {}
     elseif stage then
         list = QM.Stage:FilterChips(list)
-    elseif QM.Rails and QM.Rails.Layout and QM.Rails:Layout() == "menus" and not Settings().infoExpanded then
+    elseif docked then
+        if not details then
+            local warnings = {}
+            for _, spec in ipairs(list) do
+                if spec.warn then warnings[#warnings + 1] = spec end
+            end
+            list = warnings
+        end
+    elseif QM.Rails and QM.Rails.Layout and QM.Rails:Layout() == "menus" and not details then
         -- 3.21.0: the menus layout - one line (the level, its bar, what is ready to hand in) and a
         -- warning; the other chips when the bar is opened (its chevron, a click on it)
         local kept = {}
@@ -7062,7 +7112,6 @@ function QM:UpdateInfoBar()
     local chipHeight = math.max(16, fs + 7)
     local iconSize = math.max(10, fs)
     local avail = math.max(60, WindowWidth() - 2 * Edge() - 12)
-    local expanded = (not stage) and StatsInTracker() and Settings().infoExpanded and true or false
 
     -- The navigation arrow's line above everything else in the bar
     local nav = info.nav
@@ -7090,7 +7139,6 @@ function QM:UpdateInfoBar()
     local top = 4 + navHeight + (navHeight > 0 and 2 or 0)
 
     -- The level line and the bar
-    local xpInfo = self:InfoBarXP()
     local barParts = {info.levelText, info.readyText, info.barBg, info.barRested, info.barReady, info.barFill, info.barHit}
     if xpInfo then
         local g = DESIGN.gold
@@ -7098,15 +7146,14 @@ function QM:UpdateInfoBar()
         -- The level as a medal on the left, the line and a thicker bar beside it
         -- (2.43.0: "Level 9 34%" over a 4-pixel line was too plain). A design's own
         -- groove (xp_trough) and the stage layout keep their look.
-        local grooved = (not astral or not IsMinimal()) and UI.Look("xpArt", false) and UI.Art("xp_trough") or nil
-        local badge = not stage and (astral or not grooved)
+        local grooved = UI.Look("xpArt", false) and UI.Art("xp_trough") or nil
+        local badge = not stage and not astral and not grooved
         local badgeSize = badge and math.max(22, fs + 15) or 0
         local lx = 8 + (badge and (badgeSize + 6) or 0)
         local inner = avail - (lx - 8)
         local lineTop = top
         -- Left: the level and percent; on a wide bar the XP as well
-        local levelLine = astral and badge and (pct .. "%") or
-            (string.format(L["INFO_LEVEL"], xpInfo.level) .. "  " .. MutedText() .. pct .. "%|r")
+        local levelLine = string.format(L["INFO_LEVEL"], xpInfo.level) .. "  " .. MutedText() .. pct .. "%|r"
         -- The XP so far and of the level only beside the hand-ins: with none, the right
         -- side says what is still to go, and both said the XP twice (2.32.0)
         local toGo = not xpInfo.levelUp and (xpInfo.ready or 0) <= 0
@@ -7157,8 +7204,8 @@ function QM:UpdateInfoBar()
         info.levelText:SetWidth(math.max(20, fits and (inner - 28 - (info.readyText:GetStringWidth() or 0)) or (inner - 22)))
         info.toggle:ClearAllPoints()
         info.toggle:SetPoint("TOPRIGHT", info, "TOPLEFT", 6 + avail, -top + 1)
-        SetChevron(info.toggle.chevron, not expanded, 7)
-        info.toggle:SetShown(not stage and StatsInTracker())
+        SetChevron(info.toggle.chevron, not details, 7)
+        info.toggle:SetShown(drawer or (not stage and StatsInTracker()))
 
         local barTop = top + fs + 4
         local width = math.max(10, inner - 4)
@@ -7225,7 +7272,7 @@ function QM:UpdateInfoBar()
         end
         -- what the quests in the log will bring besides the ready ones: a faint gold
         if not info.barLog then info.barLog = info:CreateTexture(nil, "ARTWORK", nil, 1) end
-        if badge then
+        if badge or docked then
             local readyPart = math.min(xpInfo.ready or 0, room)
             local inLog = math.min(math.max(0, (self:LogQuestXP() or 0) - (xpInfo.ready or 0)), room - readyPart)
             Segment(info.barLog, xpInfo.xp + readyPart, inLog, g[1], g[2], g[3], 0.3)
@@ -7264,7 +7311,7 @@ function QM:UpdateInfoBar()
             info.badge:SetSize(badgeSize, badgeSize)
             info.badge:ClearAllPoints()
             info.badge:SetPoint("CENTER", info, "TOPLEFT", 8 + badgeSize / 2, -centreY)
-            info.badgeRing:SetTexture(UI.Icon(astral and "level_ring" or "ring"))
+            info.badgeRing:SetTexture(UI.Icon("ring"))
             info.badgeRing:SetVertexColor(g[1], g[2], g[3], 0.95)
             info.badgeRing:SetSize(badgeSize, badgeSize)
             info.badgeRing:ClearAllPoints()
@@ -7287,8 +7334,7 @@ function QM:UpdateInfoBar()
         info.barHit:SetSize(math.max(10, avail - 20), barTop + barH - top + 2)
         if astral and not IsMinimal() and info.lastXP and (xpInfo.level > info.lastLevel or
             (xpInfo.level == info.lastLevel and xpInfo.xp > info.lastXP)) then
-            UI.AstralFlare(info, info.xpTrough and info.xpTrough.mid or info.barBg)
-            UI.Pop(info.badgeRing, 1.14)
+            UI.AstralFlare(info, info.barBg)
         elseif not astral or not UI.AnimationsOn() then
             UI.AstralFlare(info, nil)
         end
@@ -7301,7 +7347,23 @@ function QM:UpdateInfoBar()
         UI.AstralFlare(info, nil)
         if info.xpTrough then info.xpTrough:Hide() end
         for _, part in ipairs(barParts) do part:Hide() end
-        info.toggle:Hide()
+        -- The drawer stays accessible at level cap and with XP hidden.
+        if drawer then
+            info.levelText:SetFont(QM:GetFont(), fs, QM:TrackerTextFlags())
+            info.levelText:SetText(StatsInTracker() and L["TAB_STATISTICS"] or L["HEADER_MORE"])
+            info.levelText:SetTextColor(unpack(DESIGN.textGray))
+            info.levelText:ClearAllPoints()
+            info.levelText:SetPoint("TOPLEFT", info, "TOPLEFT", 8, -top)
+            info.levelText:SetWidth(math.max(20, avail - 24))
+            info.levelText:Show()
+            info.toggle:ClearAllPoints()
+            info.toggle:SetPoint("TOPRIGHT", info, "TOPLEFT", 6 + avail, -top + 1)
+            SetChevron(info.toggle.chevron, not details, 7)
+            info.toggle:Show()
+            top = top + fs + 6
+        else
+            info.toggle:Hide()
+        end
         if info.badge then info.badge:Hide(); info.badgeRing:Hide(); info.badgeText:Hide() end
         if info.barLog then info.barLog:Hide() end
         for _, tick in ipairs(info.barTicks or {}) do tick:Hide() end
@@ -7599,14 +7661,26 @@ function QM:UpdateInfoBar()
     end
 
     -- The navigation arrow's line is reason enough for the bar to show
-    if #list > 0 or xpInfo or navHeight > 0 then
-        info:SetHeight(bottom + 8)
+    local bar = QM.Stage and QM.Stage.bar
+    local height = bottom + 8
+    local space = TrackerFrame.body:GetHeight() - (bar and bar:IsShown() and bar:GetHeight() or 0)
+    -- Never let a tall drawer push the list out of a short window.
+    if drawer and details and space > 0 and height > space - 50 then
+        Settings().astralDetails = false
+        self:UpdateInfoBar()
+        info.overflow = true
+        return
+    end
+    info.overflow = nil
+    -- Very short trackers can have more warnings than visible rows.
+    local fits = not docked or space <= 0 or height <= space - 16
+    if fits and (drawer or #list > 0 or xpInfo or navHeight > 0) then
+        info:SetHeight(height)
         info:Show()
-        TrackerFrame.scrollFrame:SetPoint("TOPLEFT", info, "BOTTOMLEFT", 2, -2)
     else
         info:Hide()
-        TrackerFrame.scrollFrame:SetPoint("TOPLEFT", TrackerFrame.body, "TOPLEFT", 2, -2)
     end
+    QM.Tracker.PlaceInfo(TrackerFrame, docked, bar)
     -- The tabs go under the bar, the list under the tabs
     if stage then QM.Stage:Refresh() end
 end

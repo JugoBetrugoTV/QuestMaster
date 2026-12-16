@@ -171,8 +171,13 @@ Rails.IN_HEADER = {journal = true, turnin = true, view = true}
 function Rails:MenuItems()
     local items = {{text = L["HEADER_MORE"], isTitle = true}}
     local UIKit = UI()
+    local header = UIKit and UIKit.IsAstral() and QM.TrackerFrame and QM.TrackerFrame.header
     for _, tool in ipairs(self:Tools()) do
-        if not Rails.IN_HEADER[tool.id] then
+        local hidden = header and
+            ((tool.id == "turnin" and not header.turnInBtn:IsShown())
+            or (tool.id == "journal" and not header.journalBtn:IsShown())
+            or (tool.id == "view" and not header.sortBtn:IsShown()))
+        if hidden or not Rails.IN_HEADER[tool.id] then
             local run = tool.run
             items[#items + 1] = {text = L[tool.label] or tool.label,
                 iconPath = UIKit and UIKit.Art and UIKit.Art(tool.icon) or nil,

@@ -105,7 +105,7 @@ for _, name in ipairs({
     "medal_crest", "medal_door", "medal_envelope", "medal_explore", "medal_flask", "medal_gavel",
     "medal_horseshoe", "medal_kill", "medal_mug", "medal_ring", "medal_stone", "medal_sword",
     "medal_use", "medal_wing", "minus", "navarrow", "navigate", "note",
-    "party", "pill", "play", "plus", "quest_area", "quest_ask",
+    "party", "pass", "pill", "play", "plus", "quest_area", "quest_ask",
     "quest_bang", "quest_panel", "quests", "rebuild", "rested", "search",
     "section_band", "seen", "selection", "settings", "skip", "sort",
     "star", "starmap", "story", "svc_book", "switch_track", "time",
@@ -140,16 +140,16 @@ function QM.UI.Horizon(parent, height, opacity)
 end
 
 local astralLook = {
-    sectionStyle = "band", xpArt = true,
-    headerExtra = 10, emblemSize = 28, brandHex = "E3FCF5",
-    headerRest = {0.74, 0.88, 0.91}, headerRule = {0.38, 0.84, 0.81, 0.45},
-    infoRule = {0.38, 0.84, 0.81, 0.28}, sectionExtra = 3,
-    sectionIcon = "star", sectionLine = {0.49, 0.81, 0.84, 0.46},
+    headerExtra = 4, titleExtra = -1, emblemSize = 22, brandHex = "E3FCF5",
+    headerFill = false, surface = {0.042, 0.063, 0.105},
+    headerRest = {0.74, 0.88, 0.91}, headerRule = {0.58, 0.72, 0.89, 0.19},
+    infoRule = {0.58, 0.72, 0.89, 0.19}, sectionExtra = 4,
+    sectionTick = false, sectionName = {0.48, 0.87, 0.84}, sectionLine = {0.56, 0.75, 0.88, 0.24},
     sectionHover = {0.90, 1, 0.98}, accentHex = "FFDB8A",
-    cardTint = {0.28, 0.67, 0.74}, cardBase = 0.12, cardLift = 0.10,
-    cardTrackedBase = 0.19, cardTrackedLift = 0.08, cardTrackedWash = 0.065,
-    cardPad = 5, rowGap = 6, guideCardAlpha = 0.17,
-    outline = {0.36, 0.76, 0.77, 0.52}, shadowAlpha = 0.72,
+    cardTint = {0.42, 0.71, 0.95}, cardBase = 0, cardLift = 0.09,
+    cardTrackedBase = 0.13, cardTrackedLift = 0.06,
+    cardPad = 5, rowGap = 3, guideCardAlpha = 0,
+    outline = {0.56, 0.75, 0.88, 0.27}, shadowAlpha = 0.72,
     markerLabel = {0.018, 0.064, 0.102, 0.94}, markerLabelText = {0.87, 0.99, 0.96},
 }
 

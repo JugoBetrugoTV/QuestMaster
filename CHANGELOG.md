@@ -4,6 +4,16 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.9] - 2026-12-16 — Astral
+
+- Rebuilt the tracker around the current destination. The guide now puts navigation beside the objective on wide windows and below it on narrow ones. Click the next stop preview to see the rest of the route.
+- Added a custom night landscape, a smaller toolbar, simple zone dividers and a flat quest list. The tracked quest stands out and folded rows show progress under their objective count.
+- Moved XP and session details to the bottom. The new panel starts closed even on profiles with the old panel open. Click the chevron to expand it. Session statistics stay available with the XP bar turned off.
+
+**Deutsch** — Das aktuelle Ziel steht oben vor einer neuen Nachtlandschaft. Auf breiten Fenstern sitzt die Navigation daneben, auf schmalen darunter. Ein Klick auf „Danach“ zeigt die nächsten Stationen. Die Questliste hebt das aktive Ziel hervor. Über den Pfeil unten öffnest du die Details zu EP und Sitzung. Die neue Leiste startet auch bei bestehenden Profilen eingeklappt.
+
+---
+
 ## [3.31.0-beta.8] - 2026-12-15 — Astral
 
 - 34 new textures for map objectives, quest areas, services, the minimap launcher, world marker and compass.

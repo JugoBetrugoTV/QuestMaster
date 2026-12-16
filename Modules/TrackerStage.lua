@@ -350,7 +350,7 @@ local function MakeActions(parent, atlas)
 end
 
 -- Words, symbols, widths, who is on: called whenever the row is drawn
-local function RefreshActions(row, fs)
+local function RefreshActions(row, fs, bannerWidth)
     fs = math.max(fs or 11, 11)
     local guide = QM.Guide
     local gold = GoldColour()
@@ -373,6 +373,9 @@ local function RefreshActions(row, fs)
                 if b.icon then Tint(b.icon, colour[1], colour[2], colour[3]) end
                 b.text:SetAlpha(1)
                 local width = words and (math.ceil((b.text:GetStringWidth() or 40)) + fs + 4 + 6 + 28) or (fs + 4 + 28)
+                if bannerWidth then
+                    width = words and (width - 10) or math.max(ACT_H, fs + 12)
+                end
                 b:SetWidth(width)
                 b:ClearAllPoints()
                 b:SetPoint("LEFT", previous or row.frame, previous and "RIGHT" or "LEFT", previous and 6 or 0, 0)
@@ -386,6 +389,14 @@ local function RefreshActions(row, fs)
             end
         end
         return x
+    end
+    if bannerWidth then
+        -- Keep at least a destination, its icon and a distance on the left.
+        local textRoom = math.max(216, fs * 17)
+        local x = Lay("primary")
+        if x + textRoom + 24 > bannerWidth then x = Lay("icons") end
+        row.frame:SetWidth(x)
+        return x + textRoom + 24 <= bannerWidth and x + 20 or nil
     end
     local x = Lay("all")
     -- A fourth button ("Not here") on a narrow tracker: the symbols alone rather than past the edge
@@ -626,13 +637,9 @@ function Stage:PlainBar()
     end
     if InCombatProtected() then return end
     if bar then bar:SetShown(wanted) end
-    if wanted then
-        RefreshActions(bar.actions, FontSize())
-        f.scrollFrame:SetPoint("BOTTOMRIGHT", bar, "TOPRIGHT", -8, 3)
-        self.plainMoved = true
-    elseif self.plainMoved then
-        f.scrollFrame:SetPoint("BOTTOMRIGHT", f.body, "BOTTOMRIGHT", -8, 3)
-        self.plainMoved = false
+    if wanted then RefreshActions(bar.actions, FontSize()) end
+    if f.infoBar and not self:Active() then
+        QM.Tracker.PlaceInfo(f, UI.IsAstral() and not f.minimized, bar)
     end
 end
 

@@ -144,7 +144,7 @@ for _, name in ipairs({
     "medal_crest", "medal_door", "medal_envelope", "medal_explore", "medal_flask", "medal_gavel",
     "medal_horseshoe", "medal_kill", "medal_mug", "medal_ring", "medal_stone", "medal_sword",
     "medal_use", "medal_wing", "minus", "navarrow", "navigate", "note",
-    "party", "pill", "play", "plus", "quest_area", "quest_ask",
+    "party", "pass", "pill", "play", "plus", "quest_area", "quest_ask",
     "quest_bang", "quest_panel", "quests", "rebuild", "rested", "search",
     "section_band", "seen", "selection", "settings", "skip", "sort",
     "star", "starmap", "story", "svc_book", "switch_track", "time",
@@ -556,5 +556,127 @@ do
     assert(button.data.icon:match("Astral.*launcher$"))
     QM:ApplySkin("modern")
     assert(button.data.icon == QM.UI.Icon("logo"))
+end
+-- Render the tracker and guide together using the same profile that had
+-- its old statistics open. Track both scroll edges through relayouts.
+do
+    function widget:SetPoint(point, target, edge, x, y)
+        self.points = self.points or {}
+        self.points[point] = {target, edge, x, y}
+    end
+    function widget:ClearAllPoints() self.points = {} end
+    widget.GetLeft, widget.GetTop = noop, noop
+    QM.GetHeaderFont = QM.GetFont
+    QM:ApplySkin("astral")
+    profile.animations = false
+    profile.tracker = {width = 560, height = 680, fontSize = 14, infoExpanded = true, sessionStats = true}
+    profile.guide = {enabled = true}
+    local guide = QM.Guide
+    function guide:DisplayLines()
+        return {
+            {kind = "stop", title = "Meister Mathias Shaw", right = "185 m", icon = "stop"},
+            {kind = "action", title = "Die Bruderschaft der Defias", level = 18},
+            {kind = "next", title = "Kopf von Bazil Thredd"},
+            {kind = "next", title = "Lesezeichen"},
+            {kind = "unplaced", text = "+16"},
+            {kind = "party", text = "Party"},
+        }, 1, 12
+    end
+    function guide:CurrentStep() return {} end
+    function guide:CountSkipped() return 0 end
+    function guide.ShowsNotHere() return true end
+    local parent = CreateFrame("Frame")
+    parent:SetWidth(560)
+    function UnitLevel() return 20 end
+    local height = guide:RenderInTracker(parent, 0)
+    local block = guide.trackerBlock
+    assert(height < 150 and block.hero.path:match("Astral.*pass$"))
+    assert(block.preview:IsShown() and block.preview.label:GetText():find("Bazil"))
+    assert(block.rows[3].kind == "party" and block.actions.frame.points.RIGHT)
+    local update = QM.UpdateTracker
+    QM.UpdateTracker = function() guide:RenderInTracker(parent, 0) end
+    block.preview.scripts.OnClick(block.preview)
+    assert(block:GetHeight() > height and block.rows[3].kind == "next")
+    assert(block.rows[6].kind == "party")
+    parent:SetWidth(200)
+    block.preview.scripts.OnClick(block.preview)
+    assert(not block.rows[4]:IsShown() and block.actions.frame.points.TOP)
+    assert(block.actions.frame:GetWidth() < 190)
+    parent:SetWidth(560)
+    guide:RenderInTracker(parent, 0)
+    assert(block.actions.frame.points.RIGHT and block.rows[1].points.TOPRIGHT[1] < -80)
+    QM.UpdateTracker = update
+
+    loadModule("Modules/TrackerRails")
+    QM.UpdateTrackerVisibility = noop
+    local xp = {xp = 21894, max = 23200, level = 20, ready = 2400, rested = 0, levelUp = true}
+    function QM:InfoBarXP() return xp end
+    function QM:LogQuestXP() return 2400 end
+    function QM:InfoBarChips() return {{text = "Trainer", warn = true}, {text = "5h"}} end
+    function QM:InfoPanelRows() return {{"XP", "0"}} end
+    QM:InitializeTracker()
+    QM:UpdateTrackerLayout()
+    local f = QM.TrackerFrame
+    local info, scroll = f.infoBar, f.scrollFrame
+    assert(f.header.moreBtn:IsShown() and not f.header.turnInBtn:IsShown())
+    local function inMenu(label)
+        for _, item in ipairs(QM.Rails:MenuItems()) do
+            if item.text == label then return true end
+        end
+    end
+    assert(inMenu(QM.L.RAIL_TURNIN))
+    QM:UpdateTrackerLayout(180)
+    assert(inMenu(QM.L.RAIL_VIEW) and f.header.moreBtn:IsShown())
+    QM:UpdateTrackerLayout(560)
+    assert(f.header.sortBtn:IsShown() and not inMenu(QM.L.RAIL_VIEW))
+    assert(info.docked and not info.detailsVisible and info.barFill:GetHeight() == 4)
+    assert(scroll.points.TOPLEFT[1] == f.body and scroll.points.BOTTOMRIGHT[1] == info)
+    assert(info.chips[1].hit:IsShown() and not info.chips[2])
+    info.toggle.scripts.OnClick()
+    assert(info.detailsVisible and info.chips[2].hit:IsShown())
+    assert(profile.tracker.infoExpanded)
+    profile.guide.actionBar = "foot"
+    QM.Stage:PlainBar()
+    assert(info.points.BOTTOMLEFT[1] == QM.Stage.bar and scroll.points.BOTTOMRIGHT[1] == info)
+    xp = nil
+    QM:UpdateInfoBar()
+    assert(not info.barFill:IsShown() and info.toggle:IsShown())
+    info.toggle.scripts.OnClick()
+    assert(not info.detailsVisible and profile.tracker.infoExpanded)
+    profile.tracker.sessionStats = false
+    QM.InfoBarChips = function() return {} end
+    QM:UpdateInfoBar()
+    assert(not info:IsShown() and scroll.points.BOTTOMRIGHT[1] == QM.Stage.bar)
+    profile.guide.actionBar = "guide"
+    QM.Stage:PlainBar()
+    assert(scroll.points.BOTTOMRIGHT[1] == f.body)
+    profile.tracker.enabled = true
+    profile.tracker.showQuestLevel = true
+    profile.tracker.groupByZone = true
+    profile.tracker.showDistance = false
+    profile.questTimer = {}
+    QM.currentWaypoint = {questId = 42}
+    local quest = {id = 42, zone = "Westfall", title = "Die Volksmiliz", level = 14, objectives = {}}
+    local other = {id = 43, zone = "Sturmwind", level = 15, title = "Ein bescheidener Anfang",
+        objectives = {{current = 2, required = 15, text = "Items"}}}
+    QM.activeQuests = {[42] = quest, [43] = other}
+    function QM:GetIncompleteQuests() return {quest, other} end
+    function QM:GetCompletedQuests() return {} end
+    function geterrorhandler() return error end
+    function widget:IsProtected() return false end
+    QM:UpdateTracker()
+    local rows = QM:TrackerQuestRows()
+    assert(#rows == 2 and rows[2].card.progress.short)
+    local card = rows[1].card
+    assert(card.tracked and card.strip:IsShown() and not card.outline.shown)
+    QM.currentWaypoint = nil
+    QM:UpdateTracker()
+    assert(not rows[2].card.progress:IsShown())
+    assert(not card.tracked and not card.strip:IsShown() and card.surface.color[4] == 0)
+    QM:ApplySkin("modern")
+    QM:UpdateInfoBar()
+    QM:UpdateTracker()
+    assert(not info.docked and card.strip:IsShown() and not block.preview:IsShown())
+    assert(block.heroSlice.shown and card.surface.path == QM.UI.Art("quest_panel"))
 end
 print("UI regression checks passed")
