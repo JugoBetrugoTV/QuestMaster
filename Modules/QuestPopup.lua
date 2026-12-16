@@ -65,6 +65,7 @@ local function Build()
         frame.surface:SetColor(r, g, b, 0.95)
         frame.outline = UI.NineSlice(frame, UI.Icon("border"), 8, nil, nil, "BORDER", 0)
         frame.outline:SetColor(0.35, 0.85, 0.45, 0.6)
+        UI.Horizon(frame, HEIGHT - 8, 0.36)
     end
 
     frame.icon = frame:CreateTexture(nil, "ARTWORK")

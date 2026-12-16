@@ -78,9 +78,25 @@ local L = QM.L
 -- could not be read on it. Its key stays "classic" so saved profiles keep
 -- their choice; it is the warm espresso one now.
 
-QM.SKIN_ORDER = {"modern", "classic", "midnight", "graphite", "emerald", "crimson"}
+QM.DEFAULT_SKIN = "astral"
+QM.SKIN_ORDER = {"astral", "modern", "classic", "midnight", "graphite", "emerald", "crimson"}
 
 QM.SKINS = {
+    astral = {
+        bgDarkest = {0.022, 0.065, 0.098},
+        bgDark = {0.032, 0.098, 0.136},
+        bgMedium = {0.052, 0.152, 0.193},
+        bgLight = {0.094, 0.224, 0.268},
+        bgCard = {0.055, 0.145, 0.186},
+        border = {0.215, 0.460, 0.480},
+        borderLight = {0.395, 0.705, 0.690},
+        textWhite = {0.955, 0.988, 0.975},
+        textGray = {0.795, 0.902, 0.914},
+        textMuted = {0.600, 0.765, 0.790},
+        sidebarBg = {0.016, 0.042, 0.072},
+        sidebarHover = {0.065, 0.200, 0.245},
+        sidebarActive = {0.110, 0.260, 0.295},
+    },
     modern = {
         bgDarkest = {0.037, 0.048, 0.074},
         bgDark    = {0.055, 0.070, 0.102},
@@ -181,6 +197,7 @@ QM.SKINS = {
 -- What is not a colour: how strong the hairline around a window is (1 is
 -- the normal one; 0 none)
 QM.SKIN_LOOK = {
+    astral = {outline = 1.65},
     classic = {outline = 0},
 }
 
@@ -220,7 +237,7 @@ function QM:GetBackdrop(kind)
 end
 
 local function ActiveSkin()
-    return QM.SKINS[QM.activeSkin or "modern"] or QM.SKINS.modern
+    return QM.SKINS[QM.activeSkin or QM.DEFAULT_SKIN] or QM.SKINS.modern
 end
 
 -- A colour of the active skin: r, g, b
@@ -231,7 +248,7 @@ end
 
 -- A window's hairline for the active skin: the alpha it would have, scaled
 function QM:SkinOutline(alpha)
-    local look = QM.SKIN_LOOK[QM.activeSkin or "modern"]
+    local look = QM.SKIN_LOOK[QM.activeSkin or QM.DEFAULT_SKIN]
     local scale = look and look.outline or 1
     return (alpha or 0.1) * scale
 end
@@ -261,7 +278,7 @@ function QM:AutoModifierHeld()
 end
 
 function QM:ApplySkin(name)
-    if not QM.SKINS[name or ""] then name = "modern" end
+    if not QM.SKINS[name or ""] then name = QM.DEFAULT_SKIN end
     local skin = QM.SKINS[name]
     for _, palette in ipairs(QM.palettes) do
         for key, colour in pairs(skin) do
@@ -273,6 +290,7 @@ function QM:ApplySkin(name)
         end
     end
     QM.activeSkin = name
+    if QM.UI and QM.UI.RefreshArt then QM.UI.RefreshArt() end
     -- A design, if one is on, re-colours its windows on top of the skin
     if QM.Design and QM.Design.ReapplyPalettes then QM.Design:ReapplyPalettes() end
     -- 2.66.0: the windows that draw their colours once
@@ -305,8 +323,7 @@ local defaults = {
         -- the addon is actually written and tested in. Pick any locale code
         -- here or in Options -> General. See QM.SUPPORTED_LOCALES.
         language = "enUS",
-        -- Surface style: "modern" (dark neutral) or "classic" (warm Blizzard-like)
-        skin = "modern",
+        skin = QM.DEFAULT_SKIN,
         -- One look for every window (Modules\Design.lua, 3.5.0). 3.7.0: no default again - the dark
         -- look QuestMaster always had; the parchment (the cartographer's design) and the others a choice
         -- How much of the windows' background shows (settings, journal, hub): no default -
@@ -1382,6 +1399,20 @@ QM.version = GetAddonVersion()
 -- Addon Initialization
 -- ============================================================================
 
+-- Opt all existing profiles into the Astral beta before building any frames.
+-- A single account flag lets later skin choices and profile imports survive reloads.
+function QM.ApplyAstralBeta(db, version)
+    if not (version or ""):match("^3%.31%.0%-beta%.%d+$") then return end
+    if not db.global or db.global.astralBetaApplied then return end
+    for _, profile in pairs(db.profiles) do
+        if type(profile) == "table" then
+            profile.skin = "astral"
+            profile.design = "none" -- illustrated designs override the base skin
+        end
+    end
+    db.global.astralBetaApplied = true
+end
+
 function addon:OnInitialize()
     -- Before the database exists: has this account ever saved anything of ours? The saved
     -- variable is nil until the first logout, and AceDB makes it below.
@@ -1407,6 +1438,8 @@ function addon:OnInitialize()
         QM.ApplyStarterProfile(self.db.profile)
         self.db.global.starterProfile = true
     end
+
+    QM.ApplyAstralBeta(self.db, QM.version)
 
     -- "Enable QuestMaster" is no longer a setting (the game's addon list
     -- switches an addon off). Whoever had switched it off would otherwise

@@ -36,7 +36,7 @@ local function ArrowTexture()
         local design = QM.Design and QM.Design.AssetPath and QM.Design:AssetPath("navarrow")
         if design then return design end
     end
-    return ARROW_MODERN
+    return QM.UI.Icon("navarrow") or ARROW_MODERN
 end
 QM.ArrowTexture = ArrowTexture
 
@@ -51,6 +51,20 @@ local function ArrowSize()
         return QM.UI.Look("arrowSize", ARROW_SIZE)
     end
     return ARROW_SIZE
+end
+
+-- Keep the dial fixed. Only the outer bearing rotates with the needle.
+local function ApplyCompass(f)
+    local astral = QM.UI.IsAstral() and QM.db.profile.arrow.style ~= "classic"
+    f.astral = astral
+    f.dial:SetTexture(QM.UI.Icon("dial"))
+    f.dial:SetShown(astral)
+    f.bearing:SetTexture(QM.UI.Icon("bearing"))
+    f.bearing:SetRotation(f.displayOrientation or 0)
+    f.bearing:SetShown(astral and f.directionKnown and not f.checkmark:IsShown() or false)
+    f.checkmark:SetTexture(QM.UI.Icon(astral and "arrival" or "done"))
+    if astral then f.checkmark:SetVertexColor(1, 1, 1)
+    else f.checkmark:SetVertexColor(0.35, 0.85, 0.45) end
 end
 
 local function ApplyArrowSize()
@@ -230,6 +244,14 @@ function QM:InitializeArrow()
     arrowContainer:SetPoint("TOP", ArrowFrame, "TOP", 0, 0)
     ArrowFrame.arrowContainer = arrowContainer
 
+    -- A stationary compass ring keeps the arrow visible against bright terrain.
+    ArrowFrame.dial = arrowContainer:CreateTexture(nil, "BACKGROUND", nil, -5)
+    ArrowFrame.dial:SetPoint("CENTER")
+    ArrowFrame.dial:SetSize(ARROW_SIZE, ARROW_SIZE)
+    ArrowFrame.bearing = arrowContainer:CreateTexture(nil, "OVERLAY", nil, 1)
+    ArrowFrame.bearing:SetPoint("CENTER")
+    ArrowFrame.bearing:SetSize(ARROW_SIZE + 9, ARROW_SIZE + 9)
+
     -- Drop shadow for depth (offset down-right, soft) - the main 3D cue
     local shadow = arrowContainer:CreateTexture(nil, "BACKGROUND", nil, -4)
     shadow:SetSize(ArrowSize() + 8, ArrowSize() + 8)
@@ -250,10 +272,9 @@ function QM:InitializeArrow()
     local check = arrowContainer:CreateTexture(nil, "OVERLAY")
     check:SetSize(ARROW_SIZE * 0.7, ARROW_SIZE * 0.7)
     check:SetPoint("CENTER")
-    check:SetTexture(QM.UI and QM.UI.Icon("done"))
-    check:SetVertexColor(0.35, 0.85, 0.45)
     check:Hide()
     ArrowFrame.checkmark = check
+    ApplyCompass(ArrowFrame)
 
     -- Distance display - clean text with outline
     local dist = ArrowFrame:CreateFontString(nil, "OVERLAY")
@@ -589,12 +610,27 @@ function QM:ArrivalSound(waypoint)
     return true
 end
 
+-- Clear the previous arrival state immediately when the client cannot
+-- resolve the new destination. Never indicate a bearing without a vector.
+local function DirectionUnavailable(f)
+    f.directionKnown, f.hasTarget = false, false
+    f.bearing:Hide()
+    f.arrow:Hide()
+    f.shadow:Hide()
+    f.checkmark:Hide()
+    f.checkBg:Hide()
+    f.distance:SetShown(QM.db.profile.arrow.showDistance ~= false)
+end
+
 function QM:DrawArrow(elapsed)
     if not ArrowFrame or not ArrowFrame:IsShown() then return end
 
     local waypoint = self.currentWaypoint
     if not waypoint then
         -- No waypoint - show idle state
+        ArrowFrame.directionKnown = false
+        ArrowFrame.bearing:Hide()
+        ArrowFrame.distance:SetShown(QM.db.profile.arrow.showDistance ~= false)
         ArrowFrame.targetOrientation = 0  -- smoothly settle pointing "up"
         ArrowFrame.hasTarget = true
         QM.UI.IconTint(ArrowFrame.arrow, 0.4, 0.4, 0.4)
@@ -611,6 +647,7 @@ function QM:DrawArrow(elapsed)
     -- Get player position in world coordinates (validated)
     local x, y, instance = GetValidPlayerPosition()
     if not x or not y then
+        DirectionUnavailable(ArrowFrame)
         self:ResetETATracking()
         ArrowFrame.distance:SetText("|cFFFF0000?|r")
         return
@@ -640,6 +677,7 @@ function QM:DrawArrow(elapsed)
     local targetInstance = ArrowFrame.targetInstance
 
     if not targetWX or not targetWY then
+        DirectionUnavailable(ArrowFrame)
         self:ResetETATracking()
         ArrowFrame.distance:SetText("|cFFFF0000?|r")
         return
@@ -648,6 +686,7 @@ function QM:DrawArrow(elapsed)
     -- Check if waypoint is reachable from current zone
     if not IsWaypointReachable(targetInstance, instance) then
         if not self._unknownText then self._unknownText = "|cFFFFFF00" .. L["UNKNOWN"] .. "|r" end
+        DirectionUnavailable(ArrowFrame)
         self:ResetETATracking()
         ArrowFrame.distance:SetText(self._unknownText)
         return
@@ -663,8 +702,7 @@ function QM:DrawArrow(elapsed)
         if sx then
             targetWX, targetWY = sx, sy
         else
-            ArrowFrame.targetOrientation = 0
-            ArrowFrame.hasTarget = true
+            DirectionUnavailable(ArrowFrame)
             ArrowFrame.distance:SetText("|cFFFFFF00" .. self:OtherContinentText(waypoint) .. "|r")
             self:ResetETATracking()
             return
@@ -676,6 +714,7 @@ function QM:DrawArrow(elapsed)
     local facing = GetPlayerFacing()
 
     if not (angle and dist and facing) then
+        DirectionUnavailable(ArrowFrame)
         self:ResetETATracking()
         ArrowFrame.distance:SetText("|cFFFF0000?|r")
         return
@@ -697,7 +736,14 @@ function QM:DrawArrow(elapsed)
         DrawObjectiveText(self, waypoint)
         ArrowFrame.arrow:Hide()
         ArrowFrame.shadow:Hide()
+        local justArrived = not ArrowFrame.checkmark:IsShown()
+        ArrowFrame.directionKnown = false
+        ArrowFrame.bearing:Hide()
         ArrowFrame.checkmark:Show()
+        if justArrived and ArrowFrame.astral then
+            QM.UI.Pop(ArrowFrame.checkmark, 1.2)
+            QM.UI.AstralFlare(ArrowFrame.arrowContainer, ArrowFrame.checkmark)
+        end
         ArrowFrame.checkBg:Show()
         if QM.db.profile.arrow.showDistance ~= false then
             if not self._arrivedText then self._arrivedText = "|cFF00FF00" .. L["ARRIVED"] .. "|r" end
@@ -717,6 +763,11 @@ function QM:DrawArrow(elapsed)
     if dist > arrivalDist + 15 then self:ArmArrivalSound(waypoint) end
 
     -- Show arrow elements
+    if ArrowFrame.astral and not ArrowFrame.directionKnown then
+        QM.UI.FadeIn(ArrowFrame.bearing, 0.18)
+    end
+    ArrowFrame.directionKnown = true
+    ArrowFrame.bearing:SetShown(ArrowFrame.astral)
     ArrowFrame.arrow:Show()
     ArrowFrame.shadow:Show()
     ArrowFrame.checkmark:Hide()
@@ -745,39 +796,7 @@ function QM:DrawArrow(elapsed)
         ArrowFrame.distance:Hide()
     end
 
-    -- Color based on alignment (smooth HD gradient)
-    local absAngle = math.abs(orientation)
-    while absAngle > math.pi do absAngle = absAngle - 2 * math.pi end
-    absAngle = math.abs(absAngle)
-
-    local r, g, b
-    local glowIntensity
-    if absAngle < 0.15 then
-        -- Perfect alignment - bright green
-        r, g, b = 0, 1, 0.4
-        glowIntensity = 0.6
-    elseif absAngle < 0.4 then
-        -- Good - green-yellow
-        r, g, b = 0.3, 1, 0.2
-        glowIntensity = 0.5
-    elseif absAngle < 0.8 then
-        -- OK - yellow
-        r, g, b = 1, 0.95, 0
-        glowIntensity = 0.4
-    elseif absAngle < 1.3 then
-        -- Off course - orange
-        r, g, b = 1, 0.6, 0
-        glowIntensity = 0.3
-    elseif absAngle < 2.0 then
-        -- Wrong way - red-orange
-        r, g, b = 1, 0.3, 0
-        glowIntensity = 0.25
-    else
-        -- Backwards - red
-        r, g, b = 1, 0.1, 0
-        glowIntensity = 0.2
-    end
-
+    local r, g, b = self:ArrowAlignmentColor(orientation)
     QM.UI.IconTint(ArrowFrame.arrow, r, g, b)
     ArrowFrame.shadow:SetVertexColor(0, 0, 0, 0.45)
 
@@ -841,6 +860,7 @@ function QM:AnimateArrow(elapsed)
         if af.animTime ~= nil or af.displayOrientation ~= angle then
             af.animTime, af.displayOrientation = nil, angle
             af.arrow:SetRotation(angle)
+            if af.astral then af.bearing:SetRotation(angle) end
             af.shadow:SetRotation(angle)
             af.arrow:SetPoint("CENTER", 0, 0)
             af.shadow:SetPoint("CENTER", 2.5, -3)
@@ -859,6 +879,7 @@ function QM:AnimateArrow(elapsed)
     af.displayOrientation = cur
 
     af.arrow:SetRotation(cur)
+    if af.astral then af.bearing:SetRotation(cur) end
     af.shadow:SetRotation(cur)
 
     -- Gentle vertical float; the shadow lags (parallax) to sell the depth.
@@ -1534,6 +1555,7 @@ function QM:UpdateArrowSettings()
     if not ArrowFrame then return end
 
     -- The style the player picked (Arrow tab)
+    ApplyCompass(ArrowFrame)
     ArrowFrame.arrow:SetTexture(ArrowTexture())
     ArrowFrame.shadow:SetTexture(ArrowTexture())
     ApplyArrowSize()

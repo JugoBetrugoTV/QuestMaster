@@ -12,11 +12,33 @@ loadModule("Locales/deDE")
 QM.L = setmetatable(QM.locales.deDE, {__index = QM.locales.enUS})
 loadModule("QuestMaster")
 loadModule("Modules/UIKit")
+loadModule("Modules/Design")
+QM.HBD = {
+    distance = 100,
+    GetPlayerWorldPosition = function(self) if not self.invalid then return 1, 2, 1 end end,
+    GetWorldCoordinatesFromZone = function() return 3, 4, 1 end,
+    GetWorldVector = function(self) return 1, self.distance end,
+}
 loadModule("Modules/Arrow")
 loadModule("Modules/QuestTracker")
 loadModule("Modules/Hub")
 loadModule("Modules/Options")
 loadModule("Modules/Dashboard")
+
+do
+    local active = {skin = "modern", design = "journal", theme = "teal"}
+    local other = {skin = "classic", designs = {journal = {width = 320}}}
+    QM.db = {profile = active, profiles = {Main = active, Alt = other}, global = {}}
+    QM.ApplyAstralBeta(QM.db, "3.31.0")
+    assert(active.skin == "modern" and active.design == "journal")
+    QM.ApplyAstralBeta(QM.db, "3.31.0-beta.3")
+    QM:ApplySkin(active.skin)
+    assert(QM.UI.IsAstral() and active.theme == "teal")
+    assert(other.skin == "astral" and other.designs.journal.width == 320)
+    active.skin, active.design = "classic", "journal"
+    QM.ApplyAstralBeta(QM.db, "3.31.0-beta.4")
+    assert(active.skin == "classic" and active.design == "journal")
+end
 
 QM.db = {profile = {questHistory = {maxEntries = -1}}, char = {}}
 QM:AddToQuestHistory(1, "bad limit", 1, 0, 0)
@@ -62,7 +84,11 @@ function widget:HookScript(k, f)
     self.scripts[k] = function(...) if old then old(...) end f(...) end
 end
 widget.GetNormalTexture, widget.GetPushedTexture, widget.GetHighlightTexture = noop, noop, noop
+function widget:GetFrameLevel() return 1 end
+function widget:GetStringHeight() return 12 end
 function widget:GetParent() return self.parent end
+function widget:UnregisterAllEvents() end
+function widget:SetTexture(path) self.path = path end
 function widget:SetText(text) self.caption = text end
 function widget:GetText() return self.caption or "" end
 function widget:SetSize(w,h) self.w,self.h = w,h end
@@ -91,6 +117,159 @@ function QM:GetTopQuestZones() return {{name = "Test", count = 1}} end
 assert(QM:GetStatsSummary().questsPerHour == 0)
 function QM:ZoneProgressList() return {{name = "Test", done = 0, total = 5}} end
 UIParent, UISpecialFrames, tinsert = CreateFrame("Frame"), {}, table.insert
+
+-- Skin selection does not override an illustrated design or custom arrow.
+local profile = QM.db.profile
+profile.arrow, profile.tracker, profile.guide = {}, {}, {}
+profile.theme = "teal"
+local sky = QM.UI.Horizon(UIParent, 40)
+assert(not sky.path)
+QM.Design:SelectSkin("astral")
+assert(QM.UI.IsAstral() and sky.path:match("Astral.*horizon$"))
+assert(QM.UI.Look("cardPad", 3) == 5)
+assert(QM.UI.Palette().bgDark[1] == QM.SKINS.astral.bgDark[1])
+assert(QM.ArrowTexture():match("Astral.*navarrow$"))
+profile.arrow.style = "classic"
+assert(not QM.ArrowTexture():find("Astral"))
+profile.arrow.style = nil
+for _, name in ipairs({
+    "accept", "arrival", "badge_collect", "badge_kill", "badge_use", "bearing",
+    "bookmark", "border", "brush", "card", "chapter_rule", "close",
+    "control", "days", "destination", "dial", "done", "flag",
+    "flare", "focus_off", "focus_on", "folio", "go", "grip",
+    "horizon", "info", "knob", "launcher", "level_ring", "logo",
+    "map_halo", "mark_axe", "mark_bag", "mark_gear", "marker_beam", "marker_flare",
+    "marker_ground", "marker_pin", "medal_ankh", "medal_anvil", "medal_apple", "medal_arrow",
+    "medal_ask", "medal_bang", "medal_book", "medal_coin", "medal_collect", "medal_crate",
+    "medal_crest", "medal_door", "medal_envelope", "medal_explore", "medal_flask", "medal_gavel",
+    "medal_horseshoe", "medal_kill", "medal_mug", "medal_ring", "medal_stone", "medal_sword",
+    "medal_use", "medal_wing", "minus", "navarrow", "navigate", "note",
+    "party", "pass", "pill", "play", "plus", "quest_area", "quest_ask",
+    "quest_bang", "quest_panel", "quests", "rebuild", "rested", "search",
+    "section_band", "seen", "selection", "settings", "skip", "sort",
+    "star", "starmap", "story", "svc_book", "switch_track", "time",
+    "turnin", "type_talk", "undo", "window_bg", "window_frame", "xp",
+    "xp_fill", "xp_trough", "zone",
+}) do
+    local path = QM.UI.Icon(name):gsub("\\", "/"):gsub("^Interface/AddOns/QuestMaster/", "")
+    assert(io.open(path .. ".tga", "rb")):close()
+end
+for _, id in ipairs(QM.Design.ORDER) do
+    profile.design = id
+    QM:ApplySkin("astral")
+    assert(not QM.UI.IsAstral() and not sky.path)
+    assert(QM.UI.Look("cardPad", 3) == (QM.Design:ActiveLook().cardPad or 3))
+    assert(QM.UI.Icon("logo") == QM.UI.ICONS.logo)
+end
+profile.design = "none"
+QM:ApplySkin("astral")
+assert(sky.path and QM.UI.IsAstral())
+QM.TrackerFrame = {IsProtected = function() return true end}
+InCombatLockdown = function() return true end
+QM.Design:SelectSkin("modern")
+assert(QM.activeSkin == "astral" and QM.Design.waiter)
+InCombatLockdown = function() return false end
+QM.TrackerFrame = nil
+local waiter = QM.Design.waiter
+waiter.scripts.OnEvent(waiter)
+assert(QM.activeSkin == "modern" and not sky.path and not QM.Design.waiter)
+assert(profile.theme == "teal" and QM.UI.Look("cardPad", 3) == 3)
+QM.Design:SelectSkin("astral")
+
+-- Build the real hub pages at minimum, default and expanded widths.
+function widget:GetStringWidth() return #tostring(self:GetText()) * 6 end
+profile.animations = false
+local card = QM.OptionsUI.Card(UIParent, -8, QM.L.SETTINGS)
+local enabled = false
+local function read() return enabled end
+local function write(v) enabled = v end
+local bottom = QM.OptionsUI.Toggle(card.content, -4, QM.L.SETTINGS, "", read, write)
+assert(bottom < -4)
+card:SetFolded(true)
+assert(not card.content:IsShown())
+card:SetFolded(false)
+assert(card.content:IsShown())
+local hub = QM.Hub:Show("stats")
+for _, width in ipairs({QM.Hub.MIN_W, QM.Hub.WIDTH, 1300}) do
+    hub:SetWidth(width)
+    QM.Hub:Show("stats")
+    assert(hub.pool.tile.used == 8)
+    assert(hub.pool.tile.list[1]:GetWidth() >= 150)
+    QM.Hub:Show("zones")
+    assert(not hub.pool.barrow.list[1].bar.fill:IsShown())
+    QM.Hub:Show("history")
+    assert(hub.sortPick:IsShown() and hub.searchBox:IsShown())
+    hub.sortPick.scripts.OnEnter(hub.sortPick)
+    hub.sortPick.scripts.OnLeave(hub.sortPick)
+end
+-- Exercise the diary layout and map controls without a live C_Map API.
+do
+    local diary = QM.Diary
+    local keys = {story = "g:", days = "d:", people = "p:", seen = "s:"}
+    QM.Diary = {
+        Tick = noop, NoteHolder = noop,
+        List = function(self)
+            local key = keys[self.chapter]
+            return {{key = key.."1", label = "First"}, {key = key.."2", label = "Second"}}
+        end,
+        Searched = function(self, list)
+            if self.search == "none" then return {} end
+            return self.search == "second" and {list[2]} or list
+        end,
+        PageFor = function(self, key)
+            return key and string.rep("Title ", 12) or "", "Details", {key or ""}, self.chapter == "story" and {} or nil
+        end,
+        Story = {},
+    }
+    loadModule("Modules/DiaryMap")
+    function QM.Diary.Story:DrawMap(map, sitting)
+        map.sitting = sitting
+        map:Show()
+        return true
+    end
+    for _, width in ipairs({780, 940, 1450}) do
+        hub:SetWidth(width)
+        for page, chapter in pairs(QM.Hub.DIARY_PAGES) do
+            hub.searchBox:SetText("")
+            QM.Hub:Show(page)
+            local d = hub.diaryCard
+            assert(d.banner:IsShown() and d.note:IsShown() and d.title:GetWidth() >= 260)
+            assert(d.tag:IsShown() == (chapter == "people" or chapter == "seen"))
+            assert(d.map:IsShown() == (chapter == "story"))
+            if d.map:IsShown() then
+                assert(d.map:GetParent() == d.body and d.body:GetHeight() > d.map.mapH)
+                assert(d.map.mapH < hub:GetHeight() - 230)
+                d.map.view = nil
+                d.map.zoomIn.scripts.OnClick()
+                assert(d.map.view.zoom == 1.4)
+                d.map.zoomOut.scripts.OnClick()
+                assert(math.abs(d.map.view.zoom - 1) < 0.001)
+            end
+            d.scroll.range = 100
+            d.scroll:SetVerticalScroll(50)
+            hub.searchBox:SetText("second")
+            QM.Hub:Refresh()
+            assert(d.shownKey == keys[chapter].."2" and d.scroll:GetVerticalScroll() == 0)
+            d.scroll:SetVerticalScroll(12)
+            QM.Hub:Refresh()
+            assert(d.scroll:GetVerticalScroll() == 12)
+            hub.searchBox:SetText("none")
+            QM.Hub:Refresh()
+            assert(not d.shownKey and not d.note:IsShown() and not d.tag:IsShown())
+        end
+    end
+    QM:ApplySkin("modern")
+    hub = QM.Hub.frame
+    hub.searchBox:SetText("")
+    QM.Hub:Show("people")
+    assert(not hub.diaryCard.banner:IsShown() and not hub.trim:IsShown())
+    QM:ApplySkin("astral")
+    hub = QM.Hub.frame
+    QM.Hub:Refresh()
+    assert(hub.diaryCard.banner:IsShown() and hub.trim:IsShown())
+    QM.Diary = diary
+end
+hub:Hide()
 
 QM:InitializeDashboard()
 local view = QM.DashboardFrame
@@ -161,4 +340,343 @@ QM:UpdateETA(10, 0, 90)
 assert(arrow.eta:GetText():find(QM.L.MOVE_TO_CALCULATE, 1, true))
 QM:ResetETATracking()
 assert(arrow.eta:GetText() == "" and not arrow.etaData)
+-- Expanded Astral panel with the XP bar and current level time already visible.
+do
+    local rate = 0
+    function UnitXPMax() return 23200 end
+    function UnitXP() return 21894 end
+    local stats = {
+        GetStatsSummary = function() return {} end,
+        GetXPPerHour = function() return rate end,
+        GetCurrentLevelTime = function() return 19080 end,
+        GetAverageLevelTime = function() end,
+        FormatLevelTime = function() return "5h 18m" end,
+        FormatPlayTime = function() return "21s" end,
+        FormatTimeToLevel = function() return "12m" end,
+        ReadyTurnIns = function() return 7, 2400 end,
+        LogQuestXP = function() return 3200 end,
+    }
+    local chips = {{stat = "level", text = "5h 18m", short = "5h 18m"}}
+    local rows = QM.InfoPanelRows(stats, chips, false, true)
+    assert(#rows == 3 and rows[1][1] == QM.L.SESSION_XP and rows[2][2] == "21s")
+    assert(#QM.InfoPanelRows(stats) == 9) -- full stage and legacy data
+    assert(#QM.InfoPanelRows(stats, {}, false, false) == 7) -- no bar or chips
+    rate = 6000
+    chips[2] = {stat = "rate"}
+    assert(#QM.InfoPanelRows(stats, chips, false, true) == 3)
+    rows = QM.InfoPanelRows(stats, chips, true, true)
+    assert(#rows == 4 and rows[1][2] == "12m") -- short chip omits the ETA
+end
+-- Real German labels at three widths. A resize must also restore hidden text.
+do
+    loadModule("Modules/Guide")
+    loadModule("Modules/TrackerStage")
+    local parent = CreateFrame("Frame")
+    local block = {headerHit = CreateFrame("Button"), filters = {}}
+    for i = 1, 3 do
+        local chip = CreateFrame("Button")
+        chip:SetWidth(90)
+        block.filters[i] = chip
+    end
+    local function layout(w)
+        return QM.Guide.LayoutFilters(block, w, 110, 0, 24, 18, 30)
+    end
+    assert(layout(480) == 30 and block.headerHit:GetWidth() == 188)
+    assert(layout(340) == 52)
+    assert(layout(230) == 74)
+    local guide = QM.Guide
+    QM.Guide = {
+        CountSkipped = function() return 0 end,
+        CurrentStep = function() return {} end,
+        ShowsNotHere = function() return true end,
+    }
+    local actions = QM.Stage.MakeActionRow(parent)
+    actions.alwaysBack = true
+    for _, width in ipairs({640, 300, 220, 640}) do
+        parent:SetWidth(width)
+        QM.Stage.RefreshActionRow(actions, 12)
+        assert(actions.frame:GetWidth() <= width - 8)
+        assert((actions.buttons[1].text:GetText() ~= "") == (width >= 300))
+        assert((actions.buttons[2].text:GetText() ~= "") == (width == 640))
+    end
+    QM.Guide = guide
+end
+-- Only changed data should play a flare. Recycled cards must be able to
+-- cancel it, and the next event must reuse the texture and group.
+do
+    local owner = CreateFrame("Frame")
+    local anchor = owner:CreateTexture()
+    local calls = 0
+    local function group()
+        calls = calls + 1
+        local g = CreateFrame("AnimationGroup")
+        function g:CreateAnimation(kind) return CreateFrame(kind) end
+        function g:Stop() if self.scripts.OnStop then self.scripts.OnStop() end end
+        function g:Play() self.played = (self.played or 0) + 1 end
+        return g
+    end
+    widget.CreateAnimationGroup = group
+    profile.animations = false
+    QM.UI.AstralFlare(owner, anchor)
+    assert(not owner.astralLight)
+    profile.animations = true
+    QM.UI.AstralFlare(owner, anchor)
+    local light = owner.astralLight
+    assert(light:IsShown() and light.path:match("Astral.*flare$"))
+    local motion = light.qmMotion.flare
+    motion.scripts.OnFinished()
+    assert(not light:IsShown())
+    QM.UI.AstralFlare(owner, anchor)
+    assert(calls == 1 and motion.played == 2 and light:IsShown())
+    QM.UI.AstralFlare(owner, nil)
+    assert(not light:IsShown())
+    QM.UI.AstralFlare(owner, anchor)
+    profile.animations = false
+    QM.UI.AstralFlare(owner, anchor)
+    assert(not light:IsShown() and motion.played == 3)
+    local knob = CreateFrame("Frame")
+    profile.animations = true
+    QM.UI.SlideSwitch(knob, 22)
+    local first = knob.switchMotion
+    QM.UI.SlideSwitch(knob, -22)
+    assert(first ~= knob.switchMotion)
+    QM.UI.SlideSwitch(knob, 22)
+    assert(first == knob.switchMotion and first.played == 2)
+    profile.animations = false
+    QM.UI.SlideSwitch(knob, -22)
+    assert(first.played == 2)
+    widget.CreateAnimationGroup = nil
+    QM.UI.AstralFlare(CreateFrame("Frame"), anchor)
+    QM:ApplySkin("modern")
+    assert(QM.UI.Art("quest_panel") == QM.UI.Icon("card") and not QM.UI.Icon("flare"))
+    QM:ApplySkin("astral")
+    assert(QM.UI.Art("destination"):match("Astral.*destination$"))
+end
+-- Navigation transitions and live compass rotation, without game map data.
+do
+    function widget:SetRotation(angle) self.angle = angle end
+    profile.arrow.style, profile.arrow.enabled, profile.enabled = "modern", true, true
+    C_Timer = {After = noop}
+    QM:InitializeArrow()
+    arrow = QM.ArrowFrame
+    QM:UpdateArrowSettings()
+    assert(arrow.astral and arrow.dial:IsShown() and arrow.checkmark.path:match("arrival$"))
+    QM.currentWaypoint = {mapId = 1, x = 0.4, y = 0.5, description = "Westfall"}
+    function GetPlayerFacing() return 0.2 end
+    QM:DrawArrow(0.1)
+    QM:AnimateArrow(0.1)
+    assert(arrow.bearing:IsShown() and arrow.bearing.angle == arrow.arrow.angle)
+    assert(math.abs(arrow.arrow.angle - 0.8) < 0.001)
+    QM.HBD.distance = 4
+    QM:DrawArrow(0.1)
+    assert(arrow.checkmark:IsShown() and not arrow.bearing:IsShown())
+    QM.HBD.invalid = true
+    QM:DrawArrow(0.1)
+    assert(not arrow.checkmark:IsShown() and not arrow.arrow:IsShown())
+    QM.HBD.invalid, QM.HBD.distance = false, 100
+    profile.arrow.style = "classic"
+    QM:UpdateArrowSettings()
+    QM:DrawArrow(0.1)
+    assert(not arrow.dial:IsShown() and not arrow.bearing:IsShown() and arrow.arrow:IsShown())
+    QM.currentWaypoint = nil
+end
+
+-- Reuse minimap pins across objective types and user-selected styles.
+do
+    QM.HBDPins = {RemoveMinimapIcon = noop, RemoveWorldMapIcon = noop}
+    loadModule("Modules/MapPins")
+    profile.map = {enableMinimap = true, minimapAvailable = false}
+    local pin = QM:GetMinimapPin()
+    QM:PaintMiniObjective(pin, 42, "item")
+    assert(pin.icon.path:match("Astral.*medal_collect$") and pin.ring:IsShown())
+    QM:ReleaseMinimapPin(pin)
+    assert(QM:GetMinimapPin() == pin and not pin.ring:IsShown())
+    profile.map.symbolStyle = "drawn"
+    QM:PaintMiniObjective(pin, 42, "monster")
+    assert(pin.icon.path:match("Astral.*mark_axe$") and not pin.ring:IsShown())
+    profile.map.symbolStyle = "wow"
+    QM:PaintMiniObjective(pin, 42, "kill")
+    assert(pin.icon.path:match("Skull$") and not pin.ring:IsShown())
+    profile.map.markStyle = "disc"
+    QM:PaintMiniObjective(pin, 42, "item")
+    assert(pin.icon.path:match("disc_loot$"))
+    QM:ReleaseMinimapPin(pin)
+    profile.map.markStyle, profile.map.symbolStyle = "auto", "medal"
+    function wipe(t) for k in pairs(t) do t[k] = nil end end
+    function QM:MapQuests() return {[42] = {objectives = {{type="item"}, {type="kill"}}}} end
+    function QM:GetQuestObjectiveLocationsFixed()
+        return {{{x=0.1,y=0.1,mapId=1}}, {{x=0.2,y=0.1,mapId=1}}}
+    end
+    function QM:GetDistanceToPoint() return 100 end
+    function QM:PlaceWithinMapFilter() return true end
+    local drawn = {}
+    function QM:PlaceMinimapPin(_, p) drawn[#drawn + 1] = p end
+    function widget:CreateAnimationGroup()
+        local g = CreateFrame("AnimationGroup")
+        function g:CreateAnimation(kind) return CreateFrame(kind) end
+        function g:IsPlaying() return self.playing end
+        function g:Play() self.playing = true end
+        function g:Stop() self.playing = false end
+        return g
+    end
+    profile.animations = true
+    QM.currentWaypoint = {questId = 42, objectiveIndex = 2}
+    QM:UpdateMinimapPins()
+    assert(#drawn == 2 and not drawn[1].focusHalo and drawn[2].focusHalo:IsShown())
+    QM.currentWaypoint.objectiveIndex = 1
+    QM:RefreshMinimapFocus()
+    assert(drawn[1].focusHalo:IsShown() and not drawn[2].focusHalo:IsShown())
+    profile.animations = false
+    QM:RefreshMapMotion()
+    assert(not drawn[1].focusHalo:IsShown())
+    assert(not drawn[2].focusHalo:IsShown())
+    local world = QM:GetWorldMapPin()
+    assert(world.glow.path:match("Astral.*map_halo$"))
+    QM:ReleaseWorldMapPin(world)
+    QM:ClearMinimapPins()
+end
+do
+    loadModule("Modules/WorldMarker")
+    local m = QM.WorldMarker:CreateMarker()
+    assert(m.beamArt.path:match("Astral.*marker_beam$") and m.flareArt.path:match("Astral.*marker_flare$"))
+    assert(m.labelBg.path:match("Astral.*destination$"))
+    QM:ApplySkin("modern")
+    QM:RefreshWorldMarkerTheme()
+    assert(m.labelBg.path == QM.UI.Icon("card") and m.labelBg.color[4] == 0.55)
+    QM:ApplySkin("astral")
+    local button = CreateFrame("Button")
+    button.icon = button:CreateTexture()
+    QM.LDB = {NewDataObject = function(_, _, data) return data end}
+    QM.LDBIcon = {
+        Register = function(_, _, data) button.data = data end,
+        GetMinimapButton = function() return button end,
+    }
+    loadModule("Modules/MinimapButton")
+    QM:InitializeMinimapButton()
+    assert(button.data.icon:match("Astral.*launcher$"))
+    QM:ApplySkin("modern")
+    assert(button.data.icon == QM.UI.Icon("logo"))
+end
+-- Render the tracker and guide together using the same profile that had
+-- its old statistics open. Track both scroll edges through relayouts.
+do
+    function widget:SetPoint(point, target, edge, x, y)
+        self.points = self.points or {}
+        self.points[point] = {target, edge, x, y}
+    end
+    function widget:ClearAllPoints() self.points = {} end
+    widget.GetLeft, widget.GetTop = noop, noop
+    QM.GetHeaderFont = QM.GetFont
+    QM:ApplySkin("astral")
+    profile.animations = false
+    profile.tracker = {width = 560, height = 680, fontSize = 14, infoExpanded = true, sessionStats = true}
+    profile.guide = {enabled = true}
+    local guide = QM.Guide
+    function guide:DisplayLines()
+        return {
+            {kind = "stop", title = "Meister Mathias Shaw", right = "185 m", icon = "stop"},
+            {kind = "action", title = "Die Bruderschaft der Defias", level = 18},
+            {kind = "next", title = "Kopf von Bazil Thredd"},
+            {kind = "next", title = "Lesezeichen"},
+            {kind = "unplaced", text = "+16"},
+            {kind = "party", text = "Party"},
+        }, 1, 12
+    end
+    function guide:CurrentStep() return {} end
+    function guide:CountSkipped() return 0 end
+    function guide.ShowsNotHere() return true end
+    local parent = CreateFrame("Frame")
+    parent:SetWidth(560)
+    function UnitLevel() return 20 end
+    local height = guide:RenderInTracker(parent, 0)
+    local block = guide.trackerBlock
+    assert(height < 150 and block.hero.path:match("Astral.*pass$"))
+    assert(block.preview:IsShown() and block.preview.label:GetText():find("Bazil"))
+    assert(block.rows[3].kind == "party" and block.actions.frame.points.RIGHT)
+    local update = QM.UpdateTracker
+    QM.UpdateTracker = function() guide:RenderInTracker(parent, 0) end
+    block.preview.scripts.OnClick(block.preview)
+    assert(block:GetHeight() > height and block.rows[3].kind == "next")
+    assert(block.rows[6].kind == "party")
+    parent:SetWidth(200)
+    block.preview.scripts.OnClick(block.preview)
+    assert(not block.rows[4]:IsShown() and block.actions.frame.points.TOP)
+    assert(block.actions.frame:GetWidth() < 190)
+    parent:SetWidth(560)
+    guide:RenderInTracker(parent, 0)
+    assert(block.actions.frame.points.RIGHT and block.rows[1].points.TOPRIGHT[1] < -80)
+    QM.UpdateTracker = update
+
+    loadModule("Modules/TrackerRails")
+    QM.UpdateTrackerVisibility = noop
+    local xp = {xp = 21894, max = 23200, level = 20, ready = 2400, rested = 0, levelUp = true}
+    function QM:InfoBarXP() return xp end
+    function QM:LogQuestXP() return 2400 end
+    function QM:InfoBarChips() return {{text = "Trainer", warn = true}, {text = "5h"}} end
+    function QM:InfoPanelRows() return {{"XP", "0"}} end
+    QM:InitializeTracker()
+    QM:UpdateTrackerLayout()
+    local f = QM.TrackerFrame
+    local info, scroll = f.infoBar, f.scrollFrame
+    assert(f.header.moreBtn:IsShown() and not f.header.turnInBtn:IsShown())
+    local function inMenu(label)
+        for _, item in ipairs(QM.Rails:MenuItems()) do
+            if item.text == label then return true end
+        end
+    end
+    assert(inMenu(QM.L.RAIL_TURNIN))
+    QM:UpdateTrackerLayout(180)
+    assert(inMenu(QM.L.RAIL_VIEW) and f.header.moreBtn:IsShown())
+    QM:UpdateTrackerLayout(560)
+    assert(f.header.sortBtn:IsShown() and not inMenu(QM.L.RAIL_VIEW))
+    assert(info.docked and not info.detailsVisible and info.barFill:GetHeight() == 4)
+    assert(scroll.points.TOPLEFT[1] == f.body and scroll.points.BOTTOMRIGHT[1] == info)
+    assert(info.chips[1].hit:IsShown() and not info.chips[2])
+    info.toggle.scripts.OnClick()
+    assert(info.detailsVisible and info.chips[2].hit:IsShown())
+    assert(profile.tracker.infoExpanded)
+    profile.guide.actionBar = "foot"
+    QM.Stage:PlainBar()
+    assert(info.points.BOTTOMLEFT[1] == QM.Stage.bar and scroll.points.BOTTOMRIGHT[1] == info)
+    xp = nil
+    QM:UpdateInfoBar()
+    assert(not info.barFill:IsShown() and info.toggle:IsShown())
+    info.toggle.scripts.OnClick()
+    assert(not info.detailsVisible and profile.tracker.infoExpanded)
+    profile.tracker.sessionStats = false
+    QM.InfoBarChips = function() return {} end
+    QM:UpdateInfoBar()
+    assert(not info:IsShown() and scroll.points.BOTTOMRIGHT[1] == QM.Stage.bar)
+    profile.guide.actionBar = "guide"
+    QM.Stage:PlainBar()
+    assert(scroll.points.BOTTOMRIGHT[1] == f.body)
+    profile.tracker.enabled = true
+    profile.tracker.showQuestLevel = true
+    profile.tracker.groupByZone = true
+    profile.tracker.showDistance = false
+    profile.questTimer = {}
+    QM.currentWaypoint = {questId = 42}
+    local quest = {id = 42, zone = "Westfall", title = "Die Volksmiliz", level = 14, objectives = {}}
+    local other = {id = 43, zone = "Sturmwind", level = 15, title = "Ein bescheidener Anfang",
+        objectives = {{current = 2, required = 15, text = "Items"}}}
+    QM.activeQuests = {[42] = quest, [43] = other}
+    function QM:GetIncompleteQuests() return {quest, other} end
+    function QM:GetCompletedQuests() return {} end
+    function geterrorhandler() return error end
+    function widget:IsProtected() return false end
+    QM:UpdateTracker()
+    local rows = QM:TrackerQuestRows()
+    assert(#rows == 2 and rows[2].card.progress.short)
+    local card = rows[1].card
+    assert(card.tracked and card.strip:IsShown() and not card.outline.shown)
+    QM.currentWaypoint = nil
+    QM:UpdateTracker()
+    assert(not rows[2].card.progress:IsShown())
+    assert(not card.tracked and not card.strip:IsShown() and card.surface.color[4] == 0)
+    QM:ApplySkin("modern")
+    QM:UpdateInfoBar()
+    QM:UpdateTracker()
+    assert(not info.docked and card.strip:IsShown() and not block.preview:IsShown())
+    assert(block.heroSlice.shown and card.surface.path == QM.UI.Art("quest_panel"))
+end
 print("UI regression checks passed")

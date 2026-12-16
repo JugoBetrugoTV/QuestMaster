@@ -120,6 +120,7 @@ local DANGER_COLORS = {
 -- ============================================================================
 
 function QM:InitializeMapPins()
+    self.mapPinsReady = true
     worldMapPinPool = {}
     minimapPinPool = {}
     areaBlobPool = {}
@@ -137,6 +138,11 @@ function QM:InitializeMapPins()
         self.minimapTargetHooked = true
         local function TargetChanged()
             local questId = QM.currentWaypoint and QM.currentWaypoint.questId
+            local objective = QM.currentWaypoint and QM.currentWaypoint.objectiveIndex
+            if questId == QM.lastMinimapTarget and objective ~= QM.lastMinimapObjective then
+                QM:RefreshMinimapFocus()
+            end
+            QM.lastMinimapObjective = objective
             if questId ~= QM.lastMinimapTarget then
                 QM.lastMinimapTarget = questId
                 if QM.UpdateMinimapPins then pcall(QM.UpdateMinimapPins, QM) end
@@ -221,7 +227,7 @@ function QM:CreateAreaBlob()
     -- Main area texture - circular gradient blob
     frame.texture = frame:CreateTexture(nil, "BACKGROUND")
     frame.texture:SetAllPoints()
-    frame.texture:SetTexture("Interface\\AddOns\\QuestMaster\\Textures\\QuestArea")
+    frame.texture:SetTexture(QM.UI.Icon("quest_area") or "Interface\\AddOns\\QuestMaster\\Textures\\QuestArea")
     frame.texture:SetBlendMode("ADD")
 
     -- Fallback if custom texture doesn't exist
@@ -233,7 +239,7 @@ function QM:CreateAreaBlob()
     frame.glow = frame:CreateTexture(nil, "ARTWORK")
     frame.glow:SetPoint("CENTER")
     frame.glow:SetSize(AREA_BLOB_BASE_SIZE + 20, AREA_BLOB_BASE_SIZE + 20)
-    frame.glow:SetTexture("Interface\\GLUES\\Models\\UI_MainMenu_Cataclysm\\Circle")
+    frame.glow:SetTexture(QM.UI.Icon("map_halo") or "Interface\\GLUES\\Models\\UI_MainMenu_Cataclysm\\Circle")
     frame.glow:SetBlendMode("ADD")
     frame.glow:SetAlpha(0.15)
 
@@ -717,7 +723,7 @@ function QM:CreateWorldMapPin()
     frame.glow = frame:CreateTexture(nil, "OVERLAY")
     frame.glow:SetSize(frame:GetWidth() + 12, frame:GetHeight() + 12)
     frame.glow:SetPoint("CENTER")
-    frame.glow:SetTexture("Interface\\GLUES\\MODELS\\UI_MainMenu\\swordglow")
+    frame.glow:SetTexture(QM.UI.Icon("map_halo") or "Interface\\GLUES\\MODELS\\UI_MainMenu\\swordglow")
     frame.glow:SetBlendMode("ADD")
     frame.glow:SetAlpha(0)
 
@@ -750,6 +756,7 @@ function QM:CreateWorldMapPin()
     frame:SetScript("OnEnter", function(self, tooltip)
         if type(tooltip) ~= "table" then tooltip = GameTooltip end
         self.glow:SetAlpha(0.6)
+        if QM.UI.IsAstral() then QM.UI.Pop(self.icon, 1.18) end
         if self.pinData then
             tooltip:SetOwner(self, "ANCHOR_RIGHT")
 
@@ -812,9 +819,9 @@ function QM:CreateWorldMapPin()
         if self.pinData and button == "LeftButton" and QM:PinTomTom(self.pinData) then return end
         if self.pinData and button == "LeftButton" then
             -- A new waypoint: the arrow blends in again
-            if QM:PinClick(self.pinData) == "waypoint" and QM.ArrowFrame and UIFrameFadeIn then
+            if QM:PinClick(self.pinData) == "waypoint" and QM.ArrowFrame and UIFrameFadeIn and QM.UI.AnimationsOn() then
                 QM.ArrowFrame:SetAlpha(0)
-                UIFrameFadeIn(QM.ArrowFrame, 0.3, 0, 1)
+                UIFrameFadeIn(QM.ArrowFrame, 0.3, 0, QM.db.profile.arrow.alpha or 1)
             end
         end
     end)
@@ -837,6 +844,7 @@ function QM:CreateMinimapPin()
     frame.icon:SetAllPoints()
 
     frame:SetScript("OnEnter", function(self)
+        if QM.UI.IsAstral() then QM.UI.Pop(self.icon, 1.2) end
         if self.pinData then
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             if self.pinData.pinType == "available" and self.pinData.questId then
@@ -939,7 +947,7 @@ function QM:MinimapGlow(pin, questId)
     end
     if not pin.qmGlow then
         pin.qmGlow = pin:CreateTexture(nil, "BACKGROUND")
-        pin.qmGlow:SetTexture("Interface\\GLUES\\MODELS\\UI_MainMenu\\swordglow")
+        pin.qmGlow:SetTexture(QM.UI.Icon("map_halo") or "Interface\\GLUES\\MODELS\\UI_MainMenu\\swordglow")
         pin.qmGlow:SetBlendMode("ADD")
         pin.qmGlow:SetPoint("CENTER")
     end
@@ -966,6 +974,10 @@ end
 
 function QM:ReleaseMinimapPin(pin)
     GiveBack(minimapPinPool, pin)
+    if pin.ring then pin.ring:Hide() end
+    if pin.focusHalo then QM.UI.StopRipple(pin.focusHalo) end
+    if pin.icon.SetDesaturated then pin.icon:SetDesaturated(false) end
+    pin.icon:SetTexCoord(0, 1, 0, 1)
     pin:Hide()
     pin.pinData = nil
     pin.qmHover = nil
@@ -2147,7 +2159,7 @@ function QM:AddQuestAreaBlobs(currentMapId, scale, alpha)
                                     blob:SetAlpha(alpha)
 
                                     -- Start pulsing animation (only if not already playing)
-                                    if blob.animGroup and not blob.animGroup:IsPlaying() then
+                                    if QM.UI.AnimationsOn() and blob.animGroup and not blob.animGroup:IsPlaying() then
                                         blob.animGroup:Play()
                                     end
 
@@ -3129,7 +3141,7 @@ function QM:AddTurnInPinForQuest(questId, quest, currentMapId, scale, alpha)
                 blob:SetSize(60, 60)
                 blob:SetScale(scale)
                 blob:SetAlpha(alpha)
-                blob.animGroup:Play()
+                if QM.UI.AnimationsOn() then blob.animGroup:Play() end
 
                 if HBDPins then
                     HBDPins:AddWorldMapIconMap("QuestMasterArea", blob, loc.mapId, loc.x, loc.y, 1)
@@ -4108,6 +4120,66 @@ end
 -- Minimap Pins
 -- ============================================================================
 
+-- Match the world map while respecting explicit game and disc styles.
+function QM:PaintMiniObjective(pin, questId, kind)
+    local disc = self:MarkStyle() == "disc"
+    local style = self:SymbolStyle()
+    local astral = self.UI.IsAstral() and style ~= "wow"
+    local art = (disc or astral) and self:ObjectiveMarkArt(kind)
+    if art then
+        local r, g, b = self:QuestMarkColor(questId)
+        if not disc and style == "medal" then
+            local size = MINIMAP_PIN_SIZE + 5
+            pin:SetSize(size, size)
+            ShowMedal(pin, art, self:MedalArt("medal_ring"), r, g, b, false, size)
+        else
+            ShowOwnSymbol(pin, art, r, g, b, 1)
+        end
+    elseif kind == "monster" or kind == "kill" then
+        ShowGameSymbol(pin, ICON_OBJECTIVE_SKULL)
+        pin.icon:SetVertexColor(1, 0.3, 0.3, 1)
+    else
+        ShowGameSymbol(pin, ICON_OBJECTIVE_DOT)
+        pin.icon:SetVertexColor(1, 1, 0, 1)
+    end
+end
+
+-- Keep animation cost independent of the number of nearby spawns.
+function QM:RefreshMapMotion()
+    local moving = self.UI.AnimationsOn()
+    for _, blob in ipairs(activeAreaBlobs) do
+        if not moving then blob.animGroup:Stop()
+        elseif not blob.animGroup:IsPlaying() then blob.animGroup:Play() end
+    end
+    self:RefreshMinimapFocus()
+end
+
+function QM:RefreshMinimapFocus()
+    local wp = self.currentWaypoint
+    local target = wp and wp.questId
+    if not self.UI.AnimationsOn() or not self.UI.IsAstral() or self:SymbolStyle() == "wow" then target = nil end
+    local best
+    for _, pin in ipairs(activeMinimapPins) do
+        local data = pin.pinData
+        if target and data and data.questId == target and not data.pinType then
+            if not best or (wp.objectiveIndex and data.objectiveIndex == wp.objectiveIndex) then best = pin end
+        end
+        if pin.focusHalo then self.UI.StopRipple(pin.focusHalo) end
+    end
+    if not best then return end
+    if not best.focusHalo then
+        best.focusHalo = best:CreateTexture(nil, "BACKGROUND", nil, -1)
+        best.focusHalo:SetPoint("CENTER")
+        best.focusHalo:SetBlendMode("ADD")
+        best.focusHalo:Hide()
+    end
+    local size = best:GetWidth() * 1.15
+    best.focusHalo:SetSize(size, size)
+    best.focusHalo:SetTexture(self.UI.Icon("map_halo"))
+    best.focusHalo:SetVertexColor(self.UI.Accent())
+    self.UI.Ripple(best.focusHalo)
+end
+
 function QM:UpdateMinimapPins()
     -- Services close by (Townsfolk.lua) follow the same minimap switch
     if QM.Townsfolk then QM.Townsfolk:UpdateMinimap() end
@@ -4160,19 +4232,7 @@ function QM:UpdateMinimapPins()
                                 description = objective.text,
                             }
 
-                            -- 2.94.0: pfQuest's discs chosen - on the minimap too, in the quest's colour
-                            local disc = self:MarkStyle() == "disc" and self:ObjectiveMarkArt(objective.type or "")
-                            if disc then
-                                pin.icon:SetTexture(disc)
-                                pin.icon:SetTexCoord(0, 1, 0, 1)
-                                pin.icon:SetVertexColor(self:QuestMarkColor(questId))
-                            elseif objective.type == "monster" or objective.type == "kill" then
-                                pin.icon:SetTexture(ICON_OBJECTIVE_SKULL)
-                                pin.icon:SetVertexColor(1, 0.3, 0.3, 1)
-                            else
-                                pin.icon:SetTexture(ICON_OBJECTIVE_DOT)
-                                pin.icon:SetVertexColor(1, 1, 0, 1)
-                            end
+                            self:PaintMiniObjective(pin, questId, objective.type or "")
                             -- Settings > Map: the glow behind it on the minimap too (alwaysGlowMinimap)
                             QM:MinimapGlow(pin, QM.db.profile.map.markGlowMinimap and questId)
 
@@ -4234,6 +4294,7 @@ function QM:UpdateMinimapPins()
     -- The patrols of the quests' creatures, dotted
     pcall(self.UpdatePatrolMinimap, self)
     if self.hoverMarks then self:LightHoverMarks("minimap") end     -- 3.29.0
+    self:RefreshMinimapFocus()
 end
 
 -- ============================================================================
@@ -4455,6 +4516,24 @@ end
 function QM:ClearAllMapPins()
     self:ClearWorldMapPins()
     self:ClearMinimapPins()
+end
+
+-- Refresh pooled artwork even when the map is closed. The minimap is
+-- independent of the lazy world-map redraw.
+function QM:RefreshMapTheme()
+    if not self.mapPinsReady then return end
+    local halo = self.UI.Icon("map_halo")
+    local glow = halo or "Interface\\GLUES\\MODELS\\UI_MainMenu\\swordglow"
+    for _, pin in ipairs(worldMapPinPool) do pin.glow:SetTexture(glow) end
+    for _, pin in ipairs(minimapPinPool) do
+        if pin.qmGlow then pin.qmGlow:SetTexture(glow) end
+    end
+    for _, blob in ipairs(areaBlobPool) do
+        blob.texture:SetTexture(self.UI.Icon("quest_area") or "Interface\\AddOns\\QuestMaster\\Textures\\QuestArea")
+        blob.glow:SetTexture(halo or "Interface\\GLUES\\Models\\UI_MainMenu_Cataclysm\\Circle")
+    end
+    if WorldMapFrame and WorldMapFrame:IsShown() then self:UpdateWorldMapPins() end
+    self:UpdateMinimapPins()
 end
 
 function QM:UpdateMapPinSettings()

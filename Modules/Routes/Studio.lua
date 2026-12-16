@@ -1174,6 +1174,7 @@ local function BuildFrame()
     frame:Hide()
     if UISpecialFrames then table.insert(UISpecialFrames, "QuestMasterRouteStudio") end
 
+    QM.UI.Horizon(frame, 38, 0.45)
     frame.title = frame:CreateFontString(nil, "OVERLAY")
     frame.title:SetFont(QM:GetHeaderFont(), FONT_SIZES.large, "")
     frame.title:SetPoint("TOPLEFT", PAD + 2, -PAD)

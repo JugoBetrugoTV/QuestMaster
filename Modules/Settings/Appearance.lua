@@ -51,10 +51,9 @@ function QM:CreateAppearanceTab(content)
     cy = -4
     cy = CreateDropdown(card.content, cy, L["SKIN"],
         QM:SkinChoices(),
-        function() return QM.db.profile.skin or "modern" end,
+        function() return QM.db.profile.skin or QM.DEFAULT_SKIN end,
         function(v)
-            QM.db.profile.skin = v
-            if QM.ApplySkin then QM:ApplySkin(v) end
+            QM.Design:SelectSkin(v)
             print(L["MSG_PREFIX"] .. " " .. L["SKIN_RELOAD"])
         end)
     cy = CreateDropdown(card.content, cy, L["COLOR_THEME"],
@@ -85,7 +84,7 @@ function QM:CreateAppearanceTab(content)
     -- the tracker's is on its own card below). At once, no reload.
     cy = CreateSlider(card.content, cy, L["WINDOW_OPACITY"], (QM.UI and QM.UI.WINDOW_ALPHA_MIN) or 0.2, 1, 0.05,
         -- (none chosen: the glass the windows have, about 55% - 2.79.8)
-        function() return tonumber(QM.db.profile.windowAlpha) or (QM.UI and QM.UI.WINDOW_GLASS) or 0.55 end,
+        function() return tonumber(QM.db.profile.windowAlpha) or (QM.UI.IsAstral() and 0.97 or QM.UI.WINDOW_GLASS) end,
         function(v)
             QM.db.profile.windowAlpha = v
             if QM.UI and QM.UI.ApplyWindowAlpha then QM.UI.ApplyWindowAlpha() end
@@ -141,7 +140,11 @@ function QM:CreateAppearanceTab(content)
         function(v) T.showBorder = v; Refresh() end)
     cy = CreateToggle(card.content, cy, L["ANIMATIONS"], L["ANIMATIONS_DESC"],
         function() return QM.db.profile.animations ~= false end,
-        function(v) QM.db.profile.animations = v; Refresh() end)
+        function(v)
+            QM.db.profile.animations = v
+            if QM.RefreshMapMotion then QM:RefreshMapMotion() end
+            Refresh()
+        end)
     -- Which layer the window is on: behind the game's own windows rather than over them
     cy = CreateDropdown(card.content, cy, L["TRACKER_LAYER"],
         {{value = "background", text = L["LAYER_BACKGROUND"]}, {value = "low", text = L["LAYER_LOW"]},

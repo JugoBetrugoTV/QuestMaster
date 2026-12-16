@@ -35,7 +35,7 @@ local BASE = {
 
 -- ----------------------------------------------------------------------------
 -- Read-only defaults. Palette copies these before applying a skin.
-for key, color in pairs(QM.SKINS.modern) do BASE[key] = color end
+for key, color in pairs(QM.SKINS[QM.DEFAULT_SKIN]) do BASE[key] = color end
 
 -- QuestMaster's own icons
 -- ----------------------------------------------------------------------------
@@ -64,6 +64,7 @@ QM.UI.ICON_NAMES = {
     -- The marks of a quest objective on the world map: an axe (kill), a bag
     -- (collect), a gear (the rest); white with a dark outline, tinted per quest
     "mark_axe", "mark_bag", "mark_gear",
+    "disc_slay", "disc_loot", "disc_object",
     -- On those marks: a crown for an elite creature, a sparkle for a rare one (2.61.0)
     "mark_elite", "mark_rare",
     -- Controls of QuestMaster's own instead of the game's (2.62.0)
@@ -88,14 +89,73 @@ QM.UI.ICON_NAMES = {
 QM.UI.ICONS = {}
 for _, name in ipairs(QM.UI.ICON_NAMES) do QM.UI.ICONS[name] = ICON_DIR .. name end
 
--- The path of an icon by name (nil for an unknown name)
+-- Astral is the base skin. An explicitly selected illustrated design owns
+-- its own silhouette, symbols and tracker spacing.
+local astralDir = "Interface\\AddOns\\QuestMaster\\Media\\Astral\\"
+local astralArt = {}
+for _, name in ipairs({
+    "accept", "arrival", "badge_collect", "badge_kill", "badge_use", "bearing",
+    "bookmark", "border", "brush", "card", "chapter_rule", "close",
+    "control", "days", "destination", "dial", "done", "flag",
+    "flare", "focus_off", "focus_on", "folio", "go", "grip",
+    "horizon", "info", "knob", "launcher", "level_ring", "logo",
+    "map_halo", "mark_axe", "mark_bag", "mark_gear", "marker_beam", "marker_flare",
+    "marker_ground", "marker_pin", "medal_ankh", "medal_anvil", "medal_apple", "medal_arrow",
+    "medal_ask", "medal_bang", "medal_book", "medal_coin", "medal_collect", "medal_crate",
+    "medal_crest", "medal_door", "medal_envelope", "medal_explore", "medal_flask", "medal_gavel",
+    "medal_horseshoe", "medal_kill", "medal_mug", "medal_ring", "medal_stone", "medal_sword",
+    "medal_use", "medal_wing", "minus", "navarrow", "navigate", "note",
+    "party", "pass", "pill", "play", "plus", "quest_area", "quest_ask",
+    "quest_bang", "quest_panel", "quests", "rebuild", "rested", "search",
+    "section_band", "seen", "selection", "settings", "skip", "sort",
+    "star", "starmap", "story", "svc_book", "switch_track", "time",
+    "turnin", "type_talk", "undo", "window_bg", "window_frame", "xp",
+    "xp_fill", "xp_trough", "zone",
+}) do
+    astralArt[name] = astralDir .. name
+end
+astralArt.card_solid = astralArt.card
+astralArt.emblem = astralArt.logo
+
+function QM.UI.IsAstral()
+    if (QM.activeSkin or QM.DEFAULT_SKIN) ~= "astral" then return false end
+    return not (QM.Design and QM.Design.Active and QM.Design:Active())
+end
+
 function QM.UI.Icon(name)
+    if astralArt[name] and QM.UI.IsAstral() then return astralArt[name] end
     return QM.UI.ICONS[name]
 end
 
+-- A single non-interactive panorama. Bind to both edges so resizing
+-- never leaves exposed seams. Keep a quiet area behind labels.
+function QM.UI.Horizon(parent, height, opacity)
+    local sky = parent:CreateTexture(nil, "BACKGROUND", nil, 3)
+    QM.UI.SetArt(sky, "horizon")
+    sky:SetPoint("TOPLEFT", 4, -4)
+    sky:SetPoint("TOPRIGHT", -4, -4)
+    sky:SetHeight(height)
+    sky:SetAlpha(opacity or 0.55)
+    return sky
+end
+
+local astralLook = {
+    headerExtra = 4, titleExtra = -1, emblemSize = 22, brandHex = "E3FCF5",
+    headerFill = false, surface = {0.042, 0.063, 0.105},
+    headerRest = {0.74, 0.88, 0.91}, headerRule = {0.58, 0.72, 0.89, 0.19},
+    infoRule = {0.58, 0.72, 0.89, 0.19}, sectionExtra = 4,
+    sectionTick = false, sectionName = {0.48, 0.87, 0.84}, sectionLine = {0.56, 0.75, 0.88, 0.24},
+    sectionHover = {0.90, 1, 0.98}, accentHex = "FFDB8A",
+    cardTint = {0.42, 0.71, 0.95}, cardBase = 0, cardLift = 0.09,
+    cardTrackedBase = 0.13, cardTrackedLift = 0.06,
+    cardPad = 5, rowGap = 3, guideCardAlpha = 0,
+    outline = {0.56, 0.75, 0.88, 0.27}, shadowAlpha = 0.72,
+    markerLabel = {0.018, 0.064, 0.102, 0.94}, markerLabelText = {0.87, 0.99, 0.96},
+}
+
 -- An icon inside a line of text, tinted: |T...|t with its colour
 function QM.UI.InlineIcon(name, size, r, g, b)
-    local path = QM.UI.ICONS[name]
+    local path = QM.UI.Icon(name)
     if not path then return "" end
     size = size or 12
     return string.format("|T%s:%d:%d:0:0:64:64:0:64:0:64:%d:%d:%d|t", path, size, size,
@@ -108,7 +168,11 @@ end
 -- dashboard, tour - keep following the skin and the colour theme.
 function QM.UI.Palette(themed, extras)
     local palette = {}
-    for key, c in pairs(BASE) do palette[key] = {c[1], c[2], c[3]} end
+    local skin = QM.SKINS[QM.activeSkin or QM.DEFAULT_SKIN]
+    for key, base in pairs(BASE) do
+        local c = skin[key] or base
+        palette[key] = {c[1], c[2], c[3]}
+    end
     for key, c in pairs(extras or {}) do palette[key] = {c[1], c[2], c[3]} end
     if QM.RegisterPalette then QM:RegisterPalette(palette, themed) end
     return palette
@@ -137,11 +201,14 @@ end
 -- A named picture: the active design's file when it has one, else
 -- QuestMaster's own. New slots a design alone has (window_bg, emblem, ...)
 -- answer nil without a design.
+local panelArt = {quest_panel = true, destination = true, folio = true, selection = true, control = true}
 function UI.Art(name)
+    if panelArt[name] and not UI.IsAstral() then name = "card" end
     local design = QM.Design
     local path = design and design.AssetPath and design:AssetPath(name) or nil
     if path then return path end
-    if UI.ICONS[name] then return UI.ICONS[name] end
+    local icon = UI.Icon(name)
+    if icon then return icon end
     -- the drawings of the kinds of quest: the cartographer's, for everyone
     return design and design.SharedPath and design.SharedPath(name) or nil
 end
@@ -177,6 +244,7 @@ end
 function UI.Look(key, default)
     local design = QM.Design
     local look = design and design.ActiveLook and design:ActiveLook()
+    if not look and UI.IsAstral() then look = astralLook end
     if look and look[key] ~= nil then return look[key] end
     return default
 end
@@ -292,7 +360,7 @@ local function PaintWindow(object, c)
     if type(r) == "table" then r, g, b = r[1], r[2], r[3] end
     local art = c[6]
     if art and object.SetTexture then
-        local path = UI.ICONS[UI.WindowAlphaChoice() and (art .. "_solid") or art] or UI.ICONS[art]
+        local path = UI.Icon(UI.WindowAlphaChoice() and (art .. "_solid") or art) or UI.Icon(art)
         if path and object.qmWindowArt ~= path then
             object:SetTexture(path)
             object.qmWindowArt = path
@@ -801,6 +869,56 @@ local function Move(ag, x, y, duration, order, delay)
     return t
 end
 
+-- Move only the knob. Its anchor already reflects the saved value, so a
+-- cancelled animation or a second click always lands on the correct side.
+function UI.SlideSwitch(knob, distance)
+    if knob.switchMotion then knob.switchMotion:Stop() end
+    if not UI.AnimationsOn() then return end
+    local motion = Group(knob, "switch:" .. distance, function(g)
+        Move(g, -distance, 0, 0.001, 1)
+        Move(g, distance, 0, 0.15, 2)
+    end)
+    knob.switchMotion = motion
+    if motion then motion:Play() end
+end
+
+-- A single expanding glint. Animate only the decorative texture so the
+-- tracker never moves a hit target or a protected frame. Reuse it on redraw.
+function UI.AstralFlare(owner, anchor)
+    local light = owner.astralLight
+    if not (anchor and UI.IsAstral() and UI.AnimationsOn()) then
+        if light then
+            local group = light.qmMotion.flare
+            if group then group:Stop() end
+            light:Hide()
+        end
+        return
+    end
+    if not light then
+        light = owner:CreateTexture(nil, "OVERLAY", nil, 4)
+        owner.astralLight = light
+        light:SetTexture(UI.Icon("flare"))
+        light:SetBlendMode("ADD")
+        light:SetSize(96, 12)
+        light:Hide()
+    end
+    local group = Group(light, "flare", function(g)
+        Alpha(g, 0, 0.88, 0.10, 1)
+        Scale(g, 0.32, 1, 0.10, 1)
+        Alpha(g, 0.88, 0, 0.36, 2)
+        Scale(g, 1, 1.4, 0.36, 2)
+        local function hide() light:Hide() end
+        g:SetScript("OnFinished", hide)
+        g:SetScript("OnStop", hide)
+    end)
+    if not group then return end
+    group:Stop()
+    light:ClearAllPoints()
+    light:SetPoint("CENTER", anchor, "CENTER")
+    light:Show()
+    group:Play()
+end
+
 -- Fade in, optionally sliding in from `slide` pixels to the right; `delay`
 -- staggers a list of rows.
 function UI.FadeIn(region, duration, slide, delay)
@@ -1042,7 +1160,11 @@ end
 -- game shows by itself: a caller's own OnEnter cannot take it away.
 function UI.PlainButton(parent)
     local btn = CreateFrame("Button", nil, parent)
-    Rounded(btn, 1, 1, 1, 0.085, 0.17)
+    if UI.IsAstral() then
+        Rounded(btn, 0.19, 0.50, 0.55, 0.30, 0.22)
+    else
+        Rounded(btn, 1, 1, 1, 0.085, 0.17)
+    end
     local lit = UI.NineSlice(btn, UI.Icon("card"), 6, nil, nil, "HIGHLIGHT", 0)
     local function Highlight()
         local r, g, b = UI.Accent()

@@ -637,6 +637,8 @@ L["CHAIN_PREVIOUS"] = "Vorher"
 L["CHAIN_NEXT"] = "Danach"
 
 L["SKIN"] = "Stil"
+L["ASTRAL_DESC"] = "Sternkompass, Bergpanorama und goldene Akzente auf dunklem Petrol."
+L["SKIN_ASTRAL"] = "Astral (Nachthimmel)"
 L["SKIN_MODERN"] = "Modern (dunkel)"
 L["SKIN_CLASSIC"] = "Warm (Espresso)"
 L["SKIN_MIDNIGHT"] = "Mitternacht (blau)"

@@ -105,6 +105,16 @@ The addon automatically detects your game client language and displays in your l
 
 ---
 
+## Astral skin
+
+Astral is the default for profiles without a saved skin. It adds a compass rose,
+a mountain skyline and faceted quest cards. Existing skin and illustrated
+design choices still work.
+
+To switch, open `/qm` → **Appearance**, select the first design (the base skin)
+and choose **Astral** or **Modern** in the skin list. The arrow's Classic style
+keeps its own artwork. Use `/reload` to refresh any windows that were already open.
+
 ## Settings
 
 Type `/qm` and enter one or more words in the search field. You can use English

@@ -206,7 +206,13 @@ local function Skin(b)
         local r, g, bl = UI.Accent()
         local on = not (b.IsEnabled and not b:IsEnabled())
         local alpha = (not on) and 0.07 or (b.pressed and 0.5) or (b.over and 0.38) or 0.22
-        if on then b.art:SetColor(r, g, bl, alpha) else b.art:SetColor(1, 1, 1, alpha) end
+        if on and UI.IsAstral() and b.def and b.def.key ~= "navigate" then
+            b.art:SetColor(0.55, 0.84, 0.92, alpha * 0.65)
+        elseif on then
+            b.art:SetColor(r, g, bl, alpha)
+        else
+            b.art:SetColor(1, 1, 1, alpha)
+        end
         return
     end
     local row
@@ -235,6 +241,7 @@ local function AtlasButton(parent, atlas, withIcon)
     b:SetScript("OnSizeChanged", PlaceArt)
     b:SetScript("OnEnter", function(self)
         self.over = true
+        if self.def and self.icon and UI.IsAstral() then UI.Pop(self.icon, 1.16) end
         Skin(self)
         if self.tip then
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -343,7 +350,7 @@ local function MakeActions(parent, atlas)
 end
 
 -- Words, symbols, widths, who is on: called whenever the row is drawn
-local function RefreshActions(row, fs)
+local function RefreshActions(row, fs, bannerWidth)
     fs = math.max(fs or 11, 11)
     local guide = QM.Guide
     local gold = GoldColour()
@@ -351,7 +358,7 @@ local function RefreshActions(row, fs)
     local step = guide and guide:CurrentStep()
     local notHere = guide and guide.ShowsNotHere and guide.ShowsNotHere()
     -- words: "Navigate", "Skip" beside the symbols; without, the symbols alone (the tooltips name them)
-    local function Lay(words)
+    local function Lay(mode)
         local x, previous, shown = 0, nil, 0
         for _, b in ipairs(row.buttons) do
             local key = b.def.key
@@ -360,11 +367,15 @@ local function RefreshActions(row, fs)
             local visible = (key ~= "undo" or skipped or row.alwaysBack) and (key ~= "nothere" or notHere)
             b:SetShown(visible and true or false)
             if visible then
+                local words = mode == "all" or (mode == "primary" and key == "navigate")
                 local colour = (key == "skip" or key == "nothere") and INK or gold
                 SetLabel(b, words and L[b.def.word] or "", fs + 1, colour, UI.Art(b.def.icon))
                 if b.icon then Tint(b.icon, colour[1], colour[2], colour[3]) end
                 b.text:SetAlpha(1)
                 local width = words and (math.ceil((b.text:GetStringWidth() or 40)) + fs + 4 + 6 + 28) or (fs + 4 + 28)
+                if bannerWidth then
+                    width = words and (width - 10) or math.max(ACT_H, fs + 12)
+                end
                 b:SetWidth(width)
                 b:ClearAllPoints()
                 b:SetPoint("LEFT", previous or row.frame, previous and "RIGHT" or "LEFT", previous and 6 or 0, 0)
@@ -379,11 +390,22 @@ local function RefreshActions(row, fs)
         end
         return x
     end
-    local x = Lay(true)
+    if bannerWidth then
+        -- Keep at least a destination, its icon and a distance on the left.
+        local textRoom = math.max(216, fs * 17)
+        local x = Lay("primary")
+        if x + textRoom + 24 > bannerWidth then x = Lay("icons") end
+        row.frame:SetWidth(x)
+        return x + textRoom + 24 <= bannerWidth and x + 20 or nil
+    end
+    local x = Lay("all")
     -- A fourth button ("Not here") on a narrow tracker: the symbols alone rather than past the edge
     local parent = row.frame.GetParent and row.frame:GetParent()
     local room = parent and parent.GetWidth and parent:GetWidth() or 0
-    if type(room) == "number" and room > 60 and x > room - 8 then x = Lay(false) end
+    if type(room) == "number" and room > 60 and x > room - 8 then
+        if UI.IsAstral() then x = Lay("primary") end
+        if x > room - 8 then x = Lay("icons") end
+    end
     row.frame:SetWidth(math.max(1, x))
 end
 -- The guide's block uses the same row (Guide.lua, "guide" place)
@@ -615,13 +637,9 @@ function Stage:PlainBar()
     end
     if InCombatProtected() then return end
     if bar then bar:SetShown(wanted) end
-    if wanted then
-        RefreshActions(bar.actions, FontSize())
-        f.scrollFrame:SetPoint("BOTTOMRIGHT", bar, "TOPRIGHT", -8, 3)
-        self.plainMoved = true
-    elseif self.plainMoved then
-        f.scrollFrame:SetPoint("BOTTOMRIGHT", f.body, "BOTTOMRIGHT", -8, 3)
-        self.plainMoved = false
+    if wanted then RefreshActions(bar.actions, FontSize()) end
+    if f.infoBar and not self:Active() then
+        QM.Tracker.PlaceInfo(f, UI.IsAstral() and not f.minimized, bar)
     end
 end
 

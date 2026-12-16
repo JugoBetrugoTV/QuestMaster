@@ -4,6 +4,90 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.9] - 2026-12-16 — Astral
+
+- Rebuilt the tracker around the current destination. The guide now puts navigation beside the objective on wide windows and below it on narrow ones. Click the next stop preview to see the rest of the route.
+- Added a custom night landscape, a smaller toolbar, simple zone dividers and a flat quest list. The tracked quest stands out and folded rows show progress under their objective count.
+- Moved XP and session details to the bottom. The new panel starts closed even on profiles with the old panel open. Click the chevron to expand it. Session statistics stay available with the XP bar turned off.
+
+**Deutsch** — Das aktuelle Ziel steht oben vor einer neuen Nachtlandschaft. Auf breiten Fenstern sitzt die Navigation daneben, auf schmalen darunter. Ein Klick auf „Danach“ zeigt die nächsten Stationen. Die Questliste hebt das aktive Ziel hervor. Über den Pfeil unten öffnest du die Details zu EP und Sitzung. Die neue Leiste startet auch bei bestehenden Profilen eingeklappt.
+
+---
+
+## [3.31.0-beta.8] - 2026-12-15 — Astral
+
+- 34 new textures for map objectives, quest areas, services, the minimap launcher, world marker and compass.
+- Matching quest medallions on both maps. A single pulse follows the active objective on the minimap. Animation settings also control area pulses.
+- New arrow and dial with a moving bearing and an arrival badge. Unavailable positions clear stale directions and arrival indicators.
+- Restored the optional disc textures. Explicit game symbols and the classic arrow remain selectable.
+
+**Deutsch** — 34 neue Grafiken für Karten, Questziele, Dienste, Weltmarker und Kompass. Ein Leuchtring folgt dem aktiven Ziel auf der Minimap. Der neue Pfeil zeigt Richtung und Ankunft an. Bei unbekannter Position verschwindet die alte Richtungsanzeige. Die Animationen lassen sich abschalten.
+
+---
+
+## [3.31.0-beta.7] - 2026-12-15 — Astral
+
+- 17 new textures for settings and the diary. Settings cards, sections, toggles, sliders and buttons now follow Astral.
+- All four diary chapters have a new reading pane with a star chart and a bookmarked selection. The map scrolls with the entry while notes and tags stay in reach.
+- Filtering selects a matching entry and clears the reader if there are no results. Narrow layouts move the buttons below long titles.
+- Tab transitions, sliding switches and entry animations respect the animation setting.
+
+**Deutsch** — 17 neue Grafiken für Einstellungen und Tagebuch. Die vier Kapitel haben einen neuen Lesebereich mit Sternenkarte und Lesezeichen. Karte und Text scrollen gemeinsam. Notizen und Markierungen bleiben erreichbar. Die Suche zeigt nur passende Einträge. Animationen lassen sich abschalten.
+
+---
+
+## [3.31.0-beta.6] - 2026-12-15 — Astral
+
+- 37 new textures for the tracker, including the frame, zone headers, quest cards, guide destination, level badge, XP bar and controls.
+- Quest log capacity now sits under the count. The wide bar shows level progress.
+- Brief light effects mark XP gains, quest progress and target changes. Session stats fade in when expanded. The animation setting controls these effects.
+
+**Deutsch** — Der Astral-Tracker erhält 37 neue Texturen. Die Belegung des Questlogs steht direkt am Zähler. Kurze Lichteffekte markieren EP-Gewinne, Zielfortschritt und Zielwechsel. Beim Aufklappen erscheinen die Sitzungswerte nacheinander. Die Effekte lassen sich über die Animationseinstellung abschalten.
+
+---
+
+## [3.31.0-beta.5] - 2026-12-15 — Astral
+
+- Guide filters share the header when they fit and wrap below it on narrow trackers.
+- The current stop has a larger title and a blue background. Navigate keeps its label longer as the tracker narrows.
+- Quest titles use softer difficulty colours. Multiple objectives keep their individual counts and share a single progress bar.
+
+**Deutsch** — Die Filter rücken bei ausreichend Platz in die Guide-Kopfzeile. Das aktuelle Ziel und „Navigieren“ sind hervorgehoben. Quests mit mehreren Zielen zeigen die einzelnen Zähler und einen gemeinsamen Fortschrittsbalken.
+
+---
+
+## [3.31.0-beta.4] - 2026-12-15 — Astral
+
+- The expanded Astral tracker now uses one XP bar. Hover over it for the full breakdown.
+- Session cards skip empty estimates and values already visible above. Short chips keep the time estimate in the details.
+- Brighter guide steps, XP figures and labels improve readability.
+
+**Deutsch** — Astral zeigt eine einzelne EP-Leiste. Fahre für Details mit der Maus darüber. Die Sitzungsstatistik lässt doppelte Werte und leere Prognosen weg. Guide und Statistik sind heller beschriftet.
+
+---
+
+## [3.31.0-beta.3] - 2026-12-15 — Astral
+
+- Astral now activates automatically for all existing profiles on first login with this beta. Illustrated designs are deselected once. Their settings and your accent colour are preserved.
+- You can change the look again under `/qm` → Appearance. Later choices survive reloads.
+
+**Deutsch** — Beim ersten Laden dieser Beta wird Astral für alle vorhandenen Profile aktiviert. Die Einstellungen anderer Designs und deine Akzentfarbe bleiben erhalten. Spätere Änderungen unter `/qm` → Aussehen bleiben gespeichert.
+
+---
+
+## [3.31.0-beta.2] - 2026-12-15 — Astral
+
+- New Astral skin with a mountain skyline, compass rose, deep teal panels and brighter labels.
+- Updated tracker, settings, dashboard and hub layouts, plus new navigation and world marker artwork.
+- Existing skin and illustrated design preferences are preserved. Skin changes that affect protected tracker frames wait until combat ends.
+
+### Testing Astral
+Open `/qm` → Appearance. Select the first design in the list and choose Astral in the skin dropdown. Use `/reload` to refresh existing windows. The Classic arrow keeps its own artwork.
+
+**Deutsch** — Öffne `/qm` → Aussehen. Wähle das erste Design und unter Stil „Astral (Nachthimmel)“. Lade die Oberfläche mit `/reload` neu. Der klassische Pfeil behält seine eigene Grafik.
+
+---
+
 ## [3.31.0-beta.1] - 2026-12-15
 
 ### Interface and navigation

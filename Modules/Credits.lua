@@ -45,6 +45,7 @@ function QM:InitializeCredits()
     -- Header
     local header = CreateFrame("Frame", nil, CreditsFrame, "BackdropTemplate")
     header:SetHeight(36)
+    QM.UI.Horizon(header, 32, 0.52)
     header:SetPoint("TOPLEFT", CreditsFrame, "TOPLEFT", 4, -4)
     header:SetPoint("TOPRIGHT", CreditsFrame, "TOPRIGHT", -4, -4)
     header:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8"})
