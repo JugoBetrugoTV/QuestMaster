@@ -20,7 +20,7 @@ function QM:InitializeMinimapButton()
     -- Create LDB data object
     QuestMasterLDB = LDB:NewDataObject("QuestMaster", {
         type = "launcher",
-        icon = QM.UI.Icon("logo"),
+        icon = QM.UI.Icon("launcher") or QM.UI.Icon("logo"),
         OnClick = function(self, button)
             if button == "LeftButton" then
                 -- Toggle options
@@ -100,8 +100,14 @@ function QM:InitializeMinimapButton()
 
     -- Register with LibDBIcon
     LDBIcon:Register("QuestMaster", QuestMasterLDB, QM.db.profile.minimapButton)
+    local button = LDBIcon.GetMinimapButton and LDBIcon:GetMinimapButton("QuestMaster")
+    if button and button.icon and button.HookScript then
+        button:HookScript("OnEnter", function(self)
+            if QM.UI.IsAstral() then QM.UI.Pop(self.icon, 1.14) end
+        end)
+    end
     QM.UI.OnRestyle(function()
-        QuestMasterLDB.icon = QM.UI.Icon("logo")
+        QuestMasterLDB.icon = QM.UI.Icon("launcher") or QM.UI.Icon("logo")
     end)
 end
 

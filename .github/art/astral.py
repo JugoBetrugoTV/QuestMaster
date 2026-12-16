@@ -43,14 +43,15 @@ draw("logo", 128, 128, """
 """ + rose)
 draw("star", 64, 64, '<path fill="white" d="M32 0L40 23 64 32 40 41 32 64 24 41 0 32 24 23Z"/>')
 draw("dial", 128, 128, """
-<circle cx="64" cy="64" r="59" stroke="#060e19" stroke-width="5" fill="#03151e" fill-opacity=".72"/>
-<circle cx="64" cy="64" r="59" stroke="#bce9e5" stroke-width="2" fill="none"/>
-<g stroke="#ffe0a2">""" + ticks(57, 32, 9, 4) + '</g>')
+<circle cx="64" cy="64" r="60" stroke="#03111a" stroke-width="5" fill="#041622" fill-opacity=".85"/>
+<circle cx="64" cy="64" r="59" stroke="#77d7d2" stroke-width="2" fill="none"/>
+<circle cx="64" cy="64" r="44" stroke="#487487" stroke-width="2" fill="#0c2537"/>
+<g stroke="#ffe0a2">""" + ticks(56, 32, 9, 4) + '</g>')
 draw("navarrow", 128, 128, """
-<path fill="white" stroke="#111" stroke-width="4" stroke-linejoin="round" d="M64 6L110 103 64 80 18 103Z"/>
-<path fill="#aaa" d="M64 12V77L105 98Z"/>
-<path fill="#333" d="M64 39L75 62 64 57 53 62Z"/>
-<path fill="white" d="M64 90L73 100 64 110 55 100Z"/>""")
+<path fill="white" stroke="#121212" stroke-width="5" stroke-linejoin="round" d="M64 5L109 103 64 79 19 103Z"/>
+<path fill="#aaa" d="M64 11V77L104 97Z"/>
+<path fill="#202020" d="M64 33L80 74 64 65 48 74Z"/>
+<path fill="white" d="M64 46L69 63 64 59 59 63Z M64 89L73 100 64 110 55 100Z"/>""")
 draw("marker_pin", 64, 64, """
 <path fill="white" stroke="#151515" stroke-width="2" fill-rule="evenodd"
  d="M32 1L53 11 57 31 43 46 32 63 21 46 7 31 11 11Z M32 9A17 17 0 1 0 32 43A17 17 0 1 0 32 9Z"/>
@@ -231,3 +232,82 @@ for name, path in {
     "bookmark": "M6 3H18V22L12 17 6 22Z",
 }.items():
     draw(name, 64, 64, f'<path transform="scale(2.66667)" d="{path}" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
+
+# Chart symbols. Keep the outside 10 pixels clear for the quest-coloured
+# ring. The dark keyline keeps unframed glyphs visible over light terrain.
+chart = {
+    "bang": "M12 3V13M12 19V20",
+    "ask": icons["turnin"],
+    "kill": icons["badge_kill"],
+    "collect": icons["badge_collect"],
+    "use": icons["badge_use"],
+    "explore": "M12 2L15 9 22 12 15 15 12 22 9 15 2 12 9 9Z",
+    "wing": "M3 19L6 7 22 3 19 9 10 11M16 14L9 16",
+    "mug": "M4 5H16V21H4ZM16 8H21V16H16M9 10V16",
+    "envelope": "M2 5H22V19H2ZM3 6L12 14 21 6",
+    "anvil": "M2 6H22L18 12H14V16L18 19H6L10 16V12H7Z",
+    "book": icons["svc_book"],
+    "flask": "M9 3H15M10 3V10L4 20H20L14 10V3M8 15H16",
+    "apple": "M12 8C1 1 1 20 9 21L12 20 15 21C23 20 23 1 12 8ZM12 8L16 2",
+    "coin": "M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2M12 8L15 12 12 16 9 12Z",
+    "gavel": "M6 4L15 13 19 9 10 1ZM3 19L12 10M12 21H22",
+    "horseshoe": "M3 4H8V13A4 4 0 1 0 16 13V4H21V13A9 9 0 1 1 3 13Z",
+    "ankh": "M12 10C-2 -1 26 -1 12 10ZM4 11H20M12 10V22",
+    "arrow": "M3 21L20 4M12 4H20V12M4 14V20H10",
+    "crate": "M3 4H21V20H3ZM4 5L20 19M20 5L4 19",
+    "sword": "M3 21L8 16M4 12L12 20M7 14L17 4 21 3 20 8 10 17",
+    "stone": "M12 2L20 8 12 22 4 8ZM4 8H20",
+    "door": "M4 21V10A8 8 0 0 1 20 10V21M10 21V11A2 2 0 0 1 14 11V21",
+}
+for name, path in chart.items():
+    ink = {"kill": "#ff9986", "use": "#abdfff", "explore": "#8fffea",
+           "ask": "#ffeb91", "bang": "#ffe482"}.get(name, "#fff0ce")
+    width = 4 if name == "bang" else 3.2 if name == "ask" else 2.45
+    def glyph(scale, stroke, weight):
+        return f'<path transform="translate(32 32) scale({scale}) translate(-12 -12)" d="{path}" fill="none" stroke="{stroke}" stroke-width="{weight}" stroke-linejoin="round" stroke-linecap="round"/>'
+    draw("medal_" + name, 64, 64, gradient("#174356", "#051121") +
+         '<circle cx="32" cy="32" r="23.5" fill="url(#t)" stroke="#030913" stroke-width="2"/>' +
+         glyph(1.86, ink, width))
+    flat = {"kill": "mark_axe", "collect": "mark_bag", "use": "mark_gear",
+            "bang": "quest_bang", "ask": "quest_ask"}.get(name)
+    if flat:
+        draw(flat, 64, 64, glyph(2.35, "#070707", width + 2.4) + glyph(2.35, "white", width))
+
+draw("map_halo", 128, 128, """
+<defs><radialGradient id="h"><stop stop-color="white" stop-opacity="0"/>
+<stop offset=".4" stop-color="white" stop-opacity=".12"/>
+<stop offset=".56" stop-color="white" stop-opacity=".89"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs>
+<circle cx="64" cy="64" r="64" fill="url(#h)"/>""")
+draw("quest_area", 256, 256, """
+<defs><radialGradient id="a"><stop stop-color="white" stop-opacity=".22"/>
+<stop offset=".78" stop-color="white" stop-opacity=".55"/>
+<stop offset=".94" stop-color="white" stop-opacity=".14"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs>
+<circle cx="128" cy="128" r="128" fill="url(#a)"/>
+<circle cx="128" cy="128" r="108" fill="none" stroke="white" stroke-width="3" stroke-dasharray="12 7"/>""")
+draw("marker_beam", 64, 256, """
+<defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/>
+<stop offset=".7" stop-color="white" stop-opacity=".5"/><stop offset="1" stop-color="white"/></linearGradient></defs>
+<path d="M2 0H62L36 256H28Z" fill="url(#b)" opacity=".23"/>
+<path d="M26 0H38L34 256H30Z" fill="url(#b)"/>
+<path d="M12 0L28 256M52 0L36 256" stroke="url(#b)" stroke-width="2"/>
+<path d="M32 170L40 185 32 200 24 185Z" fill="white" opacity=".8"/>""")
+draw("marker_flare", 128, 128, """
+<defs><radialGradient id="a"><stop stop-color="white" stop-opacity=".65"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs>
+<circle cx="64" cy="64" r="64" fill="url(#a)"/>
+<path d="M0 64L57 61 64 7 71 61 128 64 71 67 64 121 57 67Z" fill="white" opacity=".72"/>
+<circle cx="64" cy="64" r="34" stroke="white" fill="none" stroke-dasharray="22 5" opacity=".58"/>""")
+draw("bearing", 128, 128, """
+<path d="M21 25Q64 -12 107 25" stroke="#031828" stroke-width="9" fill="none"/>
+<path d="M21 25Q64 -12 107 25" stroke="#79f5e9" stroke-width="4" fill="none"/>
+<path d="M64 0L74 9 64 24 54 9Z" stroke="#0a1a29" stroke-width="2" fill="#ffdc8d"/>
+<path d="M58 120L64 113 70 120 64 127Z" fill="#95f6e8"/>""")
+draw("arrival", 128, 128, """
+<circle cx="64" cy="64" r="49" fill="#063337" stroke="#69fdd3" stroke-width="5"/>
+<path d="M32 65L55 87 95 39" stroke="#cbfff2" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>""")
+draw("launcher", 128, 128, """
+<circle cx="64" cy="64" r="62" fill="#081e2f" stroke="#72e6dd" stroke-width="4"/>
+<circle cx="64" cy="64" r="41" fill="#0c4753" stroke="#e1ae61" stroke-width="3"/>
+<g stroke="#98eceb">""" + ticks(56, 16, 10, 5) + '</g>' + rose)

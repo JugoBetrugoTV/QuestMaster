@@ -4,6 +4,17 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.8] - 2026-12-15 — Astral
+
+- 34 new textures for map objectives, quest areas, services, the minimap launcher, world marker and compass.
+- Matching quest medallions on both maps. A single pulse follows the active objective on the minimap. Animation settings also control area pulses.
+- New arrow and dial with a moving bearing and an arrival badge. Unavailable positions clear stale directions and arrival indicators.
+- Restored the optional disc textures. Explicit game symbols and the classic arrow remain selectable.
+
+**Deutsch** — 34 neue Grafiken für Karten, Questziele, Dienste, Weltmarker und Kompass. Ein Leuchtring folgt dem aktiven Ziel auf der Minimap. Der neue Pfeil zeigt Richtung und Ankunft an. Bei unbekannter Position verschwindet die alte Richtungsanzeige. Die Animationen lassen sich abschalten.
+
+---
+
 ## [3.31.0-beta.7] - 2026-12-15 — Astral
 
 - 17 new textures for settings and the diary. Settings cards, sections, toggles, sliders and buttons now follow Astral.

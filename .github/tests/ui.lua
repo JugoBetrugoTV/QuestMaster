@@ -13,6 +13,12 @@ QM.L = setmetatable(QM.locales.deDE, {__index = QM.locales.enUS})
 loadModule("QuestMaster")
 loadModule("Modules/UIKit")
 loadModule("Modules/Design")
+QM.HBD = {
+    distance = 100,
+    GetPlayerWorldPosition = function(self) if not self.invalid then return 1, 2, 1 end end,
+    GetWorldCoordinatesFromZone = function() return 3, 4, 1 end,
+    GetWorldVector = function(self) return 1, self.distance end,
+}
 loadModule("Modules/Arrow")
 loadModule("Modules/QuestTracker")
 loadModule("Modules/Hub")
@@ -127,17 +133,23 @@ profile.arrow.style = "classic"
 assert(not QM.ArrowTexture():find("Astral"))
 profile.arrow.style = nil
 for _, name in ipairs({
-    "accept", "badge_collect", "badge_kill", "badge_use", "bookmark", "border",
-    "brush", "card", "chapter_rule", "close", "control", "days",
-    "destination", "dial", "done", "flag", "flare", "focus_off",
-    "focus_on", "folio", "go", "grip", "horizon", "info",
-    "knob", "level_ring", "logo", "marker_ground", "marker_pin", "medal_crest",
-    "medal_ring", "minus", "navarrow", "navigate", "note", "party",
-    "pill", "play", "plus", "quest_panel", "quests", "rebuild",
-    "rested", "search", "section_band", "seen", "selection", "settings",
-    "skip", "sort", "star", "starmap", "story", "svc_book",
-    "switch_track", "time", "turnin", "type_talk", "undo", "window_bg",
-    "window_frame", "xp", "xp_fill", "xp_trough", "zone",
+    "accept", "arrival", "badge_collect", "badge_kill", "badge_use", "bearing",
+    "bookmark", "border", "brush", "card", "chapter_rule", "close",
+    "control", "days", "destination", "dial", "done", "flag",
+    "flare", "focus_off", "focus_on", "folio", "go", "grip",
+    "horizon", "info", "knob", "launcher", "level_ring", "logo",
+    "map_halo", "mark_axe", "mark_bag", "mark_gear", "marker_beam", "marker_flare",
+    "marker_ground", "marker_pin", "medal_ankh", "medal_anvil", "medal_apple", "medal_arrow",
+    "medal_ask", "medal_bang", "medal_book", "medal_coin", "medal_collect", "medal_crate",
+    "medal_crest", "medal_door", "medal_envelope", "medal_explore", "medal_flask", "medal_gavel",
+    "medal_horseshoe", "medal_kill", "medal_mug", "medal_ring", "medal_stone", "medal_sword",
+    "medal_use", "medal_wing", "minus", "navarrow", "navigate", "note",
+    "party", "pill", "play", "plus", "quest_area", "quest_ask",
+    "quest_bang", "quest_panel", "quests", "rebuild", "rested", "search",
+    "section_band", "seen", "selection", "settings", "skip", "sort",
+    "star", "starmap", "story", "svc_book", "switch_track", "time",
+    "turnin", "type_talk", "undo", "window_bg", "window_frame", "xp",
+    "xp_fill", "xp_trough", "zone",
 }) do
     local path = QM.UI.Icon(name):gsub("\\", "/"):gsub("^Interface/AddOns/QuestMaster/", "")
     assert(io.open(path .. ".tga", "rb")):close()
@@ -439,5 +451,110 @@ do
     assert(QM.UI.Art("quest_panel") == QM.UI.Icon("card") and not QM.UI.Icon("flare"))
     QM:ApplySkin("astral")
     assert(QM.UI.Art("destination"):match("Astral.*destination$"))
+end
+-- Navigation transitions and live compass rotation, without game map data.
+do
+    function widget:SetRotation(angle) self.angle = angle end
+    profile.arrow.style, profile.arrow.enabled, profile.enabled = "modern", true, true
+    C_Timer = {After = noop}
+    QM:InitializeArrow()
+    arrow = QM.ArrowFrame
+    QM:UpdateArrowSettings()
+    assert(arrow.astral and arrow.dial:IsShown() and arrow.checkmark.path:match("arrival$"))
+    QM.currentWaypoint = {mapId = 1, x = 0.4, y = 0.5, description = "Westfall"}
+    function GetPlayerFacing() return 0.2 end
+    QM:DrawArrow(0.1)
+    QM:AnimateArrow(0.1)
+    assert(arrow.bearing:IsShown() and arrow.bearing.angle == arrow.arrow.angle)
+    assert(math.abs(arrow.arrow.angle - 0.8) < 0.001)
+    QM.HBD.distance = 4
+    QM:DrawArrow(0.1)
+    assert(arrow.checkmark:IsShown() and not arrow.bearing:IsShown())
+    QM.HBD.invalid = true
+    QM:DrawArrow(0.1)
+    assert(not arrow.checkmark:IsShown() and not arrow.arrow:IsShown())
+    QM.HBD.invalid, QM.HBD.distance = false, 100
+    profile.arrow.style = "classic"
+    QM:UpdateArrowSettings()
+    QM:DrawArrow(0.1)
+    assert(not arrow.dial:IsShown() and not arrow.bearing:IsShown() and arrow.arrow:IsShown())
+    QM.currentWaypoint = nil
+end
+
+-- Reuse minimap pins across objective types and user-selected styles.
+do
+    QM.HBDPins = {RemoveMinimapIcon = noop, RemoveWorldMapIcon = noop}
+    loadModule("Modules/MapPins")
+    profile.map = {enableMinimap = true, minimapAvailable = false}
+    local pin = QM:GetMinimapPin()
+    QM:PaintMiniObjective(pin, 42, "item")
+    assert(pin.icon.path:match("Astral.*medal_collect$") and pin.ring:IsShown())
+    QM:ReleaseMinimapPin(pin)
+    assert(QM:GetMinimapPin() == pin and not pin.ring:IsShown())
+    profile.map.symbolStyle = "drawn"
+    QM:PaintMiniObjective(pin, 42, "monster")
+    assert(pin.icon.path:match("Astral.*mark_axe$") and not pin.ring:IsShown())
+    profile.map.symbolStyle = "wow"
+    QM:PaintMiniObjective(pin, 42, "kill")
+    assert(pin.icon.path:match("Skull$") and not pin.ring:IsShown())
+    profile.map.markStyle = "disc"
+    QM:PaintMiniObjective(pin, 42, "item")
+    assert(pin.icon.path:match("disc_loot$"))
+    QM:ReleaseMinimapPin(pin)
+    profile.map.markStyle, profile.map.symbolStyle = "auto", "medal"
+    function wipe(t) for k in pairs(t) do t[k] = nil end end
+    function QM:MapQuests() return {[42] = {objectives = {{type="item"}, {type="kill"}}}} end
+    function QM:GetQuestObjectiveLocationsFixed()
+        return {{{x=0.1,y=0.1,mapId=1}}, {{x=0.2,y=0.1,mapId=1}}}
+    end
+    function QM:GetDistanceToPoint() return 100 end
+    function QM:PlaceWithinMapFilter() return true end
+    local drawn = {}
+    function QM:PlaceMinimapPin(_, p) drawn[#drawn + 1] = p end
+    function widget:CreateAnimationGroup()
+        local g = CreateFrame("AnimationGroup")
+        function g:CreateAnimation(kind) return CreateFrame(kind) end
+        function g:IsPlaying() return self.playing end
+        function g:Play() self.playing = true end
+        function g:Stop() self.playing = false end
+        return g
+    end
+    profile.animations = true
+    QM.currentWaypoint = {questId = 42, objectiveIndex = 2}
+    QM:UpdateMinimapPins()
+    assert(#drawn == 2 and not drawn[1].focusHalo and drawn[2].focusHalo:IsShown())
+    QM.currentWaypoint.objectiveIndex = 1
+    QM:RefreshMinimapFocus()
+    assert(drawn[1].focusHalo:IsShown() and not drawn[2].focusHalo:IsShown())
+    profile.animations = false
+    QM:RefreshMapMotion()
+    assert(not drawn[1].focusHalo:IsShown())
+    assert(not drawn[2].focusHalo:IsShown())
+    local world = QM:GetWorldMapPin()
+    assert(world.glow.path:match("Astral.*map_halo$"))
+    QM:ReleaseWorldMapPin(world)
+    QM:ClearMinimapPins()
+end
+do
+    loadModule("Modules/WorldMarker")
+    local m = QM.WorldMarker:CreateMarker()
+    assert(m.beamArt.path:match("Astral.*marker_beam$") and m.flareArt.path:match("Astral.*marker_flare$"))
+    assert(m.labelBg.path:match("Astral.*destination$"))
+    QM:ApplySkin("modern")
+    QM:RefreshWorldMarkerTheme()
+    assert(m.labelBg.path == QM.UI.Icon("card") and m.labelBg.color[4] == 0.55)
+    QM:ApplySkin("astral")
+    local button = CreateFrame("Button")
+    button.icon = button:CreateTexture()
+    QM.LDB = {NewDataObject = function(_, _, data) return data end}
+    QM.LDBIcon = {
+        Register = function(_, _, data) button.data = data end,
+        GetMinimapButton = function() return button end,
+    }
+    loadModule("Modules/MinimapButton")
+    QM:InitializeMinimapButton()
+    assert(button.data.icon:match("Astral.*launcher$"))
+    QM:ApplySkin("modern")
+    assert(button.data.icon == QM.UI.Icon("logo"))
 end
 print("UI regression checks passed")

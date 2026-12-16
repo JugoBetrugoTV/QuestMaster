@@ -140,7 +140,11 @@ function QM:CreateAppearanceTab(content)
         function(v) T.showBorder = v; Refresh() end)
     cy = CreateToggle(card.content, cy, L["ANIMATIONS"], L["ANIMATIONS_DESC"],
         function() return QM.db.profile.animations ~= false end,
-        function(v) QM.db.profile.animations = v; Refresh() end)
+        function(v)
+            QM.db.profile.animations = v
+            if QM.RefreshMapMotion then QM:RefreshMapMotion() end
+            Refresh()
+        end)
     -- Which layer the window is on: behind the game's own windows rather than over them
     cy = CreateDropdown(card.content, cy, L["TRACKER_LAYER"],
         {{value = "background", text = L["LAYER_BACKGROUND"]}, {value = "low", text = L["LAYER_LOW"]},

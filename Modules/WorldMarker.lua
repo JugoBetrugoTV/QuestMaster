@@ -1087,7 +1087,11 @@ function WM:Paint(complete)
     if f.eta then f.eta:SetTextColor(c[1] * 0.85 + 0.12, c[2] * 0.85 + 0.12, c[3] * 0.85 + 0.12) end
     if f.labelBg then
         local tag = QM.UI and QM.UI.Look and QM.UI.Look("markerLabel", nil)
-        if tag then f.labelBg:SetColor(tag[1], tag[2], tag[3], tag[4]) else f.labelBg:SetColor(0, 0, 0, 0.55) end
+        local panel = QM.UI.IsAstral() and Icon("destination")
+        f.labelBg:SetTexture(panel or Icon("card"))
+        if panel then f.labelBg:SetColor(1, 1, 1, 0.96)
+        elseif tag then f.labelBg:SetColor(tag[1], tag[2], tag[3], tag[4])
+        else f.labelBg:SetColor(0, 0, 0, 0.55) end
     end
     do
         -- The words on the tag: the design's ink, else as before
@@ -1224,6 +1228,9 @@ function WM:UpdateMarker(dt)
         f.targetKey, f.arrivedFor = key, nil
         f.targetX, f.targetY = wp and wp.x, wp and wp.y
         if QM.UI and QM.UI.FadeIn then QM.UI.FadeIn(f.body, 0.25) end
+        if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() and f.pinArt then
+            QM.UI.Pop(f.pinArt, 1.16)
+        end
     end
 
     local yards = Distance()

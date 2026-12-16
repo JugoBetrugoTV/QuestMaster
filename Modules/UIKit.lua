@@ -64,6 +64,7 @@ QM.UI.ICON_NAMES = {
     -- The marks of a quest objective on the world map: an axe (kill), a bag
     -- (collect), a gear (the rest); white with a dark outline, tinted per quest
     "mark_axe", "mark_bag", "mark_gear",
+    "disc_slay", "disc_loot", "disc_object",
     -- On those marks: a crown for an elite creature, a sparkle for a rare one (2.61.0)
     "mark_elite", "mark_rare",
     -- Controls of QuestMaster's own instead of the game's (2.62.0)
@@ -93,17 +94,23 @@ for _, name in ipairs(QM.UI.ICON_NAMES) do QM.UI.ICONS[name] = ICON_DIR .. name 
 local astralDir = "Interface\\AddOns\\QuestMaster\\Media\\Astral\\"
 local astralArt = {}
 for _, name in ipairs({
-    "accept", "badge_collect", "badge_kill", "badge_use", "bookmark", "border",
-    "brush", "card", "chapter_rule", "close", "control", "days",
-    "destination", "dial", "done", "flag", "flare", "focus_off",
-    "focus_on", "folio", "go", "grip", "horizon", "info",
-    "knob", "level_ring", "logo", "marker_ground", "marker_pin", "medal_crest",
-    "medal_ring", "minus", "navarrow", "navigate", "note", "party",
-    "pill", "play", "plus", "quest_panel", "quests", "rebuild",
-    "rested", "search", "section_band", "seen", "selection", "settings",
-    "skip", "sort", "star", "starmap", "story", "svc_book",
-    "switch_track", "time", "turnin", "type_talk", "undo", "window_bg",
-    "window_frame", "xp", "xp_fill", "xp_trough", "zone",
+    "accept", "arrival", "badge_collect", "badge_kill", "badge_use", "bearing",
+    "bookmark", "border", "brush", "card", "chapter_rule", "close",
+    "control", "days", "destination", "dial", "done", "flag",
+    "flare", "focus_off", "focus_on", "folio", "go", "grip",
+    "horizon", "info", "knob", "launcher", "level_ring", "logo",
+    "map_halo", "mark_axe", "mark_bag", "mark_gear", "marker_beam", "marker_flare",
+    "marker_ground", "marker_pin", "medal_ankh", "medal_anvil", "medal_apple", "medal_arrow",
+    "medal_ask", "medal_bang", "medal_book", "medal_coin", "medal_collect", "medal_crate",
+    "medal_crest", "medal_door", "medal_envelope", "medal_explore", "medal_flask", "medal_gavel",
+    "medal_horseshoe", "medal_kill", "medal_mug", "medal_ring", "medal_stone", "medal_sword",
+    "medal_use", "medal_wing", "minus", "navarrow", "navigate", "note",
+    "party", "pill", "play", "plus", "quest_area", "quest_ask",
+    "quest_bang", "quest_panel", "quests", "rebuild", "rested", "search",
+    "section_band", "seen", "selection", "settings", "skip", "sort",
+    "star", "starmap", "story", "svc_book", "switch_track", "time",
+    "turnin", "type_talk", "undo", "window_bg", "window_frame", "xp",
+    "xp_fill", "xp_trough", "zone",
 }) do
     astralArt[name] = astralDir .. name
 end
