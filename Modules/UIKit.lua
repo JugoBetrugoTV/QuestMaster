@@ -93,14 +93,17 @@ for _, name in ipairs(QM.UI.ICON_NAMES) do QM.UI.ICONS[name] = ICON_DIR .. name 
 local astralDir = "Interface\\AddOns\\QuestMaster\\Media\\Astral\\"
 local astralArt = {}
 for _, name in ipairs({
-    "accept", "border", "card", "destination", "dial", "done",
-    "flag", "flare", "focus_off", "focus_on", "go", "grip",
-    "horizon", "level_ring", "logo", "marker_ground", "marker_pin", "medal_crest",
+    "accept", "badge_collect", "badge_kill", "badge_use", "bookmark", "border",
+    "brush", "card", "chapter_rule", "close", "control", "days",
+    "destination", "dial", "done", "flag", "flare", "focus_off",
+    "focus_on", "folio", "go", "grip", "horizon", "info",
+    "knob", "level_ring", "logo", "marker_ground", "marker_pin", "medal_crest",
     "medal_ring", "minus", "navarrow", "navigate", "note", "party",
-    "pill", "plus", "quest_panel", "quests", "rested", "section_band",
-    "settings", "skip", "sort", "star", "svc_book", "time",
-    "turnin", "type_talk", "undo", "window_bg", "window_frame", "xp",
-    "xp_fill", "xp_trough", "zone", "badge_kill", "badge_collect", "badge_use",
+    "pill", "play", "plus", "quest_panel", "quests", "rebuild",
+    "rested", "search", "section_band", "seen", "selection", "settings",
+    "skip", "sort", "star", "starmap", "story", "svc_book",
+    "switch_track", "time", "turnin", "type_talk", "undo", "window_bg",
+    "window_frame", "xp", "xp_fill", "xp_trough", "zone",
 }) do
     astralArt[name] = astralDir .. name
 end
@@ -191,8 +194,9 @@ end
 -- A named picture: the active design's file when it has one, else
 -- QuestMaster's own. New slots a design alone has (window_bg, emblem, ...)
 -- answer nil without a design.
+local panelArt = {quest_panel = true, destination = true, folio = true, selection = true, control = true}
 function UI.Art(name)
-    if (name == "quest_panel" or name == "destination") and not UI.IsAstral() then name = "card" end
+    if panelArt[name] and not UI.IsAstral() then name = "card" end
     local design = QM.Design
     local path = design and design.AssetPath and design:AssetPath(name) or nil
     if path then return path end
@@ -856,6 +860,19 @@ local function Move(ag, x, y, duration, order, delay)
     if delay and t.SetStartDelay then t:SetStartDelay(delay) end
     if t.SetSmoothing then t:SetSmoothing("OUT") end
     return t
+end
+
+-- Move only the knob. Its anchor already reflects the saved value, so a
+-- cancelled animation or a second click always lands on the correct side.
+function UI.SlideSwitch(knob, distance)
+    if knob.switchMotion then knob.switchMotion:Stop() end
+    if not UI.AnimationsOn() then return end
+    local motion = Group(knob, "switch:" .. distance, function(g)
+        Move(g, -distance, 0, 0.001, 1)
+        Move(g, distance, 0, 0.15, 2)
+    end)
+    knob.switchMotion = motion
+    if motion then motion:Play() end
 end
 
 -- A single expanding glint. Animate only the decorative texture so the

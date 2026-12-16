@@ -4,6 +4,17 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.7] - 2026-12-15 — Astral
+
+- 17 new textures for settings and the diary. Settings cards, sections, toggles, sliders and buttons now follow Astral.
+- All four diary chapters have a new reading pane with a star chart and a bookmarked selection. The map scrolls with the entry while notes and tags stay in reach.
+- Filtering selects a matching entry and clears the reader if there are no results. Narrow layouts move the buttons below long titles.
+- Tab transitions, sliding switches and entry animations respect the animation setting.
+
+**Deutsch** — 17 neue Grafiken für Einstellungen und Tagebuch. Die vier Kapitel haben einen neuen Lesebereich mit Sternenkarte und Lesezeichen. Karte und Text scrollen gemeinsam. Notizen und Markierungen bleiben erreichbar. Die Suche zeigt nur passende Einträge. Animationen lassen sich abschalten.
+
+---
+
 ## [3.31.0-beta.6] - 2026-12-15 — Astral
 
 - 37 new textures for the tracker, including the frame, zone headers, quest cards, guide destination, level badge, XP bar and controls.

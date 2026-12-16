@@ -191,3 +191,43 @@ icons = {
 icons["focus_on"] = icons["focus_off"] + "M11 12H13"
 for name, path in icons.items():
     draw(name, 64, 64, f'<path transform="scale(2.66667)" d="{path}" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
+
+# Window furniture shared by the settings and diary pages.
+draw("folio", 128, 128, gradient("#123249", "#091c2e") + """
+<rect x="1" y="1" width="126" height="126" rx="14" fill="url(#t)" stroke="#346077" stroke-width="2"/>
+<path d="M14 3H114" stroke="#90e3e3" opacity=".38"/>
+<path d="M2 32V16Q2 2 16 2H31" stroke="#89cfd9" stroke-width="2" fill="none"/>""")
+draw("selection", 128, 64, gradient("#27516a", "#143449") + """
+<rect x="1" y="1" width="126" height="62" rx="10" stroke="#548ba0" fill="url(#t)" stroke-width="2"/>
+<path fill="#8df5ec" d="M5 8L10 32 5 56 1 32Z"/>
+<path d="M106 3H119L125 9" fill="none" stroke="#ffe0a2" stroke-width="2"/>""")
+draw("control", 64, 64, gradient("#ffffff", "#9ebfd2") + """
+<rect x="1" y="1" width="62" height="62" rx="12" fill="url(#t)" stroke="white" stroke-width="2"/>
+<path d="M12 5H52" stroke="white" stroke-width="3"/>""")
+draw("switch_track", 64, 32, gradient("#b0d5df", "#ffffff") + """
+<rect x="1" y="1" width="62" height="30" rx="15" stroke="white" stroke-width="2" fill="url(#t)"/>""")
+draw("knob", 64, 32, gradient("#ffffff", "#acddf2") + """
+<rect x="1" y="1" width="62" height="30" rx="15" stroke="#ffffff" stroke-width="2" fill="url(#t)"/>""")
+draw("chapter_rule", 256, 16, """
+<path fill="#9adbdc" d="M0 7H111L118 8 111 9H0ZM256 7H145L138 8 145 9H256Z"/>
+<path fill="#ffdf94" d="M128 0L131 5 138 8 131 11 128 16 125 11 118 8 125 5Z"/>""")
+draw("starmap", 512, 128, gradient("#1b5066", "#0c2235") + """
+<g fill="none" stroke="#8ae5ed" opacity=".32">
+<circle cx="417" cy="68" r="52"/><circle cx="417" cy="68" r="73"/>
+<path d="M0 95L56 52 107 69 189 24 228 46 267 36 321 79 417 68 470 22 512 40M367 68H467M417 18V118"/>
+</g>
+<g fill="#beeef5" opacity=".7">""" + "".join(
+    f'<circle cx="{(i*131)%512}" cy="{(i*i*7+11*i)%127}" r="{.6+i%4*.25}"/>' for i in range(65)
+) + """</g><path fill="#ffe1a1" d="M417 34L421 64 451 68 421 72 417 102 413 72 383 68 413 64Z"/>""")
+for name, path in {
+    "search": "M10 3A7 7 0 1 0 10 17A7 7 0 1 0 10 3M15 15L22 22",
+    "brush": "M7 15L18 3Q22 1 21 6L10 17M10 17Q10 22 2 21Q4 19 4 17Q4 14 7 15Z",
+    "rebuild": "M4 10Q7 0 17 5L21 9M21 3V9H15M20 14Q17 24 7 19L3 15M3 21V15H9",
+    "play": "M6 3L21 12 6 21Z", "info": "M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3M12 11V16M12 7V7.5",
+    "close": "M5 5L19 19M5 19L19 5",
+    "days": "M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7M8 15H9M15 15H16",
+    "seen": "M2 12Q12 -3 22 12Q12 27 2 12ZM12 9A3 3 0 1 0 12 15A3 3 0 1 0 12 9",
+    "story": "M5 20V4H19V20ZM9 4V20M12 9H16M12 13H15",
+    "bookmark": "M6 3H18V22L12 17 6 22Z",
+}.items():
+    draw(name, 64, 64, f'<path transform="scale(2.66667)" d="{path}" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')

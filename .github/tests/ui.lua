@@ -127,14 +127,17 @@ profile.arrow.style = "classic"
 assert(not QM.ArrowTexture():find("Astral"))
 profile.arrow.style = nil
 for _, name in ipairs({
-    "accept", "badge_collect", "badge_kill", "badge_use", "border", "card",
+    "accept", "badge_collect", "badge_kill", "badge_use", "bookmark", "border",
+    "brush", "card", "chapter_rule", "close", "control", "days",
     "destination", "dial", "done", "flag", "flare", "focus_off",
-    "focus_on", "go", "grip", "horizon", "level_ring", "logo",
-    "marker_ground", "marker_pin", "medal_crest", "medal_ring", "minus", "navarrow",
-    "navigate", "note", "party", "pill", "plus", "quest_panel",
-    "quests", "rested", "section_band", "settings", "skip", "sort",
-    "star", "svc_book", "time", "turnin", "type_talk", "undo",
-    "window_bg", "window_frame", "xp", "xp_fill", "xp_trough", "zone",
+    "focus_on", "folio", "go", "grip", "horizon", "info",
+    "knob", "level_ring", "logo", "marker_ground", "marker_pin", "medal_crest",
+    "medal_ring", "minus", "navarrow", "navigate", "note", "party",
+    "pill", "play", "plus", "quest_panel", "quests", "rebuild",
+    "rested", "search", "section_band", "seen", "selection", "settings",
+    "skip", "sort", "star", "starmap", "story", "svc_book",
+    "switch_track", "time", "turnin", "type_talk", "undo", "window_bg",
+    "window_frame", "xp", "xp_fill", "xp_trough", "zone",
 }) do
     local path = QM.UI.Icon(name):gsub("\\", "/"):gsub("^Interface/AddOns/QuestMaster/", "")
     assert(io.open(path .. ".tga", "rb")):close()
@@ -186,6 +189,73 @@ for _, width in ipairs({QM.Hub.MIN_W, QM.Hub.WIDTH, 1300}) do
     assert(hub.sortPick:IsShown() and hub.searchBox:IsShown())
     hub.sortPick.scripts.OnEnter(hub.sortPick)
     hub.sortPick.scripts.OnLeave(hub.sortPick)
+end
+-- Exercise the diary layout and map controls without a live C_Map API.
+do
+    local diary = QM.Diary
+    local keys = {story = "g:", days = "d:", people = "p:", seen = "s:"}
+    QM.Diary = {
+        Tick = noop, NoteHolder = noop,
+        List = function(self)
+            local key = keys[self.chapter]
+            return {{key = key.."1", label = "First"}, {key = key.."2", label = "Second"}}
+        end,
+        Searched = function(self, list)
+            if self.search == "none" then return {} end
+            return self.search == "second" and {list[2]} or list
+        end,
+        PageFor = function(self, key)
+            return key and string.rep("Title ", 12) or "", "Details", {key or ""}, self.chapter == "story" and {} or nil
+        end,
+        Story = {},
+    }
+    loadModule("Modules/DiaryMap")
+    function QM.Diary.Story:DrawMap(map, sitting)
+        map.sitting = sitting
+        map:Show()
+        return true
+    end
+    for _, width in ipairs({780, 940, 1450}) do
+        hub:SetWidth(width)
+        for page, chapter in pairs(QM.Hub.DIARY_PAGES) do
+            hub.searchBox:SetText("")
+            QM.Hub:Show(page)
+            local d = hub.diaryCard
+            assert(d.banner:IsShown() and d.note:IsShown() and d.title:GetWidth() >= 260)
+            assert(d.tag:IsShown() == (chapter == "people" or chapter == "seen"))
+            assert(d.map:IsShown() == (chapter == "story"))
+            if d.map:IsShown() then
+                assert(d.map:GetParent() == d.body and d.body:GetHeight() > d.map.mapH)
+                assert(d.map.mapH < hub:GetHeight() - 230)
+                d.map.view = nil
+                d.map.zoomIn.scripts.OnClick()
+                assert(d.map.view.zoom == 1.4)
+                d.map.zoomOut.scripts.OnClick()
+                assert(math.abs(d.map.view.zoom - 1) < 0.001)
+            end
+            d.scroll.range = 100
+            d.scroll:SetVerticalScroll(50)
+            hub.searchBox:SetText("second")
+            QM.Hub:Refresh()
+            assert(d.shownKey == keys[chapter].."2" and d.scroll:GetVerticalScroll() == 0)
+            d.scroll:SetVerticalScroll(12)
+            QM.Hub:Refresh()
+            assert(d.scroll:GetVerticalScroll() == 12)
+            hub.searchBox:SetText("none")
+            QM.Hub:Refresh()
+            assert(not d.shownKey and not d.note:IsShown() and not d.tag:IsShown())
+        end
+    end
+    QM:ApplySkin("modern")
+    hub = QM.Hub.frame
+    hub.searchBox:SetText("")
+    QM.Hub:Show("people")
+    assert(not hub.diaryCard.banner:IsShown() and not hub.trim:IsShown())
+    QM:ApplySkin("astral")
+    hub = QM.Hub.frame
+    QM.Hub:Refresh()
+    assert(hub.diaryCard.banner:IsShown() and hub.trim:IsShown())
+    QM.Diary = diary
 end
 hub:Hide()
 
@@ -329,7 +399,7 @@ do
         calls = calls + 1
         local g = CreateFrame("AnimationGroup")
         function g:CreateAnimation(kind) return CreateFrame(kind) end
-        function g:Stop() self.scripts.OnStop() end
+        function g:Stop() if self.scripts.OnStop then self.scripts.OnStop() end end
         function g:Play() self.played = (self.played or 0) + 1 end
         return g
     end
@@ -352,6 +422,17 @@ do
     profile.animations = false
     QM.UI.AstralFlare(owner, anchor)
     assert(not light:IsShown() and motion.played == 3)
+    local knob = CreateFrame("Frame")
+    profile.animations = true
+    QM.UI.SlideSwitch(knob, 22)
+    local first = knob.switchMotion
+    QM.UI.SlideSwitch(knob, -22)
+    assert(first ~= knob.switchMotion)
+    QM.UI.SlideSwitch(knob, 22)
+    assert(first == knob.switchMotion and first.played == 2)
+    profile.animations = false
+    QM.UI.SlideSwitch(knob, -22)
+    assert(first.played == 2)
     widget.CreateAnimationGroup = nil
     QM.UI.AstralFlare(CreateFrame("Frame"), anchor)
     QM:ApplySkin("modern")
