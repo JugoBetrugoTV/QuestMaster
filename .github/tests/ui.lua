@@ -109,7 +109,11 @@ function widget:Hide()
     self.visible = false
 end
 function widget:ClearFocus() self.focus = false end
-function widget:ClearAllPoints() end
+function widget:SetPoint(point, target, edge, x, y)
+    self.points = self.points or {}
+    self.points[point] = {target, edge, x, y}
+end
+function widget:ClearAllPoints() self.points = {} end
 function QM:GetFont() return "font" end
 local clock = 10
 function GetTime() return clock end
@@ -130,7 +134,7 @@ QM.Design:SelectSkin("astral")
 assert(QM.UI.IsAstral() and sky.path:match("Astral.*horizon$"))
 assert(QM.UI.Look("cardPad", 3) == 4)
 assert(QM.UI.Palette().bgDark[1] == QM.SKINS.astral.bgDark[1])
-assert(QM.ArrowTexture():match("Astral.*navarrow$"))
+assert(QM.ArrowTexture():match("Astral.*classic_lance$"))
 profile.arrow.style = "classic"
 assert(not QM.ArrowTexture():find("Astral"))
 profile.arrow.style = nil
@@ -139,6 +143,8 @@ for _, name in ipairs({
     "bookmark", "border", "brush", "card", "chapter_rule", "close",
     "control", "days", "destination", "dial", "done", "flag",
     "flare", "focus_off", "focus_on", "folio", "go", "grip",
+    "classic_kill", "classic_collect", "classic_use", "classic_explore", "classic_talk", "classic_escort", "classic_done",
+    "classic_lance", "classic_crystal", "classic_crest", "classic_counter", "classic_scroll", "classic_light",
     "classic_voice", "classic_tool", "classic_disclosure",
     "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
     "classic_hide", "classic_frame", "classic_title", "classic_zone",
@@ -476,6 +482,19 @@ do
     profile.animations = false
     QM.UI.AstralFlare(owner, anchor)
     assert(not light:IsShown() and motion.played == 3)
+    QM.UI.ClassicGleam(owner)
+    assert(not owner.classicLight)
+    profile.animations = true
+    QM.UI.ClassicGleam(owner)
+    local gleam = owner.classicLight.qmMotion.gleam
+    assert(owner.classicLight:IsShown())
+    gleam.scripts.OnFinished()
+    assert(not owner.classicLight:IsShown())
+    QM.UI.ClassicGleam(owner)
+    assert(gleam.played == 2)
+    owner:SetWidth(36)
+    QM.UI.ClassicGleam(owner)
+    assert(not owner.classicLight:IsShown())
     local knob = CreateFrame("Frame")
     profile.animations = true
     QM.UI.SlideSwitch(knob, 22)
@@ -494,7 +513,7 @@ do
     QM:ApplySkin("astral")
     assert(QM.UI.Art("destination"):match("Astral.*destination$"))
 end
--- Navigation transitions and live compass rotation, without game map data.
+-- Navigation transitions and live crystal rotation, without game map data.
 do
     function widget:SetRotation(angle) self.angle = angle end
     profile.arrow.style, profile.arrow.enabled, profile.enabled = "modern", true, true
@@ -502,16 +521,17 @@ do
     QM:InitializeArrow()
     arrow = QM.ArrowFrame
     QM:UpdateArrowSettings()
-    assert(arrow.astral and arrow.dial:IsShown() and arrow.checkmark.path:match("arrival$"))
+    assert(arrow.astral and arrow.arrow.path:match("classic_lance$") and arrow.checkmark.path:match("arrival$"))
     QM.currentWaypoint = {mapId = 1, x = 0.4, y = 0.5, description = "Westfall"}
     function GetPlayerFacing() return 0.2 end
     QM:DrawArrow(0.1)
     QM:AnimateArrow(0.1)
-    assert(arrow.bearing:IsShown() and arrow.bearing.angle == arrow.arrow.angle)
+    assert(arrow.crystal.path:match("classic_crystal$") and arrow.crystal.points.CENTER[1] == arrow.arrow)
+    assert(arrow.crystal:IsShown() and arrow.crystal.angle == arrow.arrow.angle)
     assert(math.abs(arrow.arrow.angle - 0.8) < 0.001)
     QM.HBD.distance = 4
     QM:DrawArrow(0.1)
-    assert(arrow.checkmark:IsShown() and not arrow.bearing:IsShown())
+    assert(arrow.checkmark:IsShown() and not arrow.crystal:IsShown())
     QM.HBD.invalid = true
     QM:DrawArrow(0.1)
     assert(not arrow.checkmark:IsShown() and not arrow.arrow:IsShown())
@@ -519,7 +539,7 @@ do
     profile.arrow.style = "classic"
     QM:UpdateArrowSettings()
     QM:DrawArrow(0.1)
-    assert(not arrow.dial:IsShown() and not arrow.bearing:IsShown() and arrow.arrow:IsShown())
+    assert(not arrow.arrow.path:match("classic_lance$") and not arrow.crystal:IsShown() and arrow.arrow:IsShown())
     QM.currentWaypoint = nil
 end
 
@@ -582,8 +602,61 @@ do
     local m = QM.WorldMarker:CreateMarker()
     assert(m.beamArt.path:match("Astral.*marker_beam$") and m.flareArt.path:match("Astral.*marker_flare$"))
     assert(m.labelBg.path:match("Astral.*destination$"))
+    -- A 2048 x 857 viewport with the destination at (571, 23), as on
+    -- an ultrawide Classic client. The game reports no native clamp.
+    local wm, nav = QM.WorldMarker, CreateFrame("Frame")
+    local w, h = UIParent:GetWidth(), UIParent:GetHeight()
+    local x, y, yards, native = 571, 23, 143, false
+    UIParent:SetSize(2048, 857)
+    function UIParent:GetEffectiveScale() return 0.75 end
+    function nav:GetEffectiveScale() return 1.5 end
+    function nav:GetCenter() return x / 2, y / 2 end
+    function m:SetPoint(_, anchor, _, dx, dy)
+        self.anchor, self.dx, self.dy = anchor, dx, dy
+    end
+    local oldNav, oldTrack = C_Navigation, C_SuperTrack
+    C_Navigation = {
+        GetFrame = function() return nav end,
+        GetDistance = function() return yards end,
+        WasClampedToScreen = function() return native end,
+    }
+    C_SuperTrack = {IsSuperTrackingAnything = function() return true end}
+    QM.currentWaypoint = {description = "Aufstand im Verlies"}
+    wm.placed, wm.ownUserWaypoint = QM.currentWaypoint, true
+    wm:UpdateMarker(0.05)
+    assert(m.anchor == UIParent and m.edge:IsShown() and m.distance:GetText() ~= "")
+    assert(m.dy + 857/2 > 160 and m.dx < 0 and not m.label:IsShown())
+    assert(not m.beamArt:IsShown() and not m.groundArt:IsShown() and not m.head:IsShown())
+    assert(math.abs(m.dx/m.dy - (571-1024)/(23-857/2)) < 0.001)
+    assert(m.edge.path:match("classic_lance$") and not m.sparkFrame:IsShown())
+    y = 174
+    wm:UpdateMarker(0.05)
+    assert(m.edge:IsShown())  -- No flicker just inside the margin.
+    y = 410
+    wm:UpdateMarker(0.05)
+    assert(m.anchor == nav and m.label:IsShown() and m.beamArt:IsShown() and not m.edge:IsShown())
+    assert(m.beamH == 112 and m.sparkFrame:IsShown())
+    x, y = 72, 685
+    wm:UpdateMarker(0.05)
+    assert(m.labelOffset > 0 and m.beamH < 100 and not m.edge:IsShown())
+    x, y = 1900, 840
+    wm:UpdateMarker(0.05)
+    assert(m.edge:IsShown() and not m.groundArt:IsShown())
+    x, y, native = 1600, 400, true
+    wm:UpdateMarker(0.05)
+    assert(m.edge:IsShown() and not m.head:IsShown())
+    native, yards = false, 24
+    wm:UpdateMarker(0.05)
+    assert(m.head:IsShown() and m.groundArt:IsShown() and not m.beamArt:IsShown())
+    assert(m.anchor == nav and m.labelOffset == 0)
+    UIParent:SetSize(w, h)
+    UIParent.GetEffectiveScale = nil
+    C_Navigation, C_SuperTrack = oldNav, oldTrack
+    QM.currentWaypoint, wm.placed, wm.ownUserWaypoint = nil, nil, nil
+    m:Hide()
     QM:ApplySkin("modern")
     QM:RefreshWorldMarkerTheme()
+    assert(m.edge.path == QM.UI.Icon("navarrow") and m.edge:GetWidth() == 26)
     assert(m.labelBg.path == QM.UI.Icon("card") and m.labelBg.color[4] == 0.55)
     QM:ApplySkin("astral")
     local button = CreateFrame("Button")
@@ -602,11 +675,6 @@ end
 -- Render the tracker and guide together using the same profile that had
 -- its old statistics open. Track both scroll edges through relayouts.
 do
-    function widget:SetPoint(point, target, edge, x, y)
-        self.points = self.points or {}
-        self.points[point] = {target, edge, x, y}
-    end
-    function widget:ClearAllPoints() self.points = {} end
     widget.GetLeft, widget.GetTop = noop, noop
     QM.GetHeaderFont = QM.GetFont
     QM:ApplySkin("astral")
@@ -633,6 +701,7 @@ do
     function UnitLevel() return 20 end
     local height = guide:RenderInTracker(parent, 0)
     local block = guide.trackerBlock
+    assert(block.rollers[1]:IsShown() and block.rollers[2].path:match("classic_scroll$"))
     assert(height < 165 and block.heroSlice.path:match("Astral.*classic_paper$"))
     assert(block.rows[1].icon.path:match("classic_seal$") and block.heroSlice.shown)
     assert(block.actions.buttons[1].art.path:match("classic_button$"))
@@ -648,6 +717,7 @@ do
     assert(block.chevron.box:IsShown() and not block.chevron.b:IsShown())
     profile.tracker.windowStyle = "minimal"
     guide:RenderInTracker(parent, 0)
+    assert(not block.rollers[1]:IsShown())
     assert(not block.heroSlice.shown and not block.rows[1].icon.path:find("classic_seal"))
     profile.tracker.windowStyle = nil
     guide:RenderInTracker(parent, 0)
@@ -687,8 +757,10 @@ do
     end
     assert(inMenu(QM.L.RAIL_TURNIN))
     QM:UpdateTrackerLayout(180)
+    assert(f.header.icon.path:match("classic_seal$"))
     assert(inMenu(QM.L.RAIL_VIEW) and f.header.moreBtn:IsShown())
     QM:UpdateTrackerLayout(560)
+    assert(f.header.icon.path:match("classic_crest$"))
     assert(f.header.sortBtn:IsShown() and not inMenu(QM.L.RAIL_VIEW))
     assert(info.docked and not info.detailsVisible and info.barFill:GetHeight() == 4)
     assert(info.xpTrough:IsShown() and info.xpTrough.path:match("xp_trough$"))
@@ -741,6 +813,7 @@ do
     assert(card.tracked and card.strip:IsShown() and not card.outline.shown)
     assert(f.frameArt.shown and f.frameArt.path:match("classic_frame$"))
     assert(f.surface.path:match("classic_hide$") and f.header.bandArt.path:match("classic_title$"))
+    assert(rows[1].rowIcon.path:match("classic_talk$"))
     assert(rows[1].levelText:GetText() == "[14]" and not rows[1].kindDisc:IsShown())
     assert(card.rule:IsShown() and rows[2].collapseBtn.chevron.arrow:IsShown())
     assert(rows[2].collapseBtn.chevron.collapsed and not rows[1].collapseBtn.chevron.collapsed)
@@ -758,6 +831,7 @@ do
     QM:UpdateInfoBar()
     QM:UpdateTracker()
     assert(not info.docked and card.strip:IsShown() and not block.preview:IsShown())
+    assert(not block.rollers[2]:IsShown())
     assert(block.heroSlice.shown and card.surface.path == QM.UI.Art("quest_panel"))
     assert(not block.chevron.box:IsShown() and block.chevron.b:IsShown())
     assert(not f.frameArt.shown and rows[1].levelText:GetText() == "14")

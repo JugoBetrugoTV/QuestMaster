@@ -4,6 +4,20 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.14] - 2026-12-27 — Classic tracker, forged arrow and waypoint fix
+
+- The tracker has a winged crest, embossed title and zone bands, brass counters and a parchment guide. Seven new icons distinguish quest types. Hovering over Navigate sends a glint across the rim. Narrow trackers use the small seal.
+- The Astral navigation arrow is a gold blade. Its inset gem changes colour with the heading and pulses when you face the target. The original Classic arrow option remains available.
+- Near the screen edge, a small arrow and distance replace the beam even when the game misses the edge. Inside the view, the shorter beam follows the actual target and leaves space above it for the quest label.
+
+**Deutsch**
+
+- Der Tracker erhält ein geflügeltes Wappen, geprägte Leisten, Messingzähler und einen Guide auf Pergament. Sieben Symbole unterscheiden die Questarten. Beim Überfahren von „Navigieren“ glänzt der Rand kurz auf. In schmalen Fenstern bleibt das kleine Siegel.
+- Der goldene Navigationspfeil trägt einen Stein, der seine Farbe mit der Richtung wechselt und kurz aufleuchtet, wenn du aufs Ziel zuläufst. Die bisherige Pfeiloption „Classic“ bleibt erhalten.
+- Am Bildschirmrand ersetzen ein kleiner Pfeil und die Entfernung den Lichtstrahl. Im Sichtfeld sitzt der kürzere Strahl am Ziel und lässt Platz für die Questbeschriftung. Bestehende Astral-Profile erhalten das Design automatisch.
+
+---
+
 ## [3.31.0-beta.13] - 2026-12-27 — Classic tracker and navigation
 
 - The tracker has a thinner metal frame, a quieter leather background and aligned quest levels. Difficulty colours remain on the levels. Gold arrows expand quests, and a speaker marks available voice-over.

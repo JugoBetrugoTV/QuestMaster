@@ -662,7 +662,7 @@ end
 function WM:CheckFrozen(nav)
     if not (nav and nav.GetCenter and GetPlayerFacing) then return false end
     local facing = Try(GetPlayerFacing)
-    local x, y = nav:GetCenter()
+    local x, y = Try(nav.GetCenter, nav)
     if type(facing) ~= "number" or type(x) ~= "number" or type(y) ~= "number" then
         self.freeze = nil
         return false
@@ -1040,7 +1040,6 @@ function WM:CreateMarker()
 
     -- Off screen: an arrow at the edge of the screen, pointing the way
     f.edge = Art(f, "OVERLAY", 0, "navarrow", 26, 26)
-    Follow(f.edge, "navarrow")
     f.edge:SetPoint("CENTER", f, "CENTER", 0, 0)
     f.edge:Hide()
 
@@ -1073,7 +1072,15 @@ function WM:Paint(complete)
     f.ripple:SetVertexColor(c[1], c[2], c[3], 1)
     f.icon:SetVertexColor(c[1], c[2], c[3])
     f.spark:SetVertexColor(1, 0.94, 0.6)
-    f.edge:SetVertexColor(c[1], c[2], c[3])
+    local lance = Icon("classic_lance")
+    f.edge:SetTexture(lance or Icon("navarrow"))
+    if lance then
+        f.edge:SetSize(32, 32)
+        f.edge:SetVertexColor(1, 1, 1)
+    else
+        f.edge:SetSize(26, 26)
+        f.edge:SetVertexColor(c[1], c[2], c[3])
+    end
     -- A design that painted the marker in its own colour keeps it (the state
     -- of the quest is in the words and the distance)
     local keep = QM.UI and QM.UI.Look and QM.UI.Look("markerKeepColor", false)
@@ -1122,6 +1129,51 @@ local GROUND = 120  -- yards: closer than this the target's height is right - a 
 
 -- WoW's Lua has math.atan2; a newer Lua (the test tools) has atan(y, x)
 local Atan2 = math.atan2 or function(y, x) return math.atan(y, x) end
+
+-- Some Classic clients leave the navigation frame just inside the viewport
+-- without reporting a clamp. A beam there appears to land on the action bars.
+-- Work in UIParent units, including when the game scales the navigation frame.
+-- Only the edge indicator can move away from the original world projection.
+local function PlaceMarker(f, nav, clamped)
+    local x, y = Try(nav.GetCenter, nav)
+    local w, h = UIParent:GetWidth(), UIParent:GetHeight()
+    if not (x and y and w and h and w > 0 and h > 0) then return nil end
+    local ns = Try(nav.GetEffectiveScale, nav) or 1
+    local us = UIParent:GetEffectiveScale() or 1
+    x, y = x * ns / us, y * ns / us
+
+    -- Leave space for several rows of action buttons plus distance and ETA.
+    -- Hysteresis keeps a bobbing camera from flickering between the two modes.
+    local bottom = math.min(h * 0.26, math.max(90, h * 0.14) + 52)
+    local side = math.min(w * 0.20, math.max(56, GROUND_W * 0.6))
+    local top = math.min(h * 0.33, (PIN + 78) * 1.15)
+    local margin = f.atEdge and 8 or 0
+    local edge = clamped or y < bottom + margin or y > h - top - margin
+        or x < side + margin or x > w - side - margin
+    if edge then
+        local dx, dy = x - w / 2, y - h / 2
+        -- Intersect the direction ray with the inset viewport. Independent
+        -- x/y clamping would give a misleading bearing near the corners.
+        local t = 1
+        if dx ~= 0 then t = math.min(t, (w / 2 - side) / math.abs(dx)) end
+        if dy < 0 then t = math.min(t, (h / 2 - bottom) / -dy)
+        elseif dy > 0 then t = math.min(t, (h / 2 - top) / dy) end
+        local ex, ey = dx * t, dy * t
+        if not f.atEdge or math.abs(ex - f.edgeX) > 0.5 or math.abs(ey - f.edgeY) > 0.5 then
+            f:ClearAllPoints()
+            f:SetPoint("CENTER", UIParent, "CENTER", ex, ey)
+            f.edgeX, f.edgeY = ex, ey
+        end
+        f.edge:SetRotation(Atan2(dy, dx) - math.pi / 2)
+        f.anchoredTo = nil
+    elseif f.anchoredTo ~= nav or f.atEdge then
+        f:ClearAllPoints()
+        f:SetPoint("CENTER", nav, "CENTER", 0, 0)
+        f.anchoredTo = nav
+    end
+    f.atEdge = edge
+    return edge, x, w, h - y
+end
 
 -- Every frame (throttled): follow the navigation frame, update the words
 -- The marker is looked at twenty times a second. Setting a text, a texture
@@ -1207,10 +1259,10 @@ function WM:UpdateMarker(dt)
         return
     end
 
-    if f.anchoredTo ~= nav then
-        f:ClearAllPoints()
-        f:SetPoint("CENTER", nav, "CENTER", 0, 0)
-        f.anchoredTo = nav
+    local clamped, screenX, screenWidth, above = PlaceMarker(f, nav, Try(C_Navigation.WasClampedToScreen) or false)
+    if clamped == nil then
+        f:Hide()
+        return
     end
 
     local title, detail, icon = Content()
@@ -1234,7 +1286,6 @@ function WM:UpdateMarker(dt)
     end
 
     local yards = Distance()
-    local clamped = C_Navigation.WasClampedToScreen and Try(C_Navigation.WasClampedToScreen) or false
     local near = not clamped and yards ~= nil and yards < NEAR
 
     -- Size by distance, eased so it never jumps
@@ -1285,6 +1336,7 @@ function WM:UpdateMarker(dt)
             f.groundArt:SetAlpha(grounded and 1 or 0.45)
         end
         f.head:SetShown(not clamped)
+        if f.sparkFrame then f.sparkFrame:SetShown(not clamped) end
         f.head:ClearAllPoints()
         if f.pinArt then
             -- the pin's tip stands on the shaft
@@ -1304,17 +1356,6 @@ function WM:UpdateMarker(dt)
         end
         f.edge:SetShown(clamped)
     end
-    if clamped and nav.GetCenter and UIParent.GetCenter then
-        local nx, ny = nav:GetCenter()
-        local cx, cy = UIParent:GetCenter()
-        if nx and cx then
-            local ns = nav.GetEffectiveScale and nav:GetEffectiveScale() or 1
-            local us = UIParent.GetEffectiveScale and UIParent:GetEffectiveScale() or 1
-            local angle = Atan2(ny * ns - cy * us, nx * ns - cx * us)
-            f.edge:SetRotation(angle - math.pi / 2)   -- the arrow art points up
-        end
-    end
-
     -- Words
     local hasDetail = not clamped and detail ~= nil and detail ~= ""
     local wordsChanged = SetTextIfChanged(f.title, title)
@@ -1323,11 +1364,27 @@ function WM:UpdateMarker(dt)
     f.detail:SetShown(hasDetail)
     local showLabel = not clamped and (title or "") ~= ""
     f.label:SetShown(showLabel)
-    if showLabel and (wordsChanged or reshaped) then
-        local w = math.max(f.title:GetStringWidth() or 60, hasDetail and (f.detail:GetStringWidth() or 0) or 0)
-        f.label:SetSize(math.ceil(w) + 20, hasDetail and 36 or 24)
-        f.label:ClearAllPoints()
-        f.label:SetPoint("BOTTOM", f.head, "TOP", 0, 4)
+    if showLabel then
+        local scale = f.lastScale or 1
+        local limit = math.floor(math.min(330, (screenWidth - 40) / scale))
+        if wordsChanged or reshaped or limit ~= f.labelLimit then
+            f.labelLimit = limit
+            f.title:SetWordWrap(false)
+            f.detail:SetWordWrap(false)
+            f.title:SetWidth(0)
+            f.detail:SetWidth(0)
+            local w = math.max(f.title:GetStringWidth() or 60, hasDetail and (f.detail:GetStringWidth() or 0) or 0)
+            f.labelWidth = math.min(math.ceil(w), limit) + 20
+            if w > limit then f.title:SetWidth(limit); f.detail:SetWidth(limit) end
+            f.label:SetSize(f.labelWidth, hasDetail and 36 or 24)
+        end
+        local half = f.labelWidth * scale / 2 + 6
+        local offset = (math.max(half, math.min(screenWidth - half, screenX)) - screenX) / scale
+        if f.labelOffset ~= offset then
+            f.labelOffset = offset
+            f.label:ClearAllPoints()
+            f.label:SetPoint("BOTTOM", f.head, "TOP", offset, 4)
+        end
     end
     local texture = icon or Icon("go")
     if f.iconTexture ~= texture then
@@ -1337,7 +1394,10 @@ function WM:UpdateMarker(dt)
     f.icon:SetShown(not (QM.UI and QM.UI.Look and QM.UI.Look("markerNoIcon", false)))
 
     -- Distance: under the ground mark, or under the edge arrow
-    SetTextIfChanged(f.distance, FormatDistance(yards))
+    local distanceText = FormatDistance(yards)
+    if SetTextIfChanged(f.distance, distanceText) and f.distanceBg then
+        f.distanceBg:SetShown((distanceText or "") ~= "")
+    end
     if reshaped then
         f.distance:ClearAllPoints()
         if clamped then
@@ -1359,16 +1419,11 @@ function WM:UpdateMarker(dt)
     -- take the head off the top), and breathes a little
     if f.beamArt then
         local room = BEAM_H
-        if not clamped and f.GetCenter and UIParent.GetTop then
-            local _, cy = f:GetCenter()
-            if cy then
-                local es = f.GetEffectiveScale and f:GetEffectiveScale() or 1
-                local us = UIParent.GetEffectiveScale and UIParent:GetEffectiveScale() or 1
-                local top = (UIParent:GetTop() or 0) * us
-                room = ((top - cy * es) / es) / (f.scaleNow or 1) - 76
-            end
+        if beamUp then
+            local labelHeight = showLabel and (hasDetail and 36 or 24) or 0
+            room = above / (f.lastScale or 1) - PIN - labelHeight - (grounded and 2 or 22) - 8
         end
-        local h = math.max(80, math.min(BEAM_H, room))
+        local h = math.max(12, math.min(BEAM_H, room))
         if not f.beamH or math.abs(h - f.beamH) > 3 then
             f.beamH = h
             f.beamArt:SetHeight(h)
@@ -1395,7 +1450,7 @@ function WM:UpdateMarker(dt)
 
     -- Arrived: a sparkle once, then fade out rather than sit on the target
     local arrive = tonumber(settings.arrivalDist) or 10
-    if yards and yards < arrive and f.arrivedFor ~= key then
+    if not clamped and yards and yards < arrive and f.arrivedFor ~= key then
         f.arrivedFor = key
         if QM.UI and QM.UI.Burst then QM.UI.Burst(f.spark) end
     end
@@ -1469,7 +1524,7 @@ WM.OVER_PLAYER_ALPHA = 0.35
 function WM:OverPlayer(f, nav, clamped)
     local want = 1
     if Settings().markerFadeOverPlayer ~= false and not clamped and nav and nav.GetCenter and UIParent.GetCenter then
-        local nx, ny = nav:GetCenter()
+        local nx, ny = Try(nav.GetCenter, nav)
         local cx, cy = UIParent:GetCenter()
         if nx and cx then
             local ns = nav.GetEffectiveScale and nav:GetEffectiveScale() or 1

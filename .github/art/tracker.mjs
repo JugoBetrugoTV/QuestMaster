@@ -72,15 +72,26 @@ function paint(save) {
     const d = Math.min(y,64-y)
     if (d<2) return brass(24)
     if (d<3.6) return brass(y<32 ? 177 : 130)
-    const v = 77 - y*.66 + noise(x,y)*.37 - 8*Math.cos(x*Math.PI/128)
+    // Embossed lozenges between two narrow lines of gold couching.
+    const u = Math.abs((x % 32) - 16), n = noise(x,y)
+    if (d<6) return brass(36+n*.32)
+    if (d<7.5) return brass(112+n)
+    if (d<10 && u<2) return brass(169+n)
+    const fold = u + Math.abs(y-32)*.65 - 16
+    const relief = Math.abs(fold)<1.4 ? (fold>0 ? 9 : -12) : 0
+    const v = 73 - y*.58 + n*.34 + relief - 8*Math.cos(x*Math.PI/128)
     return rgb(v*1.3,v*.44,v*.34)
   })
   draw('zone',256,32,(x,y) => {
     const edge = Math.min(x,256-x)
     const a = 255*clamp((edge-1)/10)
     if (y<1.35 || y>30.8) return brass(y<16 ? 131 : 73,a)
-    const v = 48 - y*.41 + noise(x,y)*.22
-    return rgb(v*1.12,v*.85,v*.63,a)
+    const d = Math.min(y,32-y), n = noise(x,y)
+    if (d<2.8) return brass(y<16 ? 47 : 27,a)
+    if (d<4) return brass(y<16 ? 95+n : 59+n,a)
+    const glow = Math.exp(-((x-64)**2)/6400)
+    const v = 42 - y*.48 + n*.28 + 9*glow
+    return rgb(v*1.22+glow*8,v*.83,v*.59,a)
   })
   // Worn edges and fibres in the inner quest sheet.
   draw('paper',128,128,(x,y) => {

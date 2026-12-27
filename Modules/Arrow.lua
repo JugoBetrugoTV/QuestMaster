@@ -23,8 +23,7 @@ local ROTATION_SMOOTH = 11    -- higher = snappier rotation, lower = floatier
 local BOB_SPEED = 2.3         -- vertical float speed (idle life)
 local BOB_AMOUNT = 2.5        -- vertical float distance in pixels
 -- Custom QuestMaster artwork (replaces the old Blizzard minimap guide arrow).
--- Two styles: "modern", the flat arrow of the icon set (tinted like every
--- icon), and "classic", the shaded one with its bevel baked in.
+-- "modern" follows the skin, while "classic" selects the original bevelled arrow.
 local ARROW_TEX = "Interface\\AddOns\\QuestMaster\\Media\\arrow"
 local ARROW_MODERN = "Interface\\AddOns\\QuestMaster\\Media\\Icons\\navarrow"
 
@@ -36,7 +35,7 @@ local function ArrowTexture()
         local design = QM.Design and QM.Design.AssetPath and QM.Design:AssetPath("navarrow")
         if design then return design end
     end
-    return QM.UI.Icon("navarrow") or ARROW_MODERN
+    return QM.UI.Icon("classic_lance") or QM.UI.Icon("navarrow") or ARROW_MODERN
 end
 QM.ArrowTexture = ArrowTexture
 
@@ -53,8 +52,8 @@ local function ArrowSize()
     return ARROW_SIZE
 end
 
--- Keep the dial fixed. Only the outer bearing rotates with the needle.
-local function ApplyCompass(f)
+-- The blade and inset share one pivot. Tint just the stone for alignment.
+local function ApplyArrowArt(f)
     local astral = QM.UI.IsAstral() and QM.db.profile.arrow.style ~= "classic"
     f.astral = astral
     if f.eta then
@@ -65,11 +64,11 @@ local function ApplyCompass(f)
         if astral then f.objective:SetTextColor(1, 0.92, 0.74)
         else f.objective:SetTextColor(0.88, 0.88, 0.92) end
     end
-    f.dial:SetTexture(QM.UI.Icon("dial"))
-    f.dial:SetShown(astral)
-    f.bearing:SetTexture(QM.UI.Icon("bearing"))
-    f.bearing:SetRotation(f.displayOrientation or 0)
-    f.bearing:SetShown(astral and f.directionKnown and not f.checkmark:IsShown() or false)
+    if astral then f.arrow:SetVertexColor(1, 1, 1) end
+    f.aligned = false
+    f.crystal:SetTexture(QM.UI.Icon("classic_crystal"))
+    f.crystal:SetRotation(f.displayOrientation or 0)
+    f.crystal:SetShown(astral and f.directionKnown and not f.checkmark:IsShown() or false)
     f.checkmark:SetTexture(QM.UI.Icon(astral and "arrival" or "done"))
     if astral then f.checkmark:SetVertexColor(1, 1, 1)
     else f.checkmark:SetVertexColor(0.35, 0.85, 0.45) end
@@ -80,6 +79,7 @@ local function ApplyArrowSize()
     local size = ArrowSize()
     ArrowFrame.arrowContainer:SetSize(size, size)
     ArrowFrame.arrow:SetSize(size, size)
+    ArrowFrame.crystal:SetSize(size, size)
     ArrowFrame.shadow:SetSize(size + 8, size + 8)
     ArrowFrame.checkmark:SetSize(math.min(size, ARROW_SIZE) * 0.7, math.min(size, ARROW_SIZE) * 0.7)
 end
@@ -252,14 +252,6 @@ function QM:InitializeArrow()
     arrowContainer:SetPoint("TOP", ArrowFrame, "TOP", 0, 0)
     ArrowFrame.arrowContainer = arrowContainer
 
-    -- A stationary compass ring keeps the arrow visible against bright terrain.
-    ArrowFrame.dial = arrowContainer:CreateTexture(nil, "BACKGROUND", nil, -5)
-    ArrowFrame.dial:SetPoint("CENTER")
-    ArrowFrame.dial:SetSize(ARROW_SIZE, ARROW_SIZE)
-    ArrowFrame.bearing = arrowContainer:CreateTexture(nil, "OVERLAY", nil, 1)
-    ArrowFrame.bearing:SetPoint("CENTER")
-    ArrowFrame.bearing:SetSize(ARROW_SIZE + 9, ARROW_SIZE + 9)
-
     -- Drop shadow for depth (offset down-right, soft) - the main 3D cue
     local shadow = arrowContainer:CreateTexture(nil, "BACKGROUND", nil, -4)
     shadow:SetSize(ArrowSize() + 8, ArrowSize() + 8)
@@ -275,6 +267,9 @@ function QM:InitializeArrow()
     arrow:SetTexture(ArrowTexture())
     arrow:SetVertexColor(0.2, 0.9, 0.3)  -- Green by default
     ArrowFrame.arrow = arrow
+    ArrowFrame.crystal = arrowContainer:CreateTexture(nil, "OVERLAY", nil, 1)
+    ArrowFrame.crystal:SetPoint("CENTER", arrow, "CENTER")
+    ArrowFrame.crystal:SetSize(ArrowSize(), ArrowSize())
 
     -- Arrived checkmark
     local check = arrowContainer:CreateTexture(nil, "OVERLAY")
@@ -314,7 +309,7 @@ function QM:InitializeArrow()
     obj:SetShadowOffset(1, -1)
     obj:SetShadowColor(0, 0, 0, 0.8)
     ArrowFrame.objective = obj
-    ApplyCompass(ArrowFrame)
+    ApplyArrowArt(ArrowFrame)
 
     -- Glow layers removed by design - just the arrow + its drop shadow.
     -- Kept as inert hidden textures so other code paths stay safe.
@@ -621,8 +616,8 @@ end
 -- Clear the previous arrival state immediately when the client cannot
 -- resolve the new destination. Never indicate a bearing without a vector.
 local function DirectionUnavailable(f)
-    f.directionKnown, f.hasTarget = false, false
-    f.bearing:Hide()
+    f.directionKnown, f.hasTarget, f.aligned = false, false, false
+    f.crystal:Hide()
     f.arrow:Hide()
     f.shadow:Hide()
     f.checkmark:Hide()
@@ -636,8 +631,8 @@ function QM:DrawArrow(elapsed)
     local waypoint = self.currentWaypoint
     if not waypoint then
         -- No waypoint - show idle state
-        ArrowFrame.directionKnown = false
-        ArrowFrame.bearing:Hide()
+        ArrowFrame.directionKnown, ArrowFrame.aligned = false, false
+        ArrowFrame.crystal:Hide()
         ArrowFrame.distance:SetShown(QM.db.profile.arrow.showDistance ~= false)
         ArrowFrame.targetOrientation = 0  -- smoothly settle pointing "up"
         ArrowFrame.hasTarget = true
@@ -745,8 +740,8 @@ function QM:DrawArrow(elapsed)
         ArrowFrame.arrow:Hide()
         ArrowFrame.shadow:Hide()
         local justArrived = not ArrowFrame.checkmark:IsShown()
-        ArrowFrame.directionKnown = false
-        ArrowFrame.bearing:Hide()
+        ArrowFrame.directionKnown, ArrowFrame.aligned = false, false
+        ArrowFrame.crystal:Hide()
         ArrowFrame.checkmark:Show()
         if justArrived and ArrowFrame.astral then
             QM.UI.Pop(ArrowFrame.checkmark, 1.2)
@@ -772,10 +767,10 @@ function QM:DrawArrow(elapsed)
 
     -- Show arrow elements
     if ArrowFrame.astral and not ArrowFrame.directionKnown then
-        QM.UI.FadeIn(ArrowFrame.bearing, 0.18)
+        QM.UI.FadeIn(ArrowFrame.crystal, 0.18)
     end
     ArrowFrame.directionKnown = true
-    ArrowFrame.bearing:SetShown(ArrowFrame.astral)
+    ArrowFrame.crystal:SetShown(ArrowFrame.astral)
     ArrowFrame.arrow:Show()
     ArrowFrame.shadow:Show()
     ArrowFrame.checkmark:Hide()
@@ -805,7 +800,14 @@ function QM:DrawArrow(elapsed)
     end
 
     local r, g, b = self:ArrowAlignmentColor(orientation)
-    QM.UI.IconTint(ArrowFrame.arrow, r, g, b)
+    if ArrowFrame.astral then
+        ArrowFrame.arrow:SetVertexColor(1, 1, 1)
+        ArrowFrame.crystal:SetVertexColor(0.16 + 0.84*r, 0.12 + 0.88*g, 0.08 + 0.92*b)
+        if r == 0 and not ArrowFrame.aligned then QM.UI.Pop(ArrowFrame.crystal, 1.14) end
+        ArrowFrame.aligned = r == 0
+    else
+        QM.UI.IconTint(ArrowFrame.arrow, r, g, b)
+    end
     ArrowFrame.shadow:SetVertexColor(0, 0, 0, 0.45)
 
     DrawObjectiveText(self, waypoint)
@@ -868,7 +870,7 @@ function QM:AnimateArrow(elapsed)
         if af.animTime ~= nil or af.displayOrientation ~= angle then
             af.animTime, af.displayOrientation = nil, angle
             af.arrow:SetRotation(angle)
-            if af.astral then af.bearing:SetRotation(angle) end
+            if af.astral then af.crystal:SetRotation(angle) end
             af.shadow:SetRotation(angle)
             af.arrow:SetPoint("CENTER", 0, 0)
             af.shadow:SetPoint("CENTER", 2.5, -3)
@@ -887,7 +889,7 @@ function QM:AnimateArrow(elapsed)
     af.displayOrientation = cur
 
     af.arrow:SetRotation(cur)
-    if af.astral then af.bearing:SetRotation(cur) end
+    if af.astral then af.crystal:SetRotation(cur) end
     af.shadow:SetRotation(cur)
 
     -- Gentle vertical float; the shadow lags (parallax) to sell the depth.
@@ -1564,7 +1566,7 @@ function QM:UpdateArrowSettings()
     if not ArrowFrame then return end
 
     -- The style the player picked (Arrow tab)
-    ApplyCompass(ArrowFrame)
+    ApplyArrowArt(ArrowFrame)
     ArrowFrame.arrow:SetTexture(ArrowTexture())
     ArrowFrame.shadow:SetTexture(ArrowTexture())
     ApplyArrowSize()
@@ -1634,7 +1636,7 @@ function QM:SetArrowColor(colorName)
     local color = ArrowColorOf(colorName)
 
     -- Apply to arrow textures
-    QM.UI.IconTint(ArrowFrame.arrow, color[1], color[2], color[3])
+    if not ArrowFrame.astral then QM.UI.IconTint(ArrowFrame.arrow, color[1], color[2], color[3]) end
 
     -- Apply to glows with reduced intensity
     if ArrowFrame.outerGlow then

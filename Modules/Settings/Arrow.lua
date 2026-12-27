@@ -42,7 +42,7 @@ function QM:CreateArrowTab(content)
             if QM.UpdateInfoBar then QM:UpdateInfoBar() end
         end)
     cy = CreateDropdown(card.content, cy, L["ARROW_STYLE"],
-        {{value = "modern", text = L["ARROW_STYLE_MODERN"]}, {value = "classic", text = L["ARROW_STYLE_CLASSIC"]}},
+        {{value = "modern", text = QM.UI.IsAstral() and L["ARROW_STYLE_FORGED"] or L["ARROW_STYLE_MODERN"]}, {value = "classic", text = L["ARROW_STYLE_CLASSIC"]}},
         function() return QM.db.profile.arrow.style == "classic" and "classic" or "modern" end,
         function(v) QM.db.profile.arrow.style = v; if QM.UpdateArrowSettings then QM:UpdateArrowSettings() end end)
     -- The arrow's layer, as the tracker has one (Thews: "a Window Layer

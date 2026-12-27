@@ -111,7 +111,9 @@ Astral (Classic / Forever) uses dark leather, brass edges and parchment.
 The tracker marks the current destination on a separate sheet. Gold arrows
 expand quests, square controls fold zones, and the speaker plays a quest's
 voice-over when available. The XP bar has ten divisions and turns blue while
-rested. The compass and quest markers use the same brass and enamel artwork.
+rested. Seven coloured symbols identify quest types. The gem on the forged
+arrow turns green when you face the destination. At screen edges, a smaller
+arrow and distance replace the waypoint beam to leave room for action bars.
 
 To switch, open `/qm` → **Appearance**, select the first design (the base skin)
 and choose **Astral** or **Modern** in the skin list. The arrow's Classic style

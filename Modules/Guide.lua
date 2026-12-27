@@ -2164,6 +2164,16 @@ local function BuildTrackerBlock(parent)
     block.hero:Hide()
     block.heroSlice = QM.UI.NineSlice(block, QM.UI.ArtRef("destination"), 5, nil, nil, "BACKGROUND", 1, block.hero)
     block.heroSlice:Hide()
+    block.rollers = {}
+    for _, side in ipairs({"LEFT", "RIGHT"}) do
+        local roller = block:CreateTexture(nil, "BACKGROUND", nil, 2)
+        QM.UI.SetArt(roller, "classic_scroll")
+        roller:SetWidth(10)
+        roller:SetPoint("TOP" .. side, block.hero, "TOP" .. side, 0, 2)
+        roller:SetPoint("BOTTOM" .. side, block.hero, "BOTTOM" .. side, 0, -2)
+        roller:Hide()
+        block.rollers[#block.rollers + 1] = roller
+    end
 
     -- Between "here" and "later": a small "Then" and a plain hairline after it
     -- (2.46.0: a line with an ornament in its middle, which looked like a
@@ -2418,7 +2428,7 @@ local function DrawRow(row, line, style, used, rowHeight, font, size, inset, pap
     -- rows, the text-only mode and the other skins on their normal palette.
     local flags = paper and "" or TextFlags()
     if paper then
-        style.indent = style.accent and 15 or 20
+        style.indent = style.accent and 18 or 22
         style.r, style.g, style.b = 0.21, 0.12, 0.05
         if line.done then style.r, style.g, style.b = 0.12, 0.30, 0.12 end
     end
@@ -2857,7 +2867,7 @@ function Guide:RenderInTracker(parent, yOffset)
             frame:ClearAllPoints()
             if inset then
                 used = math.max(used, heroTop + height)
-                frame:SetPoint("RIGHT", block, "TOPRIGHT", -14, -(heroTop + used) / 2)
+                frame:SetPoint("RIGHT", block, "TOPRIGHT", paper and -18 or -14, -(heroTop + used) / 2)
             else
                 used = used + (paper and 7 or 4)
                 frame:SetPoint("TOP", block, "TOP", 0, -used)
@@ -2962,6 +2972,9 @@ function Guide:RenderInTracker(parent, yOffset)
     end
     block.lastStopKey = stopKey
 
+    for _, roller in ipairs(block.rollers) do
+        roller:SetShown(paper and heroTop ~= nil and heroBottom ~= nil or false)
+    end
     if heroTop and heroBottom then
         block.hero:ClearAllPoints()
         block.hero:SetPoint("TOPLEFT", block, "TOPLEFT", 4, -(heroTop - 2))

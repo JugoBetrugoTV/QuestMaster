@@ -769,6 +769,16 @@ local function HeaderArt(minimal)
     end
 end
 
+local function SetHeaderEmblem(f, header, minimal, span)
+    local crest = UI.IsAstral() and not minimal and span >= 300
+    local emblem = crest and UI.Icon("classic_crest") or UI.IsAstral() and UI.Icon("classic_seal") or UI.Art("emblem")
+    local size = emblem and UI.Look("emblemSize", 24) or 18
+    header.icon:SetTexture(emblem or UI.Icon("logo"))
+    local width = crest and size * 2 or size
+    header.icon:SetSize(width, size)
+    f.iconGlow:SetSize(width, size)
+end
+
 local function DesignArt(minimal)
     local f = TrackerFrame
     local header = f.header
@@ -838,11 +848,7 @@ local function DesignArt(minimal)
     end
 
     -- The emblem in place of the logo, and the colours of the rules
-    local emblem = UI.IsAstral() and UI.Icon("classic_seal") or UI.Art("emblem")
-    local size = emblem and UI.Look("emblemSize", 24) or 18
-    header.icon:SetTexture(emblem or UI.Icon("logo"))
-    header.icon:SetSize(size, size)
-    f.iconGlow:SetSize(size, size)
+    SetHeaderEmblem(f, header, minimal, WindowWidth())
     local rule = UI.Look("headerRule", nil) or {1, 1, 1, 0.07}
     f.accent:SetColorTexture(rule[1], rule[2], rule[3], rule[4])
     local info = f.infoBar
@@ -1345,6 +1351,7 @@ local function CreateSectionHeader()
         if self.lastToggle and now - self.lastToggle < 0.3 then return end
         self.lastToggle = now
         collapsedZones[self.key] = not collapsedZones[self.key]
+        if self.medal and self.medal:IsShown() then UI.Pop(self.medal, 1.13) end
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
         QM:UpdateTracker()
     end
@@ -1370,7 +1377,22 @@ end
 -- place of the hairline
 local function SectionBand(f)
     local path = UI.Look("sectionStyle", nil) == "band" and UI.Art("section_band") or nil
-    if UI.IsAstral() and not IsMinimal() then path = UI.Icon("classic_zone") end
+    local classic = UI.IsAstral() and not IsMinimal()
+    if classic then
+        path = UI.Icon("classic_zone")
+        if not f.medal then
+            f.medal = f:CreateTexture(nil, "ARTWORK", nil, -1)
+            f.medal:SetTexture(UI.Icon("classic_counter"))
+            f.medal:SetSize(20, 20)
+            f.medal:SetPoint("RIGHT", f, "RIGHT", -3, 0)
+        end
+    end
+    if f.medal then
+        f.medal:SetShown(classic and (f.count:GetText() or "") ~= "")
+        f.count:ClearAllPoints()
+        if classic then f.count:SetPoint("CENTER", f.medal, "CENTER")
+        else f.count:SetPoint("RIGHT", -4, 0) end
+    end
     if path then
         if not f.band then
             f.band = UI.ThreeSlice(f, path, "BACKGROUND", 0)
@@ -2186,9 +2208,9 @@ local function ShowKindBadge(f, kind, size, alpha)
         f.kindDisc:Hide()
         f.rowRing:Hide()
         f.rowIcon:ClearAllPoints()
-        f.rowIcon:SetTexture(KindIcon(kind, k.glyph))
-        f.rowIcon:SetSize(size - 2, size - 2)
-        f.rowIcon:SetVertexColor(1, 0.82, 0.45, alpha)
+        f.rowIcon:SetTexture(UI.Icon("classic_" .. kind) or KindIcon(kind, k.glyph))
+        f.rowIcon:SetSize(size, size)
+        f.rowIcon:SetVertexColor(1, 1, 1, alpha)
         f.rowIcon:Show()
         f.kindName = kind
         return f.rowIcon
@@ -3753,7 +3775,8 @@ function QM:UpdateTrackerLayout(width, height)
     -- The title: the long one while it fits beside the buttons, else the short ones
     local buttons = 0
     for _, button in ipairs(header.buttons) do if button:IsShown() then buttons = buttons + 1 end end
-    local room = width - buttons * (18 + gap) - (astral and (2 * Edge() + 50) or 40)
+    if astral then SetHeaderEmblem(TrackerFrame, header, IsMinimal(), width) end
+    local room = width - buttons * (18 + gap) - (astral and (2 * Edge() + header.icon:GetWidth() + 24) or 40)
     local brand = "|cFF" .. UI.Look("brandHex", "FFD700")
     local title = veryNarrow and L["QM_SHORT"] or (narrow and L["QUESTS_SHORT"] or L["TRACKER_TITLE"])
     header.title:SetText(brand .. title .. "|r")

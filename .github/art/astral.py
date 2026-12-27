@@ -42,6 +42,92 @@ draw("logo", 128, 128, """
 <path d="M24 24L64 42 104 24 86 64 104 104 64 86 24 104 42 64Z" fill="#ac4a29"/>
 """ + rose)
 draw("star", 64, 64, '<path fill="white" d="M32 0L40 23 64 32 40 41 32 64 24 41 0 32 24 23Z"/>')
+# The needle is forged as two aligned layers. The blade keeps its gold
+# highlights while the crystal alone carries the directional colour.
+metal = """
+<defs>
+<linearGradient id="gold14" x1=".15" y1="0" x2=".8" y2="1">
+ <stop stop-color="#fffad0"/><stop offset=".18" stop-color="#ffce65"/>
+ <stop offset=".34" stop-color="#a44d11"/><stop offset=".5" stop-color="#ffe081"/>
+ <stop offset=".68" stop-color="#be7527"/><stop offset=".9" stop-color="#5a290e"/><stop offset="1" stop-color="#eeb957"/>
+</linearGradient>
+<linearGradient id="sun14" x2=".25" y2="1">
+ <stop stop-color="#ffffde"/><stop offset=".38" stop-color="#fff09f"/>
+ <stop offset=".7" stop-color="#efae34"/><stop offset="1" stop-color="#a94d0c"/>
+</linearGradient>
+<linearGradient id="shade14" x2=".9" y2=".3">
+ <stop stop-color="#c47519"/><stop offset=".32" stop-color="#ffce57"/>
+ <stop offset=".75" stop-color="#b6580e"/><stop offset="1" stop-color="#813712"/>
+</linearGradient>
+<radialGradient id="ruby14" cx=".35" cy=".18" r=".76">
+ <stop stop-color="#ff7141"/><stop offset=".4" stop-color="#b51d0e"/>
+ <stop offset=".84" stop-color="#5a0e08"/><stop offset="1" stop-color="#2a0a08"/>
+</radialGradient>
+</defs>
+"""
+blade = """
+<path d="M64 4L111 73 91 67 103 88 78 78 81 104 64 122 47 104 50 78 25 88 37 67 17 73Z"
+ stroke="#1b0c04" stroke-width="7" stroke-linejoin="round" fill="url(#gold14)"/>
+<path d="M64 4L111 73 91 67 103 88 78 78 81 104 64 122 47 104 50 78 25 88 37 67 17 73Z"
+ stroke="#fff1a0" stroke-width="2" fill="url(#gold14)"/>
+<path d="M64 6L20 70 54 57 64 41Z" fill="url(#sun14)"/>
+<path d="M64 6L108 70 74 57 64 41Z" fill="url(#shade14)"/>
+<path d="M64 15L64 42 39 61Z" fill="#ffffcd"/>
+<path d="M64 16L64 43 90 61Z" fill="#9d4909"/>
+<path d="M29 70L64 35 99 70 83 63 94 81 72 72 76 101 64 114 52 101 56 72 34 81 45 63Z" fill="#4a210c"/>
+<path d="M43 69L64 43 85 69 70 63 72 100 64 108 56 100 58 63Z" fill="url(#gold14)"/>
+<path d="M64 44L56 98 64 107Z" fill="#ffef91"/>
+<path d="M64 48L85 72 64 98 43 72Z" fill="#28150e" stroke="url(#gold14)" stroke-width="3"/>
+<path d="M64 5L69 19 64 16 59 19Z" fill="#fffddd"/>
+"""
+crystal = """
+<path d="M64 54L80 72 64 91 48 72Z" fill="#aaa"/>
+<path d="M64 54L48 72 64 70Z" fill="white"/>
+<path d="M64 54L64 70 80 72Z" fill="#dedede"/>
+<path d="M64 70L80 72 64 91Z" fill="#777"/>
+<path d="M64 60L74 72 64 84 54 72Z" fill="white"/>
+"""
+draw("classic_lance", 128, 128, metal + blade)
+draw("classic_crystal", 128, 128, crystal)
+# The wing tips stay outside the enamel shield. The short silhouette
+# leaves room for the quest count and the tool buttons at small widths.
+wing = """
+<path d="M5 24Q30 42 96 29L104 94 46 86 55 76 23 62 32 60 14 43Z" fill="url(#gold14)" stroke="#1e0e05" stroke-width="5"/>
+<path d="M11 31Q43 48 91 36L85 53Q32 58 11 31Z" fill="url(#sun14)"/>
+<path d="M28 52Q47 64 90 57L91 70Q48 73 28 52Z" fill="#edb654"/>
+<path d="M48 72Q64 78 94 74L100 87Q64 89 48 72Z" fill="#b8782f"/>
+"""
+crest = wing + '<g transform="translate(256 0) scale(-1 1)">' + wing + '</g>' + """
+<path d="M128 4L179 22 174 75Q170 99 128 124Q86 99 82 75L77 22Z" fill="url(#gold14)" stroke="#25130a" stroke-width="5"/>
+<path d="M128 15L168 29 163 75Q158 92 128 111Q98 92 93 75L88 29Z" fill="url(#ruby14)" stroke="#401909" stroke-width="5"/>
+<path d="M114 32Q128 26 142 32L134 73H122ZM128 76L138 87 128 98 118 87Z" fill="url(#sun14)" stroke="#552105" stroke-width="3"/>
+<path d="M117 33L125 32 126 62Z" fill="#fffccc"/>
+"""
+draw("classic_crest", 256, 128, metal + crest)
+draw("classic_counter", 64, 64, metal + """
+<path d="M32 2L58 13 62 34 55 52 32 62 9 52 2 34 6 13Z" stroke="#1a100a" stroke-width="3" fill="url(#gold14)"/>
+<circle cx="32" cy="32" r="24" fill="#25130a" stroke="#4d2814" stroke-width="3"/>
+<path d="M13 21Q32 -1 51 21" fill="none" stroke="#dd9c47" stroke-width="2.5"/>
+""")
+draw("classic_scroll", 64, 128, metal + """
+<defs><linearGradient id="rod">
+<stop stop-color="#46200c"/><stop offset=".22" stop-color="#ae6528"/>
+<stop offset=".44" stop-color="#ffe0a2"/><stop offset=".82" stop-color="#9f632c"/><stop offset="1" stop-color="#492309"/>
+</linearGradient></defs>
+<path d="M12 15H55V113H12Z" fill="url(#rod)" stroke="#442208" stroke-width="3"/>
+<path d="M4 13L16 3H51L61 13V24L51 31H14L4 24Z M4 115L16 125H51L61 115V104L51 97H14L4 104Z" fill="url(#gold14)" stroke="#301404" stroke-width="3"/>
+<path d="M6 17H60M6 111H60" stroke="#ffd573" stroke-width="4"/>
+<path d="M13 42H54M13 84H54" stroke="#ffdf91" stroke-width="2"/>
+""")
+draw("classic_light", 128, 32, """
+<defs><radialGradient id="shine">
+<stop stop-color="#fffbd7"/><stop offset=".28" stop-color="#ffd673" stop-opacity=".85"/>
+<stop offset="1" stop-color="#ffac37" stop-opacity="0"/>
+</radialGradient></defs>
+<ellipse cx="64" cy="16" rx="64" ry="15" fill="url(#shine)"/>
+<path fill="#ffffdf" d="M0 16L59 14 64 4 69 14 128 16 69 18 64 28 59 18Z"/>
+""")
+
 draw("dial", 128, 128, """
 <defs><linearGradient id="brass" x2="0" y2="1">
  <stop stop-color="#ffe4a3"/><stop offset=".48" stop-color="#96612c"/>
@@ -115,17 +201,67 @@ draw("medal_crest", 64, 64, """
  d="M32 1L41 6 54 10 58 23 63 32 58 41 54 54 41 58 32 63 23 58 10 54 6 41 1 32 6 23 10 10 23 6Z
  M32 10A22 22 0 1 0 32 54A22 22 0 1 0 32 10Z"/>""")
 
+# Compact silhouettes for quest rows, kept separate from the monochrome
+# objective glyphs so the latter can still inherit the quest colour.
+kinds = {
+    "kill": """
+<path d="M56 3L52 22 23 48 16 39 40 9Z" fill="#aac1d2" stroke="#291509" stroke-width="4"/>
+<path d="M56 3L20 43 14 39 40 9Z" fill="#fffbe4"/>
+<path d="M7 56L21 42" stroke="#56200f" stroke-width="12"/>
+<path d="M7 56L21 42" stroke="#ce3d22" stroke-width="7"/>
+<path d="M4 33L9 25 37 53 31 60 24 48 14 39Z" fill="url(#sun14)" stroke="#4e240c" stroke-width="3"/>
+<circle cx="7" cy="56" r="6" fill="url(#gold14)"/>
+""",
+    "collect": """
+<path d="M16 5L25 7 32 2 39 7 50 4 41 21Q76 59 32 60Q-10 59 23 21Z" fill="url(#shade14)" stroke="#32170a" stroke-width="4"/>
+<path d="M23 23L16 43 31 24 39 25 48 49Q57 33 39 21Z" fill="#883907"/>
+<path d="M18 19H46" stroke="#ffe199" stroke-width="7"/>
+<circle cx="35" cy="42" r="12" fill="url(#sun14)" stroke="#733410" stroke-width="3"/>
+<path d="M35 35L40 42 35 49 30 42Z" fill="#954500"/>
+""",
+    "use": """
+<path d="M20 5H44V14H39V23Q70 46 47 59H17Q-5 46 25 23V14H20Z" fill="#83d8ff" stroke="#2b2124" stroke-width="4"/>
+<path d="M15 35Q26 29 49 35Q61 45 45 55H19Q8 47 15 35Z" fill="#1862cd"/>
+<path d="M21 6H43V18H21Z" fill="url(#sun14)" stroke="#421e0a" stroke-width="3"/>
+<path d="M27 29Q15 36 18 44M24 49L28 50" fill="none" stroke="#fff9ef" stroke-width="6" stroke-linecap="round"/>
+""",
+    "explore": """
+<circle cx="32" cy="32" r="23" fill="#174c50" stroke="url(#sun14)" stroke-width="5"/>
+<path d="M32 1L41 23 63 32 41 41 32 63 23 41 1 32 23 23Z" fill="url(#sun14)" stroke="#442613" stroke-width="2"/>
+<path d="M32 3V32L41 23ZM61 32H32L41 41ZM32 61V32L23 41ZM3 32H32L23 23Z" fill="#b46022"/>
+<circle cx="32" cy="32" r="7" fill="#c53415"/>
+""",
+    "talk": """
+<path d="M8 9Q32 0 56 9Q63 25 56 42L35 45 14 59 18 44 8 42Q2 26 8 9Z" fill="url(#sun14)" stroke="#33170a" stroke-width="4"/>
+<path d="M16 19H48M16 30H39" stroke="#612b0b" stroke-width="6" stroke-linecap="round"/>
+""",
+    "escort": """
+<path d="M32 3L58 13 54 41 32 61 10 41 6 13Z" fill="url(#gold14)" stroke="#230f08" stroke-width="4"/>
+<path d="M32 11L50 18 47 37 32 51 17 37 14 18Z" fill="url(#ruby14)"/>
+<path d="M32 16L36 26 46 29 36 32 32 44 28 32 18 29 28 26Z" fill="#fff2b0"/>
+""",
+    "done": """
+<path d="M5 31L14 23 26 35 52 6 61 13 26 57Z" fill="#75ec6b" stroke="#173008" stroke-width="4"/>
+<path d="M10 31L26 47 55 11" stroke="#e0ff9b" fill="none" stroke-width="4"/>
+""",
+}
+for kind, symbol in kinds.items():
+    draw("classic_" + kind, 64, 64, metal + symbol)
+samples = "".join(f'<g transform="translate({466+i*45} 44) scale(.6)">{symbol}</g>'
+                  for i, symbol in enumerate(kinds.values()))
+
 # Render the PR artwork key from the same vector sources as the game textures.
 preview = f"""
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="128">
-{sky}
+{metal}{sky}
 <rect width="1024" height="128" fill="#200f08" opacity=".42"/>
-<g transform="translate(22 9) scale(.86)">{art['logo']}</g>
+<g transform="translate(8 28) scale(.54)">{crest}</g>
 <g fill="#ffebb9" font-family="DejaVu Serif">
  <text x="155" y="65" font-size="40" font-weight="bold">QuestMaster</text>
  <text x="158" y="97" font-size="17" letter-spacing="6" fill="#ffe4a3">CLASSIC  /  FOREVER</text>
 </g>
-<g transform="translate(815 12) scale(.80)">{art['dial']}{art['navarrow']}</g>
+{samples}
+<g transform="translate(815 12) scale(.80)">{blade}<g>{crystal.replace("white", "#5dff9d").replace("#aaa", "#16ac6f").replace("#dedede", "#45c787").replace("#777", "#1a8857")}</g></g>
 <g transform="translate(923 82) scale(.64)">{art['marker_ground']}</g>
 <g transform="translate(926 24) scale(1.2)">{art['marker_pin']}</g>
 </svg>"""

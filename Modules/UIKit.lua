@@ -98,6 +98,8 @@ for _, name in ipairs({
     "bookmark", "border", "brush", "card", "chapter_rule", "close",
     "control", "days", "destination", "dial", "done", "flag",
     "flare", "focus_off", "focus_on", "folio", "go", "grip",
+    "classic_kill", "classic_collect", "classic_use", "classic_explore", "classic_talk", "classic_escort", "classic_done",
+    "classic_lance", "classic_crystal", "classic_crest", "classic_counter", "classic_scroll", "classic_light",
     "classic_voice", "classic_tool", "classic_disclosure",
     "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
     "classic_hide", "classic_frame", "classic_title", "classic_zone",
@@ -155,6 +157,7 @@ local astralLook = {
     titleColor = {1, 0.88, 0.54}, titleComplete = {0.54, 0.96, 0.41},
     cardPad = 4, rowGap = 2, guideCardAlpha = 0,
     outline = {1, 1, 1, 0}, shadowAlpha = 0.75,
+    markerPin = 42, markerPinOpen = 4, markerBeam = {30, 112}, markerGround = {72, 36}, markerFlare = 78,
     markerLabel = {0.11, 0.07, 0.04, 0.94}, markerLabelText = {1, 0.92, 0.73},
 }
 
@@ -872,6 +875,42 @@ local function Move(ag, x, y, duration, order, delay)
     if delay and t.SetStartDelay then t:SetStartDelay(delay) end
     if t.SetSmoothing then t:SetSmoothing("OUT") end
     return t
+end
+
+-- A short reflection along the upper lip of a wide brass button.
+function UI.ClassicGleam(button)
+    local light = button.classicLight
+    if not (UI.IsAstral() and UI.AnimationsOn() and button:GetWidth() >= 80) then
+        if light then
+            local motion = light.qmMotion.gleam
+            if motion then motion:Stop() end
+            light:Hide()
+        end
+        return
+    end
+    if not light then
+        light = button:CreateTexture(nil, "OVERLAY", nil, 4)
+        button.classicLight = light
+        light:SetTexture(UI.Icon("classic_light"))
+        light:SetBlendMode("ADD")
+        light:SetSize(36, 9)
+        light:SetPoint("CENTER", button, "TOP", -20, -3)
+        light:Hide()
+    end
+    local motion = Group(light, "gleam", function(g)
+        Alpha(g, 0, 0.85, 0.12, 1)
+        Move(g, 16, 0, 0.12, 1)
+        Alpha(g, 0.85, 0, 0.29, 2)
+        Move(g, 24, 0, 0.29, 2)
+        local function hide() light:Hide() end
+        g:SetScript("OnFinished", hide)
+        g:SetScript("OnStop", hide)
+    end)
+    if motion then
+        motion:Stop()
+        light:Show()
+        motion:Play()
+    end
 end
 
 -- Move only the knob. Its anchor already reflects the saved value, so a

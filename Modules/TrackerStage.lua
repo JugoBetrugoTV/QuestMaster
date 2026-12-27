@@ -248,7 +248,10 @@ local function AtlasButton(parent, atlas, withIcon)
     b:SetScript("OnSizeChanged", PlaceArt)
     b:SetScript("OnEnter", function(self)
         self.over = true
-        if self.def and self.icon and UI.IsAstral() then UI.Pop(self.icon, 1.16) end
+        if self.def and self.icon and UI.IsAstral() then
+            UI.Pop(self.icon, 1.16)
+            if self.def.key == "navigate" then UI.ClassicGleam(self) end
+        end
         Skin(self)
         if self.tip then
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -416,7 +419,7 @@ local function RefreshActions(row, fs, bannerWidth, destinationWidth)
             x = Lay("icons")
         end
         row.frame:SetWidth(x)
-        return x + textRoom + 24 <= bannerWidth and x + 20 or nil
+        return x + textRoom + 24 <= bannerWidth and x + 24 or nil
     end
     local x = Lay("all")
     -- A fourth button ("Not here") on a narrow tracker: the symbols alone rather than past the edge
