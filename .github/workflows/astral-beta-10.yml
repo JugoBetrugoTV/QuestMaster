@@ -1,5 +1,5 @@
-# One-time publication of the tested tracker build, isolated from the PR.
-name: Publish Astral beta 10 to Wago
+# Read-only verification of the public download after publication.
+name: Verify the Wago beta 10 package
 on:
   push:
     branches: [release/astral-beta-10]
@@ -8,18 +8,41 @@ permissions:
   contents: read
 
 jobs:
-  wago-beta:
-    if: github.event.created && github.repository == 'JugoBetrugoTV/QuestMaster'
+  verify:
+    if: github.event.before == 'eaaa76833e6a9c28fee48cbd4c60403ee85cb581'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: 1e65ea218acdd7e4de3f83f4d7073f468753e884
           persist-credentials: false
-      - name: Publish beta to Wago only
-        env:
-          ADDON: QuestMaster
-          WAGO_ID: BNBw9L6x
-          WAGO_BETA: 3.31.0-beta.10
-          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
-        run: bash .github/release.sh
+      - name: Compare Wago download to tracked addon files
+        run: |
+          python3 - <<'PY'
+          import io, json, pathlib, re, subprocess, time, urllib.parse, zipfile
+          def get(url):
+              return subprocess.run(['curl', '--proto', '=https', '--max-time', '90', '--retry', '2', '-fsSL', url],
+                                    stdout=subprocess.PIPE).stdout
+          url = 'https://addons.wago.io/addons/quest-master/versions?stability=beta&page=1'
+          for i in range(6):
+              page = get(url + '&check=' + str(int(time.time()))).decode()
+              data = re.search('<script data-page="app" type="application/json">(.*?)</script>', page, re.S)
+              items = json.loads(data.group(1))['props']['releases']['data']
+              version = next((v for v in items if v['label'] == '3.31.0-beta.10'), None)
+              if version and version['is_processed'] and version.get('download_link'):
+                  break
+              time.sleep(10)
+          else:
+              raise RuntimeError('Beta not yet available')
+          print('Wago processed', version['label'])
+          link = version['download_link']
+          assert urllib.parse.urlsplit(link).hostname == 'addons.wago.io'
+          expected = {p for p in subprocess.check_output(['git','ls-files','-z']).decode().split(chr(0))
+                      if p and not p.startswith('.')}
+          with zipfile.ZipFile(io.BytesIO(get(link))) as pkg:
+              files = [p for p in pkg.namelist() if not p.endswith('/')]
+              assert set(files) == {'QuestMaster/' + p for p in expected}
+              for p in expected:
+                  assert pathlib.Path(p).read_bytes() == pkg.read('QuestMaster/' + p), p
+              print('Verified byte-for-byte', len(expected), 'files including the tracker artwork')
+          PY
