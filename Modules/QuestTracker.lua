@@ -4878,7 +4878,8 @@ function QM:UpdateQuestDistances()
     if QM.GetPlayerPosition then x, y, mapId = QM:GetPlayerPosition() end
     local last = self._distancesAt
     if x and last and last.x == x and last.y == y and last.mapId == mapId and not self._distancesDirty then return end
-    self._distancesAt, self._distancesDirty = {x = x, y = y, mapId = mapId}, false
+    if not last then last = {}; self._distancesAt = last end
+    last.x, last.y, last.mapId, self._distancesDirty = x, y, mapId, false
     local relayout = false
     for _, f in ipairs(pools.quest) do
         if f.inUse and f.questData and f.distance:IsShown() then
@@ -5066,7 +5067,8 @@ function QM:UpdateQuestTimerDisplays()
         for questId in pairs(seen) do
             if not timers[questId] then seen[questId] = nil end
         end
-        local drawn, missing = {}, false
+        local drawn, missing = self.drawnTimers, false
+        if drawn then wipe(drawn) else drawn = {}; self.drawnTimers = drawn end
         for _, row in ipairs(pools.line) do
             if row.inUse and row.countdownQuestId then drawn[row.countdownQuestId] = true end
         end
@@ -7113,13 +7115,11 @@ function QM:UpdateInlineArrow(elapsed)
 
     -- turning, smoothly and by the short way round
     if nav.target then
-        local cur = nav.cur or nav.target
-        local delta = nav.target - cur
-        while delta > math.pi do delta = delta - 2 * math.pi end
-        while delta < -math.pi do delta = delta + 2 * math.pi end
-        cur = cur + delta * (1 - math.exp(-elapsed * 10))
-        nav.cur = cur
-        nav.arrow:SetRotation(cur)
+        local cur = UI.BearingStep(nav.cur, nav.target, elapsed, 10)
+        if cur ~= nav.cur then
+            nav.cur = cur
+            nav.arrow:SetRotation(cur)
+        end
     end
 
     nav.t = (nav.t or 0) + elapsed
@@ -7392,8 +7392,12 @@ function QM:UpdateInfoBar()
             info.barBg:Show()
         end
         -- Classic XP is violet normally and blue while rested.
-        local earned = astral and ((xpInfo.rested or 0) > 0 and {0.18, 0.50, 1} or {0.61, 0.28, 0.91}) or g
-        Segment(info.barFill, 0, xpInfo.xp, earned[1], earned[2], earned[3], 0.95, true)
+        local er, eg, eb = g[1], g[2], g[3]
+        if astral then
+            if (xpInfo.rested or 0) > 0 then er, eg, eb = 0.18, 0.50, 1
+            else er, eg, eb = 0.61, 0.28, 0.91 end
+        end
+        Segment(info.barFill, 0, xpInfo.xp, er, eg, eb, 0.95, true)
         if stage then
             -- one fill in the groove; what the hand-ins and the rest would add
             -- is in the tooltip and the statistics
@@ -7467,7 +7471,11 @@ function QM:UpdateInfoBar()
         info.barHit:SetSize(math.max(10, avail - 20), barTop + barH - top + 2)
         if astral and not IsMinimal() and info.lastXP and (xpInfo.level > info.lastLevel or
             (xpInfo.level == info.lastLevel and xpInfo.xp > info.lastXP)) then
-            UI.AstralFlare(info, classicBar and info.xpTrough.mid or info.barBg)
+            -- Follow the filled edge. Keep even the widest part of the glint inside the bar.
+            local limit = math.max(0, innerW * 0.5 - 68)
+            local offset = innerW * (xpInfo.xp / xpInfo.max - 0.5)
+            UI.AstralFlare(info, classicBar and info.xpTrough.mid or info.barBg,
+                math.max(-limit, math.min(limit, offset)))
         elseif not astral or not UI.AnimationsOn() then
             UI.AstralFlare(info, nil)
         end

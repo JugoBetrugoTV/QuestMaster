@@ -4,6 +4,22 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.33.0] - 2026-12-27 — Classic detail and smoother navigation
+
+- The Astral tracker, journal and settings share new leather, folded brass, ruby inlays and parchment. The compass, minimap button, quest markers and waypoint have sharper highlights.
+- The XP glint follows the filled bar. Button reflections adapt to the available space. The route highlight now moves from one point to the next as the line changes length.
+- The minimap reuses route points as you move. The arrow stops rotating once aligned, and the tracker skips unchanged texture updates. Voice playback updates the progress bar in whole pixels.
+- Saved profiles, skin selection and animation preferences are preserved. Restart WoW if any artwork is missing.
+
+**Deutsch**
+
+- Tracker, Tagebuch und Einstellungen im Astral-Design haben neue Lederflächen, Messingbeschläge, Rubine und Pergament. Kompass, Minimap-Schaltfläche, Questmarker und Wegpunkt haben feinere Lichtkanten.
+- Bei EP-Gewinn leuchtet der Balken am aktuellen Fortschritt auf. Reflexe passen sich der Breite der Schaltflächen an. Auf der Route wandert das Licht auch bei wechselnder Streckenlänge von Punkt zu Punkt.
+- Die Minimap verwendet Routenpunkte beim Laufen weiter. Der Pfeil beendet die Drehung, sobald er ausgerichtet ist. Der Tracker überspringt unveränderte Texturen. Der Fortschrittsbalken der Sprachausgabe bewegt sich in ganzen Pixeln.
+- Profile, Designauswahl und Animationseinstellungen bleiben erhalten. Falls Grafiken fehlen, beende WoW vollständig und starte es erneut.
+
+---
+
 ## [3.32.0] - 2026-12-27 — Classic windows and alerts
 
 - Astral now brings brass and enamel badges to the guided tour, community window, journal navigation and route tools. Open `/qm tour` to see the illustrated chapters.

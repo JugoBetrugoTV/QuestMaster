@@ -354,14 +354,14 @@ function QM:InitializeArrow()
     ArrowFrame.targetWY = nil
     ArrowFrame.targetInstance = nil
 
-    -- Main update loop - simple, no fancy effects
+    -- Position sampling is independent of the render frame rate.
     ArrowFrame:SetScript("OnUpdate", function(self, elapsed)
         lastUpdate = lastUpdate + elapsed
         lastAutoUpdate = lastAutoUpdate + elapsed
 
         if lastUpdate >= UPDATE_INTERVAL then
-            QM:DrawArrow(elapsed)
-            lastUpdate = 0
+            QM:DrawArrow(lastUpdate)
+            lastUpdate = lastUpdate % UPDATE_INTERVAL
         end
 
         if lastAutoUpdate >= AUTO_WAYPOINT_INTERVAL then
@@ -564,33 +564,23 @@ local function ZoneOf(waypoint)
 end
 
 local function DrawObjectiveText(self, waypoint)
-    local zone = QM.db.profile.arrow.showZone and ZoneOf(waypoint) or nil
-    if QM.db.profile.arrow.showObjective == false and zone then
-        -- Only the zone was asked for
-        ArrowFrame.objective:SetText("|cFF9FA3AD" .. zone .. "|r")
-        ArrowFrame.objective:Show()
-        return
-    end
-    if QM.db.profile.arrow.showObjective ~= false then
-        local text = waypoint.description or L["QUEST_OBJECTIVE"]
-
-        -- Fetch live objective text from activeQuests to ensure progress is current
+    local f, settings = ArrowFrame, self.db.profile.arrow
+    local zone = settings.showZone and ZoneOf(waypoint) or nil
+    local text
+    if settings.showObjective ~= false then
         local quest = self.activeQuests and self.activeQuests[waypoint.questId]
-        if quest and quest.objectives and waypoint.objectiveIndex and quest.objectives[waypoint.objectiveIndex] then
-            local obj = quest.objectives[waypoint.objectiveIndex]
-            if obj.text then
-                text = obj.text
-            end
-        end
-
-        text = Shorten(text, 50)
-        if waypoint.inArea then text = L["ARROW_IN_AREA"] .. " · " .. text end
-        if zone then text = text .. "\n|cFF9FA3AD" .. zone .. "|r" end
-        ArrowFrame.objective:SetText(text)
-        ArrowFrame.objective:Show()
-    else
-        ArrowFrame.objective:Hide()
+        local obj = quest and quest.objectives and quest.objectives[waypoint.objectiveIndex]
+        text = obj and obj.text or waypoint.description or L["QUEST_OBJECTIVE"]
     end
+    local prefix = text and waypoint.inArea and L["ARROW_IN_AREA"] or nil
+    if f.objectiveDrawn and f.rawText == text and f.zoneText == zone and f.objectivePrefix == prefix then return end
+    f.rawText, f.zoneText, f.objectivePrefix, f.objectiveDrawn = text, zone, prefix, true
+    if not (text or zone) then f.objective:Hide(); return end
+    local line = text and Shorten(text, 50) or ""
+    if prefix then line = prefix .. " · " .. line end
+    if zone then line = line .. (text and "\n" or "") .. "|cFF9FA3AD" .. zone .. "|r" end
+    f.objective:SetText(line)
+    f.objective:Show()
 end
 
 -- 2.73.0, after Shortest Path Forever's arrival sound (cjber, GPL-3.0): the map's own
@@ -637,8 +627,11 @@ function QM:DrawArrow(elapsed)
         ArrowFrame.targetOrientation = 0  -- smoothly settle pointing "up"
         ArrowFrame.hasTarget = true
         QM.UI.IconTint(ArrowFrame.arrow, 0.4, 0.4, 0.4)
-        ArrowFrame.distance:SetText("--")
-        ArrowFrame.objective:SetText("|cFF888888" .. L["NO_ACTIVE_OBJECTIVE"] .. "|r")
+        if ArrowFrame.distance:GetText() ~= "--" then ArrowFrame.distance:SetText("--") end
+        ArrowFrame.objectiveDrawn = false
+        local idle = "|cFF888888" .. L["NO_ACTIVE_OBJECTIVE"] .. "|r"
+        if ArrowFrame.objective:GetText() ~= idle then ArrowFrame.objective:SetText(idle) end
+        ArrowFrame.objective:SetShown(QM.db.profile.arrow.showObjective ~= false)
         self:ResetETATracking()
         ArrowFrame.arrow:Show()
         ArrowFrame.shadow:Show()
@@ -803,7 +796,10 @@ function QM:DrawArrow(elapsed)
     if ArrowFrame.astral then
         ArrowFrame.arrow:SetVertexColor(1, 1, 1)
         ArrowFrame.crystal:SetVertexColor(0.16 + 0.84*r, 0.12 + 0.88*g, 0.08 + 0.92*b)
-        if r == 0 and not ArrowFrame.aligned then QM.UI.Pop(ArrowFrame.crystal, 1.14) end
+        if r == 0 and not ArrowFrame.aligned then
+            QM.UI.Pop(ArrowFrame.crystal, 1.12)
+            QM.UI.GuildFlash(ArrowFrame.arrowContainer, ArrowFrame.arrow)
+        end
         ArrowFrame.aligned = r == 0
     else
         QM.UI.IconTint(ArrowFrame.arrow, r, g, b)
@@ -865,35 +861,26 @@ function QM:AnimateArrow(elapsed)
     if not af or not af:IsShown() then return end
     if not af.hasTarget or not af.arrow:IsShown() then return end
 
-    if not QM.UI.AnimationsOn() then
-        local angle = af.targetOrientation or 0
-        if af.animTime ~= nil or af.displayOrientation ~= angle then
-            af.animTime, af.displayOrientation = nil, angle
-            af.arrow:SetRotation(angle)
-            if af.astral then af.crystal:SetRotation(angle) end
-            af.shadow:SetRotation(angle)
-            af.arrow:SetPoint("CENTER", 0, 0)
-            af.shadow:SetPoint("CENTER", 2.5, -3)
-        end
-        return
+    local cur = QM.UI.BearingStep(af.displayOrientation, af.targetOrientation or 0, elapsed, ROTATION_SMOOTH)
+    if cur ~= af.displayOrientation then
+        af.displayOrientation = cur
+        af.arrow:SetRotation(cur)
+        if af.astral then af.crystal:SetRotation(cur) end
+        af.shadow:SetRotation(cur)
     end
-    af.animTime = (af.animTime or 0) + elapsed
 
-    -- Frame-rate independent exponential smoothing toward the target angle,
-    -- always taking the shortest path around the circle (no -pi/pi snap).
-    local cur = af.displayOrientation or af.targetOrientation or 0
-    local target = af.targetOrientation or 0
-    local delta = target - cur
-    delta = (delta + math.pi) % (2 * math.pi) - math.pi
-    cur = cur + delta * (1 - math.exp(-elapsed * ROTATION_SMOOTH))
-    af.displayOrientation = cur
-
-    af.arrow:SetRotation(cur)
-    if af.astral then af.crystal:SetRotation(cur) end
-    af.shadow:SetRotation(cur)
-
-    -- Gentle vertical float; the shadow lags (parallax) to sell the depth.
-    local bob = math.sin(af.animTime * BOB_SPEED) * BOB_AMOUNT
+    -- Keep the float independent of rotation. The crystal follows the blade
+    -- through its existing anchor. No anchor work at rest or in reduced motion.
+    local bob = 0
+    if af.directionKnown and QM.UI.AnimationsOn() then
+        af.animTime = ((af.animTime or 0) + elapsed) % (2 * math.pi / BOB_SPEED)
+        bob = math.sin(af.animTime * BOB_SPEED) * BOB_AMOUNT
+        if af.lastBob and math.abs(bob - af.lastBob) < 0.12 then return end
+    else
+        af.animTime = nil
+        if not af.lastBob or af.lastBob == 0 then return end
+    end
+    af.lastBob = bob
     af.arrow:SetPoint("CENTER", 0, bob)
     af.shadow:SetPoint("CENTER", 2.5, -3 + bob * 0.45)
 end
@@ -928,7 +915,7 @@ function QM:UpdateETA(x, y, dist, elapsed)
     -- Only update speed calculation every 0.5 seconds for accuracy
     if timeDelta < ETA_UPDATE_INTERVAL then
         -- Show cached ETA if available
-        if data.lastETA then
+        if data.lastETA and ArrowFrame.eta:GetText() ~= data.lastETA then
             ArrowFrame.eta:SetText(data.lastETA)
         end
         return
@@ -1011,14 +998,14 @@ function QM:UpdateETA(x, y, dist, elapsed)
     end
 
     data.lastETA = etaText
-    ArrowFrame.eta:SetText(etaText)
+    if ArrowFrame.eta:GetText() ~= etaText then ArrowFrame.eta:SetText(etaText) end
 end
 
 -- Reset ETA tracking when waypoint changes
 function QM:ResetETATracking()
     if ArrowFrame then
         ArrowFrame.etaData = nil
-        if ArrowFrame.eta then ArrowFrame.eta:SetText("") end
+        if ArrowFrame.eta and (ArrowFrame.eta:GetText() or "") ~= "" then ArrowFrame.eta:SetText("") end
     end
 end
 

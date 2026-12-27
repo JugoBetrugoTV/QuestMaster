@@ -30,6 +30,13 @@ function paint(save) {
   }
   const noise = (x,y) => grain(x,y)*16 + grain(x/3,y/3)*7 + 4*Math.sin(x*.26+3*Math.sin(y*.14))
   const brass = (v, a) => rgb(v, v*.77 - 7, v*.44 - 5, a)
+  // Four cut planes and a point reflection, shared by the corner and slider gems.
+  function ruby(x,y,r) {
+    const u=x/r, v=y/r
+    const light = (v < -Math.abs(u) ? 96 : v > Math.abs(u) ? -42 : u<0 ? 49 : -8)
+    const glint = 154*Math.exp(-((u+.22)**2+(v+.32)**2)*13)
+    return rgb(157+light+glint,20+light*.23+glint,12+light*.17+glint*.68)
+  }
   function stud(x,y,r) {
     const d = Math.hypot(x,y) / r
     return d > 1 ? null : d > .79 ? brass(31) : brass(180 - 90*(x+y)/r - 52*d)
@@ -40,8 +47,8 @@ function paint(save) {
     const d = Math.min(x,y,256-x,256-y)
     if (Math.min(x,256-x)+Math.min(y,256-y)<20) return
     const light = 1 - y/256
-    const v = 18 + 5*light + grain(x,y)*3 - 10*Math.exp(-d/28)
-    return rgb(v+3,v*.93,v*.86)
+    const v = 18 + 5*light + grain(x,y)*6 + grain(x/4,y/4)*2 - 12*Math.exp(-d/28)
+    return rgb(v+5,v*.91,v*.77)
   })
   // Blued steel with two fine brass wires and recessed ruby rivets.
   draw('frame',128,128,(x,y) => {
@@ -52,19 +59,20 @@ function paint(save) {
     const n = noise(x,y)*.35
     if (a+b < 37 && d>2) {
       const jewel = Math.abs(a-13)+Math.abs(b-13)
-      if (jewel < 5) return rgb(195-b*5,51-b*1.6,25)
-      if (jewel < 7) return brass(255-b*6)
+      if (jewel < 5) return ruby(a-13,b-13,5)
+      if (jewel < 7) return brass(a+b>26 ? 242 : 123)
       if (jewel < 9) return brass(40)
       if (a+b>34) return brass(39)
       if (a+b>32) return brass(202+n)
       return brass(94+n+37*Math.sin((a+b)*.31))
     }
     if (d<2 || d>14) return brass(20)
-    if (d<4) return brass((lit?221:151)+n)
+    if (d<4) return brass((lit?248:178)+n-30*(d-2))
+    if (d<5) return brass(120+n)
     if (d<6) return brass(65)
     if (d<12) {
       const v = 38 + 25*Math.cos((d-6)*.52) + n + (lit?11:0)
-      return rgb(v+3,v+1,v)
+      return rgb(v-3,v+2,v+6)
     }
     return brass((lit?116:161)+n)
   })
@@ -76,11 +84,12 @@ function paint(save) {
     const u = Math.abs((x % 32) - 16), n = noise(x,y)
     if (d<6) return brass(36+n*.32)
     if (d<7.5) return brass(112+n)
-    if (d<10 && u<2) return brass(169+n)
+    if (d<10 && Math.abs(x%10-5)<3) return brass(152+n)
+    if (d<15 && u+d<15) return brass(209+n)
     const fold = u + Math.abs(y-32)*.65 - 16
     const relief = Math.abs(fold)<1.4 ? (fold>0 ? 9 : -12) : 0
-    const v = 73 - y*.58 + n*.34 + relief - 8*Math.cos(x*Math.PI/128)
-    return rgb(v*1.3,v*.44,v*.34)
+    const v = 81 - y*.72 + n*.42 + relief + 8*Math.sin(d*.3)*Math.exp(-d/17) - 8*Math.cos(x*Math.PI/128)
+    return rgb(v*1.32,v*.39,v*.33)
   })
   draw('zone',256,32,(x,y) => {
     const edge = Math.min(x,256-x)
@@ -90,7 +99,9 @@ function paint(save) {
     if (d<2.8) return brass(y<16 ? 47 : 27,a)
     if (d<4) return brass(y<16 ? 95+n : 59+n,a)
     const glow = Math.exp(-((x-64)**2)/6400)
-    const v = 42 - y*.48 + n*.28 + 9*glow
+    const ring = y*1.56 + 2.4*Math.sin(x*.057+y*.18) + Math.sin(x*.13)
+    const v = 45 - y*.55 + n*.27 + 10*glow + 3*Math.sin(ring)+2*Math.cos(ring*2.15)
+    if (edge < 22 && Math.abs(edge-15)+Math.abs(y-16)<5) return stud(edge-15,y-16,5)
     return rgb(v*1.22+glow*8,v*.83,v*.59,a)
   })
   // Worn edges and fibres in the inner quest sheet.
@@ -100,9 +111,11 @@ function paint(save) {
     const n = noise(x,y)
     if (d<1) return
     if (d<4) return brass(56+n)
-    if (d<6) return brass(198+n)
+    if (d<6) return brass(224+n-18*(d-4))
     if (d<7.7) return brass(102+n)
-    const stain = 63*Math.exp(-(d-7)/8)
+    if (u+v<29 && Math.abs(u-14)+Math.abs(v-14)<4) return brass(142+n)
+    const fibre = grain(x/7,y)*5 + grain(x,y/6)*3
+    const stain = (70+n)*Math.exp(-(d-7)/8) + fibre + 5*grain(x/12,y/9)
     const p = 232 + n*.45 + (Math.sin(x*.07 + y*.13)+Math.sin(y*.21))*2 - stain
     return rgb(p,p*.835-2,p*.57-6)
   })
@@ -113,10 +126,10 @@ function paint(save) {
       if (d<0) return
       const light = (u<v ? x<64 : y<32)
       if (d<2.6) return brass(35)
-      if (d<5) return brass(light?213:128)
+      if (d<5.5) return brass((light?245:155) - 30*(d-3) + noise(x,y)*.4)
       if (d<7) return brass(56)
       const relief = (d<10 ? (light?25:-19) : 0) + noise(x,y)*.45
-      const t = 66 - y*.6 + relief
+      const t = 63 - y*.72 + relief + 34*Math.exp(-((y-12)**2)/54) - 28*Math.exp(-(d-7)/8)
       return primary ? rgb(110+t*.88,20+t*.37,15+t*.24) : rgb(t+16,t+5,t-5)
     })
   }
@@ -129,14 +142,15 @@ function paint(save) {
     if (d>25) return brass(199+55*Math.cos((x+y)*.09)+n)
     const stem = (y>11 && y<39 && Math.abs(x-32)<7-(y-11)*.157)
     if (stem || Math.hypot(x-32,y-46)<5) return rgb(255,235-y*.78,101-y*1.6)
-    return rgb(161-d*3+n,40-d+n*.5,19)
+    const gleam = 88*Math.exp(-((x-21)**2+(y-18)**2)/56)
+    return rgb(182-d*4+n+gleam,42-d+n*.5+gleam,21+gleam*.7)
   })
   draw('fold',64,64,(x,y) => {
     const d = Math.min(x,y,64-x,64-y)
     if (d<2) return
     if (d<5) return brass(29)
     if (d<9) return brass((x+y<64 ? 193 : 132)+noise(x,y))
-    return rgb(44,29,18)
+    return brass(46+22*Math.cos(d*.21))
   })
   // Settings groups and edit fields. The inner lip faces the light on
   // recessed fields, while the raised panels catch light at the top.
@@ -148,8 +162,10 @@ function paint(save) {
       const n = noise(x,y)
       const lit = (u<v ? x : y) < 64
       if (d<3) return brass(20)
-      if (d<7) return brass(((lit !== recessed) ? 177 : 101)+n)
+      if (d<7) return brass(((lit !== recessed) ? 210 : 128)+n-17*(d-3))
       if (d<10) return brass(40+n)
+      if (!recessed && u+v < 39) return brass(u+v < 36 ? 75+n : 145+n)
+      if (d<12) return brass((recessed ? 28 : 91)+n)
       const t = (recessed ? 18 : 44) + n*.39 + 4*Math.sin(y*.08)
       return rgb(t+4,t*.84,t*.64)
     })
@@ -159,7 +175,7 @@ function paint(save) {
       Math.abs(1.33*(x-22)-y+45)/1.66)
     const first = x>=6 && x<=26 && d<5
     const second = x>=18 && x<=59 && Math.abs((x-22)*1.12+y-45)<8-(x-22)*.13
-    if (first || second) return rgb(255,255-y*1.4,148-y*2)
+    if (first || second) return rgb(255,255-y*1.65,186-y*3)
   })
   draw('thumb',64,64,(x,y) => {
     const r = Math.abs(x-32)+Math.abs(y-32)
@@ -167,13 +183,13 @@ function paint(save) {
     if (r>27) return brass(22)
     if (r>16) return brass(249-y*2+noise(x,y))
     if (r>13) return brass(64)
-    return rgb(252-y*2,74-y,56-y*.6)
+    return ruby(x-32,y-32,13)
   })
   draw('ribbon',32,64,(x,y) => {
     if (x<2 || x>30 || y>47+Math.abs(x-16)) return
     if (y<6 || Math.min(x,32-x)<5 || y>43+Math.abs(x-16)) return brass(221-y*.8)
     const gem = stud(x-16,y-14,6)
-    return gem || rgb(115+noise(x,y)+x,18,14)
+    return gem || rgb(114+noise(x,y)+x+26*Math.cos(x*.41),21,14)
   })
 }
 paint((name, data) => writeFileSync('Media/Astral/' + name + '.tga', data))

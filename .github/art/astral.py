@@ -89,6 +89,16 @@ crystal = """
 <path d="M64 70L80 72 64 91Z" fill="#777"/>
 <path d="M64 60L74 72 64 84 54 72Z" fill="white"/>
 """
+blade += """
+<path fill="#fff8b6" d="M22 68L54 35 46 49ZM35 80L48 66 44 75ZM64 105L64 118 51 103 53 94Z"/>
+<path fill="#a95b18" d="M106 68L74 35 82 49ZM93 80L80 66 84 75ZM64 105L64 118 77 103 75 94Z"/>
+<path fill="#ffe998" d="M64 30L71 44 64 40 57 44Z"/>
+<path fill="#52200b" d="M64 99L69 105 64 111 59 105Z"/>
+"""
+crystal += """
+<path d="M54 72L64 84 74 72 64 76Z" fill="#aaa"/>
+<path d="M58 62L60 66 66 67 60 69 58 74 56 69 51 67 56 66Z" fill="white"/>
+"""
 draw("classic_lance", 128, 128, metal + blade)
 draw("classic_crystal", 128, 128, crystal)
 # The wing tips stay outside the enamel shield. The short silhouette
@@ -99,12 +109,26 @@ wing = """
 <path d="M28 52Q47 64 90 57L91 70Q48 73 28 52Z" fill="#edb654"/>
 <path d="M48 72Q64 78 94 74L100 87Q64 89 48 72Z" fill="#b8782f"/>
 """
+wing += """
+<path fill="#723305" d="M14 37Q37 58 76 48L78 56Q38 62 14 37ZM33 58Q54 71 79 65L80 72Q55 74 33 58Z"/>
+<path fill="#fff9b6" d="M9 29Q39 44 76 34L75 41Q38 47 9 29ZM29 51Q44 60 77 57L77 60Q44 64 29 51Z"/>
+<path fill="url(#shade14)" d="M61 40L75 38 79 79 69 73 70 60Z"/>
+"""
 crest = wing + '<g transform="translate(256 0) scale(-1 1)">' + wing + '</g>' + """
 <path d="M128 4L179 22 174 75Q170 99 128 124Q86 99 82 75L77 22Z" fill="url(#gold14)" stroke="#25130a" stroke-width="5"/>
 <path d="M128 15L168 29 163 75Q158 92 128 111Q98 92 93 75L88 29Z" fill="url(#ruby14)" stroke="#401909" stroke-width="5"/>
 <path d="M114 32Q128 26 142 32L134 73H122ZM128 76L138 87 128 98 118 87Z" fill="url(#sun14)" stroke="#552105" stroke-width="3"/>
 <path d="M117 33L125 32 126 62Z" fill="#fffccc"/>
 """
+crest += """
+<path fill="#fff9b9" d="M80 23L128 6 128 12 86 27 87 58ZM91 86Q104 102 128 115V121Q100 103 91 86Z"/>
+<path fill="#ffb966" opacity=".42" d="M91 31L128 18 165 31 149 31 128 23 98 35 95 64Z"/>
+<path fill="#470805" opacity=".6" d="M160 35L162 71Q161 86 131 105L151 78Z"/>
+<path fill="#ffdd70" d="M128 78L128 93 120 87Z"/>
+<path fill="#fffede" d="M97 14L99 19 108 20 99 22 97 30 95 22 89 20 95 19Z"/>
+"""
+for x,y in [(83,26),(173,26),(88,74),(168,74)]:
+    crest += f'<circle cx="{x}" cy="{y}" r="3.3" fill="url(#sun14)" stroke="#501d06" stroke-width="1.5"/>'
 draw("classic_crest", 256, 128, metal + crest)
 draw("classic_counter", 64, 64, metal + """
 <path d="M32 2L58 13 62 34 55 52 32 62 9 52 2 34 6 13Z" stroke="#1a100a" stroke-width="3" fill="url(#gold14)"/>
@@ -127,7 +151,7 @@ draw("classic_light", 128, 32, """
 <stop offset="1" stop-color="#ffac37" stop-opacity="0"/>
 </radialGradient></defs>
 <ellipse cx="64" cy="16" rx="64" ry="15" fill="url(#shine)"/>
-<path fill="#ffffdf" d="M0 16L59 14 64 4 69 14 128 16 69 18 64 28 59 18Z"/>
+<path fill="#ffffdf" d="M0 16L59 14 64 4 69 14 128 16 69 18 64 28 59 18ZM31 8L33 13 40 14 33 15 31 20 29 15 24 14 29 13ZM92 11L94 17 102 18 94 19 92 25 90 19 83 18 90 17Z"/>
 """)
 
 draw("dial", 128, 128, """
@@ -180,9 +204,22 @@ for layer, color in enumerate(["#9d603d", "#693a27", "#3c2219", "#241713"]):
         y = 52 + layer*19 + rng.randrange(-18, 19)
         points += [(x, y), (x+17, y+12), (x+23, y+9), (x+46, y+26)]
     sky += f'<polygon fill="{color}" points="0,128 ' + ' '.join(f'{x},{y}' for x, y in points) + ' 1024,128"/>'
+# Keep and beacon above the front ridge.
+sky += """
+<path fill="#2a1414" d="M567 118L602 91 616 89 621 72 676 72 712 108 751 128H569Z"/>
+<path fill="#291418" d="M612 89V55H681V94Z"/>
+<path fill="#3c1820" d="M644 49V8Q655 1 669 12L660 12 666 18 645 14V49Z"/>
+"""
+for x,y,w in [(644,20,22),(613,43,15),(677,40,16)]:
+    sky += f"""<g transform="translate({x} {y})">
+    <path fill="#231319" d="M0 -5L{w} 21H{w-4}V67H{4-w}V21H{-w}Z"/>
+    <path fill="#52252a" d="M0 -5L{w} 21H4Z"/>
+    <path fill="#ffce76" d="M-6 28h3v7h-3ZM3 28h3v7H3ZM-1 44h3v6h-3Z"/>
+    </g>"""
+sky += '<ellipse cx="693" cy="94" rx="118" ry="17" fill="url(#mist)" opacity=".48"/>'
 for x in range(0, 1024, 6):
     h = rng.randint(8, 29)
-    sky += f'<path fill="#100c0b" d="M{x} {128-h}l7 {h}h-14Z"/>'
+    sky += f'<path fill="#100c0b" d="M{x} {128-h}l6 {h*.58}h-3l6 {h*.42}h-18l6 -{h*.42}h-3Z"/>'
 draw("horizon", 1024, 128, sky)
 
 # Map badges sit behind the original objective glyph. The centre stays open.
@@ -292,16 +329,16 @@ draw("destination", 128, 64, gradient("#432c1d", "#1c1613") + """
 draw("pill", 64, 32, gradient("#ffffff", "#d7c6ad") + """
 <rect x="1" y="1" width="62" height="30" rx="10" stroke="white" fill="url(#t)" stroke-width="2"/>""")
 draw("xp_trough", 256, 32, gradient("#160f09", "#36261d") + """
-<rect x="1" y="1" width="254" height="30" rx="8" fill="url(#t)" stroke="#906332" stroke-width="2"/>
+<rect x="1" y="1" width="254" height="30" rx="8" fill="url(#t)" stroke="#ca9658" stroke-width="2"/>
 <path stroke="#120c08" stroke-width="3" d="M7 6H249"/>""")
 draw("xp_fill", 64, 32, gradient("#ffffff", "#b8c5d6") + """
 <path fill="url(#t)" d="M0 0H64V32H0Z"/>
-<path fill="white" opacity=".28" d="M0 0H64V6H0ZM0 32L32 0H48L16 32Z"/>""")
+<path fill="white" opacity=".28" d="M0 0H64V9H0ZM0 27H64V29H0Z"/><path fill="#322119" opacity=".26" d="M0 29H64V32H0Z"/>""")
 draw("flare", 256, 32, """
 <defs><radialGradient id="light"><stop stop-color="#fffadd"/><stop offset=".23" stop-color="#ffdd87" stop-opacity=".88"/>
 <stop offset="1" stop-color="#ff9f3c" stop-opacity="0"/></radialGradient></defs>
 <ellipse cx="128" cy="16" rx="128" ry="16" fill="url(#light)"/>
-<path fill="white" d="M14 16L121 15 128 7 135 15 242 16 135 17 128 25 121 17Z"/>""")
+<path fill="white" d="M14 16L121 15 128 7 135 15 242 16 135 17 128 31 121 17ZM91 2L93 8 103 9 93 10 91 16 89 10 79 9 89 8ZM163 14L165 20 175 21 165 22 163 29 161 22 150 21 161 20Z"/>""")
 draw("level_ring", 64, 64, """
 <path fill="none" stroke="white" stroke-width="3" d="M32 2L55 12 62 32 55 52 32 62 9 52 2 32 9 12Z"/>
 <circle cx="32" cy="32" r="25" stroke="white" opacity=".48" fill="none" stroke-width="2"/>""")

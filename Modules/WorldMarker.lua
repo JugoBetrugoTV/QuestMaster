@@ -1069,6 +1069,7 @@ function WM:Paint(complete)
     f.glow:SetVertexColor(c[1], c[2], c[3], 0.45)
     -- No dark disc where the pin holds no symbol (a skull)
     local noIcon = QM.UI and QM.UI.Look and QM.UI.Look("markerNoIcon", false)
+    f.icon:SetShown(not noIcon)
     f.core:SetVertexColor(0.02, 0.025, 0.035, noIcon and 0 or 0.85)
     f.ring:SetVertexColor(c[1], c[2], c[3], 1)
     f.ripple:SetVertexColor(c[1], c[2], c[3], 1)
@@ -1099,6 +1100,7 @@ function WM:Paint(complete)
     local mr, mg, mb = c[1], c[2], c[3]
     if keep then mr, mg, mb = 1, 1, 1 end
     if f.beamArt then f.beamArt:SetVertexColor(mr, mg, mb, 1) end
+    if f.beamLight then f.beamLight:SetVertexColor(mr, mg, mb, 1) end
     if f.groundArt then f.groundArt:SetVertexColor(mr, mg, mb, 0.9) end
     if f.pinArt then
         if lance then f.pinArt:SetVertexColor(1, 1, 1, 1)
@@ -1217,6 +1219,16 @@ local function SetTextIfChanged(fontString, text)
     return false
 end
 
+local function Opacity(value, default)
+    value = tonumber(value)
+    if not value then return default end
+    return math.max(0, math.min(1, value))
+end
+
+local function ShowIfChanged(region, visible)
+    if region:IsShown() ~= visible then region:SetShown(visible) end
+end
+
 function WM:UpdateMarker(dt)
     local settings = Settings()
     local f = self.marker
@@ -1322,7 +1334,13 @@ function WM:UpdateMarker(dt)
     local want = 1
     if yards then want = math.max(0.95, math.min(1.15, 1.15 - (yards / 500) * 0.2)) end
     if clamped then want = 0.95 end
-    f.scaleNow = f.scaleNow and (f.scaleNow + (want - f.scaleNow) * 0.2) or want
+    local animate = QM.UI and QM.UI.AnimationsOn and QM.UI.AnimationsOn()
+    if animate and f.scaleNow and math.abs(want - f.scaleNow) > 0.001 then
+        local blend = 1 - math.exp(-4.46 * (dt or 0.05))
+        f.scaleNow = f.scaleNow + (want - f.scaleNow) * blend
+    else
+        f.scaleNow = want
+    end
     if not f.lastScale or math.abs(f.lastScale - f.scaleNow) > 0.003 then
         f.body:SetScale(f.scaleNow)
         f.lastScale = f.scaleNow
@@ -1388,10 +1406,10 @@ function WM:UpdateMarker(dt)
     local hasDetail = not clamped and detail ~= nil and detail ~= ""
     local wordsChanged = SetTextIfChanged(f.title, title)
     wordsChanged = SetTextIfChanged(f.detail, detail) or wordsChanged
-    f.title:SetShown(not clamped)
-    f.detail:SetShown(hasDetail)
+    ShowIfChanged(f.title, not clamped)
+    ShowIfChanged(f.detail, hasDetail)
     local showLabel = not clamped and (title or "") ~= ""
-    f.label:SetShown(showLabel)
+    ShowIfChanged(f.label, showLabel)
     if showLabel then
         local scale = f.lastScale or 1
         local limit = math.floor(math.min(330, (screenWidth - 40) / scale))
@@ -1419,7 +1437,6 @@ function WM:UpdateMarker(dt)
         f.iconTexture = texture
         f.icon:SetTexture(texture)
     end
-    f.icon:SetShown(not (QM.UI and QM.UI.Look and QM.UI.Look("markerNoIcon", false)))
 
     -- Distance: under the ground mark, or under the edge arrow
     local distanceText = FormatDistance(yards)
@@ -1441,7 +1458,7 @@ function WM:UpdateMarker(dt)
     local etaText = ""
     if settings.markerEta and yards and yards > 0 then etaText = FormatEta(yards / Speed(f)) end
     SetTextIfChanged(f.eta, etaText)
-    f.eta:SetShown(etaText ~= "")
+    ShowIfChanged(f.eta, etaText ~= "")
 
     -- The shaft is as tall as the screen above the target allows (it would
     -- take the head off the top), and breathes a little
@@ -1458,14 +1475,17 @@ function WM:UpdateMarker(dt)
         end
         f.pulse = (f.pulse or 0) + (dt or 0)
         local breathe = 1
-        if QM.UI and QM.UI.AnimationsOn and QM.UI.AnimationsOn() then
+        if beamUp and animate then
             breathe = 0.84 + 0.16 * math.sin(f.pulse * 1.7)
         end
-        f.beamArt:SetAlpha(breathe)
+        if f.breathe ~= breathe then
+            f.breathe = breathe
+            f.beamArt:SetAlpha(breathe)
+        end
         -- One slow sweep around the floating crest, using the existing
         -- marker tick. A clamped target never leaves a stray shimmer.
         if f.flareArt then
-            local moving = not clamped and QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() and QM.UI.AnimationsOn()
+            local moving = not clamped and animate and QM.UI.IsAstral and QM.UI.IsAstral()
             if moving or f.rotating then f.flareArt:SetRotation(moving and f.pulse * 0.38 or 0) end
             f.rotating = moving
         end
@@ -1491,11 +1511,6 @@ function WM:UpdateMarker(dt)
     end
     -- Far away as visible as the player wants (Settings > Navigation), fading
     -- to what they want on arrival (the idea: SushiCode's QuestMasterCompanion)
-    local function Opacity(value, default)
-        value = tonumber(value)
-        if not value then return default end
-        return math.max(0, math.min(1, value))
-    end
     local far = Opacity(settings.markerFarOpacity, 1)
     local arrival = Opacity(settings.markerArrivalOpacity, 0.15)
     local alpha = far
@@ -1517,7 +1532,10 @@ function WM:UpdateMarker(dt)
         end
     end
     alpha = alpha * self:OverPlayer(f, nav, clamped)
-    f:SetAlpha(alpha)
+    if f.lastOpacity ~= alpha then
+        f.lastOpacity = alpha
+        f:SetAlpha(alpha)
+    end
 
     if not f:IsShown() then f:Show() end
     -- The first marker: that it shows the arrow's target
@@ -1541,13 +1559,8 @@ function WM:PaintBeamLight(f, beamUp, grounded, dt)
     local share = f.lightT / self.LIGHT_PERIOD
     local height = f.beamH or BEAM_H
     local foot = grounded and 2 or 22
-    light:ClearAllPoints()
     light:SetPoint("CENTER", f.body, "CENTER", 0, foot + share * height)
     light:SetAlpha(math.sin(share * math.pi) * 0.85)
-    if f.beamArt and f.beamArt.GetVertexColor then
-        local r, g, b = f.beamArt:GetVertexColor()
-        if r then light:SetVertexColor(r, g, b) end
-    end
     if not light:IsShown() then light:Show() end
 end
 
@@ -1698,7 +1711,8 @@ function QM:InitializeWorldMarker()
     frame:SetScript("OnUpdate", function(_, dt)
         elapsed = elapsed + dt
         if elapsed < 0.05 then return end
-        slow = slow + elapsed
+        local tick = elapsed
+        slow = slow + tick
         elapsed = 0
         -- Keeping the game's target in line is not a 20 Hz job (it has its
         -- own interval inside); the marker's picture is
@@ -1707,7 +1721,7 @@ function QM:InitializeWorldMarker()
             WM:CheckNavigation()
             WM:KeepOwnTarget()
         end
-        WM:UpdateMarker(0.05)
+        WM:UpdateMarker(math.min(tick, 0.2))
     end)
     WM.frame = frame
 

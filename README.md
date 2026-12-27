@@ -107,6 +107,10 @@ The addon automatically detects your game client language and displays in your l
 
 ## Astral skin
 
+With animations enabled, the XP glint follows the filled edge of the bar
+and a light travels along the route. The minimap keeps the same dots as
+you move and releases only those beyond the new destination.
+
 Astral (Classic / Forever) uses dark leather, brass edges and parchment.
 The tracker marks the current destination on a separate sheet. Gold arrows
 expand quests, square controls fold zones, and the speaker plays a quest's

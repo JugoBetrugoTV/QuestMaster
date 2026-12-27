@@ -681,6 +681,54 @@ end
 --            16 of 64 pixels; a 64x32 pill: 0.25 and 0.5)
 --   rect     the region whose corners it fills (default: parent) - a hidden
 --            texture placed anywhere inside the parent
+-- The pooled tracker rows and both books repaint these frequently. Keep
+-- the state on the slice and share methods across all instances. A repeated
+-- paint needs neither a new colour table nor 3/9 calls into the client.
+local Slice = {}
+Slice.__index = Slice
+
+function Slice:SetTexture(path)
+    if self.path == path then return end
+    for _, tex in ipairs(self.parts) do tex:SetTexture(path) end
+    self.path = path
+end
+
+function Slice:SetColor(r, g, b, a)
+    local c = self.color
+    a = a or 1
+    if c and c[1] == r and c[2] == g and c[3] == b and c[4] == a then return end
+    for _, tex in ipairs(self.parts) do tex:SetVertexColor(r, g, b, a) end
+    if not c then c = {}; self.color = c end
+    c[1], c[2], c[3], c[4] = r, g, b, a
+end
+
+function Slice:SetShown(on)
+    on = not not on
+    if self.shown == on then return end
+    for _, tex in ipairs(self.parts) do tex:SetShown(on) end
+    self.shown = on
+end
+function Slice:Show() self:SetShown(true) end
+function Slice:Hide() self:SetShown(false) end
+function Slice:IsShown() return self.shown end
+function Slice:SetAlpha(a)
+    if a == self.alpha then return end
+    for _, tex in ipairs(self.parts) do tex:SetAlpha(a) end
+    self.alpha = a
+end
+
+local Nine = setmetatable({}, Slice)
+Nine.__index = Nine
+function Nine:SetCorner(px)
+    if self.corner == px then return end
+    local p = self.parts
+    p[1]:SetSize(px, px)
+    p[3]:SetSize(px, px)
+    p[7]:SetSize(px, px)
+    p[9]:SetSize(px, px)
+    self.corner = px
+end
+
 function UI.NineSlice(parent, path, corner, tx, ty, layer, sublevel, rect)
     -- A reference (UI.ArtRef): follows the design
     local artName
@@ -688,7 +736,7 @@ function UI.NineSlice(parent, path, corner, tx, ty, layer, sublevel, rect)
         artName = path.art
         path = UI.Art(artName)
     end
-    local slice = {parts = {}, corner = corner or 8, shown = true, path = path}
+    local slice = setmetatable({parts = {}, shown = true, path = path}, Nine)
     rect = rect or parent
     tx, ty = tx or 0.25, ty or 0.25
     local coords = {
@@ -713,33 +761,45 @@ function UI.NineSlice(parent, path, corner, tx, ty, layer, sublevel, rect)
     p[6]:SetPoint("TOPLEFT", p[3], "BOTTOMLEFT");  p[6]:SetPoint("BOTTOMRIGHT", p[9], "TOPRIGHT")
     p[5]:SetPoint("TOPLEFT", p[1], "BOTTOMRIGHT"); p[5]:SetPoint("BOTTOMRIGHT", p[9], "TOPLEFT")
 
-    function slice:SetCorner(px)
-        self.corner = px
-        for _, i in ipairs({1, 3, 7, 9}) do self.parts[i]:SetSize(px, px) end
-    end
-    -- Another picture, cut the same way
-    function slice:SetTexture(newPath)
-        self.path = newPath
-        for _, tex in ipairs(self.parts) do tex:SetTexture(newPath) end
-    end
-    function slice:SetColor(r, g, b, a)
-        self.color = {r, g, b, a or 1}
-        for _, tex in ipairs(self.parts) do tex:SetVertexColor(r, g, b, a or 1) end
-    end
-    function slice:SetShown(shown)
-        self.shown = shown and true or false
-        for _, tex in ipairs(self.parts) do tex:SetShown(self.shown) end
-    end
-    function slice:Show() self:SetShown(true) end
-    function slice:Hide() self:SetShown(false) end
-    function slice:IsShown() return self.shown end
-    function slice:SetAlpha(a)
-        self.alpha = a
-        for _, tex in ipairs(self.parts) do tex:SetAlpha(a) end
-    end
-    slice:SetCorner(slice.corner)
+    slice:SetCorner(corner or 8)
     if artName then UI.RegisterArt(slice, artName) end
     return slice
+end
+
+local Three = setmetatable({}, Slice)
+Three.__index = Three
+
+-- A pill `width` wide and `height` high, its right end at `x` from the
+-- right edge of `anchor` (the usual place: a chip at the end of a row)
+function Three:PlaceRight(anchor, x, width, height)
+    -- A row with a secure item button makes its window protected in a fight: nothing
+    -- under it is moved or resized then (ADDON_ACTION_BLOCKED "SetWidth"); the pill is
+    -- put right with the next drawing after the fight
+    if InCombatLockdown and InCombatLockdown() and anchor and anchor.IsProtected and anchor:IsProtected() then
+        return
+    end
+    local cap = height / 2
+    self.mid:ClearAllPoints()
+    self.mid:SetPoint("RIGHT", anchor, "RIGHT", -(x + cap), 0)
+    self.mid:SetSize(math.max(0, width - height), height)
+    self.left:SetWidth(cap)
+    self.right:SetWidth(cap)
+    self.width, self.height = width, height
+end
+function Three:SetCapWidth(w)
+    self.left:SetWidth(w)
+    self.right:SetWidth(w)
+end
+-- One row of an atlas of `rows` equal rows, one under the other (the four
+-- states of a tab or a button): row 1 is the top one
+function Three:SetRow(row, rows)
+    if self.row == row and self.rows == rows then return end
+    local cap = self.cap
+    local v0, v1 = (row - 1) / rows, row / rows
+    self.row, self.rows = row, rows
+    self.left:SetTexCoord(0, cap, v0, v1)
+    self.mid:SetTexCoord(cap, 1 - cap, v0, v1)
+    self.right:SetTexCoord(1 - cap, 1, v0, v1)
 end
 
 -- Three-slice: a pill from the 64x32 pill texture - round caps, a stretched
@@ -754,8 +814,8 @@ function UI.ThreeSlice(owner, path, layer, sublevel, capShare)
         artName = path.art
         path = UI.Art(artName)
     end
-    local slice = {shown = true, path = path}
     local cap = capShare or 0.25
+    local slice = setmetatable({shown = true, path = path, cap = cap}, Three)
     local function Part(l, r)
         local tex = owner:CreateTexture(nil, layer or "BACKGROUND", nil, sublevel or 0)
         tex:SetTexture(path)
@@ -769,51 +829,6 @@ function UI.ThreeSlice(owner, path, layer, sublevel, capShare)
     slice.right:SetPoint("TOPLEFT", slice.mid, "TOPRIGHT")
     slice.right:SetPoint("BOTTOMLEFT", slice.mid, "BOTTOMRIGHT")
 
-    -- A pill `width` wide and `height` high, its right end at `x` from the
-    -- right edge of `anchor` (the usual place: a chip at the end of a row)
-    function slice:PlaceRight(anchor, x, width, height)
-        -- A row with a secure item button makes its window protected in a fight: nothing
-        -- under it is moved or resized then (ADDON_ACTION_BLOCKED "SetWidth"); the pill is
-        -- put right with the next drawing after the fight
-        if InCombatLockdown and InCombatLockdown() and anchor and anchor.IsProtected and anchor:IsProtected() then
-            return
-        end
-        local cap = height / 2
-        self.mid:ClearAllPoints()
-        self.mid:SetPoint("RIGHT", anchor, "RIGHT", -(x + cap), 0)
-        self.mid:SetSize(math.max(0, width - height), height)
-        self.left:SetWidth(cap)
-        self.right:SetWidth(cap)
-        self.width, self.height = width, height
-    end
-    function slice:SetCapWidth(w)
-        self.left:SetWidth(w)
-        self.right:SetWidth(w)
-    end
-    -- One row of an atlas of `rows` equal rows, one under the other (the four
-    -- states of a tab or a button): row 1 is the top one
-    function slice:SetRow(row, rows)
-        local v0, v1 = (row - 1) / rows, row / rows
-        self.row, self.rows = row, rows
-        self.left:SetTexCoord(0, cap, v0, v1)
-        self.mid:SetTexCoord(cap, 1 - cap, v0, v1)
-        self.right:SetTexCoord(1 - cap, 1, v0, v1)
-    end
-    function slice:SetTexture(newPath)
-        self.path = newPath
-        for _, tex in ipairs(self.parts) do tex:SetTexture(newPath) end
-    end
-    function slice:SetColor(r, g, b, a)
-        self.color = {r, g, b, a or 1}
-        for _, tex in ipairs(self.parts) do tex:SetVertexColor(r, g, b, a or 1) end
-    end
-    function slice:SetShown(shown)
-        self.shown = shown and true or false
-        for _, tex in ipairs(self.parts) do tex:SetShown(self.shown) end
-    end
-    function slice:Show() self:SetShown(true) end
-    function slice:Hide() self:SetShown(false) end
-    function slice:IsShown() return self.shown end
     if artName then UI.RegisterArt(slice, artName) end
     return slice
 end
@@ -829,6 +844,15 @@ end
 function UI.AnimationsOn()
     local profile = QM.db and QM.db.profile
     return not (profile and profile.animations == false)
+end
+
+-- Both compasses use the short turn through north. Snap the last fraction
+-- of a pixel so the smoothing tail does not keep rotating a stationary arrow.
+function UI.BearingStep(current, target, elapsed, speed)
+    if not current or current == target or not UI.AnimationsOn() then return target end
+    local delta = (target - current + math.pi) % (2 * math.pi) - math.pi
+    if math.abs(delta) < 0.0005 then return target end
+    return current + delta * (1 - math.exp(-elapsed * speed))
 end
 
 -- One group per region and purpose, built once and replayed
@@ -904,20 +928,27 @@ function UI.ClassicGleam(button)
         light:SetTexture(UI.Icon("classic_light"))
         light:SetBlendMode("ADD")
         light:SetSize(36, 9)
-        light:SetPoint("CENTER", button, "TOP", -20, -3)
         light:Hide()
     end
     local motion = Group(light, "gleam", function(g)
         Alpha(g, 0, 0.85, 0.12, 1)
-        Move(g, 16, 0, 0.12, 1)
+        light.sweepIn = Move(g, 16, 0, 0.12, 1)
         Alpha(g, 0.85, 0, 0.29, 2)
-        Move(g, 24, 0, 0.29, 2)
+        light.sweepOut = Move(g, 24, 0, 0.29, 2)
         local function hide() light:Hide() end
         g:SetScript("OnFinished", hide)
         g:SetScript("OnStop", hide)
     end)
     if motion then
         motion:Stop()
+        local travel = math.min(180, button:GetWidth() - 36)
+        if light.travel ~= travel then
+            light.travel = travel
+            light:ClearAllPoints()
+            light:SetPoint("CENTER", button, "TOP", -travel / 2, -3)
+            if light.sweepIn then light.sweepIn:SetOffset(travel * 0.4, 0) end
+            if light.sweepOut then light.sweepOut:SetOffset(travel * 0.6, 0) end
+        end
         light:Show()
         motion:Play()
     end
@@ -977,7 +1008,7 @@ end
 
 -- A single expanding glint. Animate only the decorative texture so the
 -- tracker never moves a hit target or a protected frame. Reuse it on redraw.
-function UI.AstralFlare(owner, anchor)
+function UI.AstralFlare(owner, anchor, offset)
     local light = owner.astralLight
     if not (anchor and UI.IsAstral() and UI.AnimationsOn()) then
         if light then
@@ -1007,7 +1038,7 @@ function UI.AstralFlare(owner, anchor)
     if not group then return end
     group:Stop()
     light:ClearAllPoints()
-    light:SetPoint("CENTER", anchor, "CENTER")
+    light:SetPoint("CENTER", anchor, "CENTER", offset or 0, 0)
     light:Show()
     group:Play()
 end
@@ -1079,6 +1110,8 @@ function UI.Ripple(region)
         UI.StopRipple(region)
         return
     end
+    local running = region.qmMotion and region.qmMotion.ripple
+    if running and running:IsPlaying() and region:IsShown() then return end
     local ag = Group(region, "ripple", function(g)
         Scale(g, 0.6, 2.2, 1.4, 1)
         Alpha(g, 0.7, 0, 1.4, 1)
@@ -1094,7 +1127,7 @@ end
 function UI.StopRipple(region)
     local ag = region and region.qmMotion and region.qmMotion.ripple
     if ag and ag:IsPlaying() then ag:Stop() end
-    if region and region.Hide then region:Hide() end
+    if region and region.Hide and region:IsShown() then region:Hide() end
 end
 
 -- A sparkle: flashes up big and fades - a quest just finished

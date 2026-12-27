@@ -51,17 +51,35 @@ local function TrailArt()
     return QM.UI and QM.UI.Icon and QM.UI.Icon("atlas_trail") or DOT_ART
 end
 
-local function Shine(field, dots, count, art, r, g, b, alpha)
-    local nextDot
+-- Track a facet by index instead of dividing the entire session time by
+-- a changing dot count. Walking across a step boundary no longer makes the
+-- highlight jump backwards. Only the leading edge and its wake change tint.
+local mini, world = {field = "miniShine"}, {field = "mapShine"}
+local function Shine(state, dots, count, art, r, g, b, alpha)
+    local head, wake
     if count > 1 and art ~= DOT_ART and QM.UI.AnimationsOn() then
-        local dot = dots[math.floor(GetTime() * 5) % count + 1]
-        nextDot = dot.dot or dot.tex
+        local tick = math.floor(GetTime() / TL.TICK)
+        if tick ~= state.tick then
+            state.index = (state.index or 0) % count + 1
+            state.tick = tick
+        end
+        if state.index > count then state.index = 1 end
+        local dot = dots[state.index]
+        head = dot.dot or dot.tex
+        if state.index > 1 then
+            local prior = dots[state.index - 1]
+            wake = prior.dot or prior.tex
+        end
+    else
+        state.index, state.tick = nil, nil
     end
-    local last = TL[field]
-    if last == nextDot then return end
-    if last then last:SetVertexColor(r, g, b, alpha) end
-    if nextDot then nextDot:SetVertexColor(1, 0.96, 0.72, 1) end
-    TL[field] = nextDot
+    local last = TL[state.field]
+    if last == head and state.wake == wake then return end
+    if state.wake then state.wake:SetVertexColor(r, g, b, alpha) end
+    if last and last ~= wake then last:SetVertexColor(r, g, b, alpha) end
+    if wake then wake:SetVertexColor(0.5 + r * 0.5, 0.42 + g * 0.55, 0.21 + b * 0.6, 1) end
+    if head then head:SetVertexColor(1, 0.97, 0.78, 1) end
+    TL[state.field], state.wake = head, wake
 end
 
 local function Settings()
@@ -85,18 +103,25 @@ end
 -- Along the line from a to b: a dot `start` from a, then every `step`, up to
 -- `reach` from a and `stopShort` before b; at most `max`. {{x, y}, ...}, and
 -- the line's length.
-function TL.Along(ax, ay, bx, by, start, step, reach, stopShort, max)
-    local out = {}
+-- The renderer uses these numbers directly. Along keeps its table-returning
+-- interface for callers that need the individual positions.
+local function Line(ax, ay, bx, by, start, step, reach, stopShort, max)
     local dx, dy = bx - ax, by - ay
     local length = math.sqrt(dx * dx + dy * dy)
-    if not (length > 0) or not (step and step > 0) then return out, length end
+    if not (length > 0) or not (step and step > 0) then return 0, length end
     local last = length - (stopShort or 0)
     if reach and reach < last then last = reach end
-    local d = start or 0
-    while d <= last and #out < (max or 1000) do
-        local t = d / length
-        out[#out + 1] = {ax + dx * t, ay + dy * t}
-        d = d + step
+    local count = math.floor((last - start) / step) + 1
+    return math.max(0, math.min(count, max or 1000)), length, dx / length, dy / length
+end
+
+function TL.Along(ax, ay, bx, by, start, step, reach, stopShort, max)
+    start = start or 0
+    local count, length, ux, uy = Line(ax, ay, bx, by, start, step, reach, stopShort, max)
+    local out = {}
+    for i = 1, count do
+        local d = start + (i - 1) * step
+        out[i] = {ax + ux * d, ay + uy * d}
     end
     return out, length
 end
@@ -149,81 +174,91 @@ end
 -- The minimap
 -- ----------------------------------------------------------------------------
 
-local minimapPool, minimapShown = {}, {}
+local minimapPool, miniUsed = {}, 0
 
-local function MinimapDot()
-    for _, dot in ipairs(minimapPool) do
-        if not dot.inUse then return dot end
-    end
+local function MinimapDot(i)
+    if minimapPool[i] then return minimapPool[i] end
     local frame = CreateFrame("Frame", nil, Minimap)
     frame:SetSize(TL.DOT_MINIMAP, TL.DOT_MINIMAP)
     frame:SetFrameStrata("MEDIUM")
     frame:SetFrameLevel(6)          -- over the patrol dots (5), under the quest pins
     frame.shadow = frame:CreateTexture(nil, "BACKGROUND")
-    frame.shadow:SetTexture(DOT_ART)
     frame.shadow:SetPoint("CENTER")
     frame.shadow:SetSize(TL.DOT_MINIMAP + 2, TL.DOT_MINIMAP + 2)
     frame.shadow:SetVertexColor(0, 0, 0, 0.6)
     frame.dot = frame:CreateTexture(nil, "ARTWORK")
-    frame.dot:SetTexture(DOT_ART)
     frame.dot:SetAllPoints()
     frame:Hide()
-    minimapPool[#minimapPool + 1] = frame
+    minimapPool[i] = frame
     return frame
 end
 
-function TL:ReleaseMinimap()
+-- HereBeDragons updates an already registered world icon in place. Only
+-- detach the unused tail on shortening, or all pins on release.
+local function TrimMinimap(n)
     local pins = QM.HBDPins
-    for _, dot in ipairs(minimapShown) do
-        dot.inUse = false
+    for i = n + 1, miniUsed do
+        local dot = minimapPool[i]
         dot:Hide()
         if pins then pins:RemoveMinimapIcon("QuestMasterLine", dot) end
     end
-    minimapShown = {}
-    self.minimapKey, self.miniShine = nil, nil
+    miniUsed = n
 end
 
-function TL:MinimapDotCount() return #minimapShown end
+function TL:ReleaseMinimap()
+    TrimMinimap(0)
+    self.minimapKey, self.miniShine = nil, nil
+    mini.wake, mini.tick, mini.index = nil, nil, nil
+end
+
+function TL:MinimapDotCount() return miniUsed end
 
 function TL:UpdateMinimap()
     local pins = QM.HBDPins
     if not (self:MinimapOn() and pins and pins.AddMinimapIconWorld and Minimap and CreateFrame) then
-        if #minimapShown > 0 or self.minimapKey then self:ReleaseMinimap() end
+        if miniUsed > 0 or self.minimapKey then self:ReleaseMinimap() end
         return
     end
-    local px, py, pInstance = self:PlayerWorld()
     local tx, ty, tInstance = self:TargetWorld()
+    local px, py, pInstance
+    if tx then px, py, pInstance = self:PlayerWorld() end
     if not (px and tx) or pInstance ~= tInstance then
-        if #minimapShown > 0 or self.minimapKey then self:ReleaseMinimap() end
+        if miniUsed > 0 or self.minimapKey then self:ReleaseMinimap() end
         return
     end
     local r, g, b = self:Color()
-    local move = self.MOVE_YARDS
-    local key = string.format("%d:%d:%d:%.1f:%.1f:%.2f:%.2f:%.2f", tInstance or 0,
-        math.floor(px / move), math.floor(py / move), tx, ty, r, g, b)
+    local cx, cy = math.floor(px / self.MOVE_YARDS), math.floor(py / self.MOVE_YARDS)
     local art = TrailArt()
-    if key == self.minimapKey and self.miniArt == art then
-        Shine("miniShine", minimapShown, #minimapShown, art, r, g, b, 0.95)
+    if self.minimapKey and mini.instance == tInstance and mini.x == cx and mini.y == cy
+        and mini.tx == tx and mini.ty == ty and mini.r == r and mini.g == g and mini.b == b
+        and mini.art == art then
+        Shine(mini, minimapPool, miniUsed, art, r, g, b, 0.95)
         return
     end
-    self.miniArt = art
-    self:ReleaseMinimap()
-    self.minimapKey = key
-    local places = TL.Along(px, py, tx, ty, self.MINIMAP_START, self.MINIMAP_STEP, self.MINIMAP_REACH,
-        self.STOP_SHORT, self.MINIMAP_MAX)
-    for _, place in ipairs(places) do
-        local dot = MinimapDot()
-        dot.inUse = true
-        dot.dot:SetTexture(art)
-        dot.shadow:SetTexture(art)
-        local size = self.DOT_MINIMAP + (art ~= DOT_ART and 1 or 0)
-        dot:SetSize(size, size)
-        dot.shadow:SetSize(size + 2, size + 2)
-        dot.dot:SetVertexColor(r, g, b, 0.95)
-        pins:AddMinimapIconWorld("QuestMasterLine", dot, tInstance, place[1], place[2], false)
-        minimapShown[#minimapShown + 1] = dot
+    local count, _, ux, uy = Line(px, py, tx, ty, self.MINIMAP_START, self.MINIMAP_STEP,
+        self.MINIMAP_REACH, self.STOP_SHORT, self.MINIMAP_MAX)
+    local size = self.DOT_MINIMAP + (art ~= DOT_ART and 1 or 0)
+    for i = 1, count do
+        local dot = MinimapDot(i)
+        if dot.art ~= art then
+            dot.art = art
+            dot.dot:SetTexture(art)
+            dot.shadow:SetTexture(art)
+            dot:SetSize(size, size)
+            dot.shadow:SetSize(size + 2, size + 2)
+        end
+        if dot.r ~= r or dot.g ~= g or dot.b ~= b or dot.dot == self.miniShine or dot.dot == mini.wake or i > miniUsed then
+            dot.dot:SetVertexColor(r, g, b, 0.95)
+            dot.r, dot.g, dot.b = r, g, b
+        end
+        local d = self.MINIMAP_START + (i - 1) * self.MINIMAP_STEP
+        pins:AddMinimapIconWorld("QuestMasterLine", dot, tInstance, px + ux * d, py + uy * d, false)
     end
-    Shine("miniShine", minimapShown, #minimapShown, art, r, g, b, 0.95)
+    TrimMinimap(count)
+    mini.instance, mini.x, mini.y, mini.tx, mini.ty = tInstance, cx, cy, tx, ty
+    mini.r, mini.g, mini.b, mini.art = r, g, b, art
+    self.minimapKey, self.miniShine, mini.wake = true, nil, nil
+    Shine(mini, minimapPool, miniUsed, art, r, g, b, 0.95)
 end
 
 -- ----------------------------------------------------------------------------
@@ -272,23 +307,23 @@ local function MapDot(i)
     if dot then return dot end
     dot = {}
     dot.shadow = layer:CreateTexture(nil, "ARTWORK")
-    dot.shadow:SetTexture(DOT_ART)
     dot.shadow:SetSize(TL.DOT_MAP + 2, TL.DOT_MAP + 2)
     dot.shadow:SetVertexColor(0, 0, 0, 0.55)
     dot.tex = layer:CreateTexture(nil, "OVERLAY")
-    dot.tex:SetTexture(DOT_ART)
     dot.tex:SetSize(TL.DOT_MAP, TL.DOT_MAP)
+    dot.shadow:SetPoint("CENTER", dot.tex, "CENTER")
     mapDots[i] = dot
     return dot
 end
 
 function TL:ReleaseMap()
-    for i = 1, #mapDots do
+    for i = 1, mapUsed do
         mapDots[i].tex:Hide()
         mapDots[i].shadow:Hide()
     end
     mapUsed = 0
     self.mapKey, self.mapShine = nil, nil
+    world.wake, world.tick, world.index = nil, nil, nil
 end
 
 function TL:MapDotCount() return mapUsed end
@@ -325,8 +360,9 @@ function TL:UpdateMap()
     local zoom = CanvasZoom(canvas)
     local want = 1 / zoom
     if math.abs((layer:GetScale() or 1) - want) > want * 0.001 then layer:SetScale(want) end
-    local px, py, pInstance = self:PlayerWorld()
     local tx, ty, tInstance = self:TargetWorld()
+    local px, py, pInstance
+    if tx then px, py, pInstance = self:PlayerWorld() end
     local ax, ay, bx, by
     if px and tx and pInstance == tInstance then
         ax, ay = OnMap(lib, mapId, px, py, pInstance)
@@ -341,17 +377,19 @@ function TL:UpdateMap()
     local key = string.format("%d:%.4f:%.4f:%.4f:%.4f:%.1f:%.1f:%.2f:%.2f:%.2f", mapId, ax, ay, bx, by, w, h, r, g, b)
     local art = TrailArt()
     if key == self.mapKey and self.mapArt == art then
-        Shine("mapShine", mapDots, mapUsed, art, r, g, b, 0.9)
+        Shine(world, mapDots, mapUsed, art, r, g, b, 0.9)
         return
     end
-    self.mapArt, self.mapShine = art, nil
+    self.mapArt, self.mapShine, world.wake = art, nil, nil
     self.mapKey = key
     -- in the layer's units: x to the right, y down from its top edge
-    local places = TL.Along(ax * w, ay * h, bx * w, by * h, self.MAP_START, self.MAP_STEP, nil,
+    ax, ay = ax * w, ay * h
+    local count, _, ux, uy = Line(ax, ay, bx * w, by * h, self.MAP_START, self.MAP_STEP, nil,
         self.MAP_START, self.MAP_MAX)
     local n = 0
-    for _, place in ipairs(places) do
-        local x, y = place[1], place[2]
+    for i = 1, count do
+        local d = self.MAP_START + (i - 1) * self.MAP_STEP
+        local x, y = ax + ux * d, ay + uy * d
         if x >= 0 and y >= 0 and x <= w and y <= h then
             n = n + 1
             local dot = MapDot(n)
@@ -366,10 +404,10 @@ function TL:UpdateMap()
             dot.tex:ClearAllPoints()
             dot.tex:SetPoint("CENTER", layer, "TOPLEFT", x, -y)
             dot.tex:SetVertexColor(r, g, b, 0.9)
-            dot.tex:Show()
-            dot.shadow:ClearAllPoints()
-            dot.shadow:SetPoint("CENTER", layer, "TOPLEFT", x, -y)
-            dot.shadow:Show()
+            if n > mapUsed then
+                dot.tex:Show()
+                dot.shadow:Show()
+            end
         end
     end
     for i = n + 1, mapUsed do
@@ -377,7 +415,7 @@ function TL:UpdateMap()
         mapDots[i].shadow:Hide()
     end
     mapUsed = n
-    Shine("mapShine", mapDots, n, art, r, g, b, 0.9)
+    Shine(world, mapDots, n, art, r, g, b, 0.9)
 end
 
 -- The layer over the map's canvas, made when the map is first open with the line on

@@ -1530,8 +1530,12 @@ function Voice:PaintProgress()
     local width = (bar.track.GetWidth and bar.track:GetWidth()) or (BAR_W - 20)
     if not width or width <= 0 then width = BAR_W - 20 end
     local share = self:Progress()
-    bar.fill:SetWidth(math.max(1, width * share))
-    if share > 0 then bar.fill:Show() else bar.fill:Hide() end
+    local pixels = math.max(1, math.floor(width * share + 0.5))
+    if pixels ~= bar.fillPixels then
+        bar.fillPixels = pixels
+        bar.fill:SetWidth(pixels)
+    end
+    if (share > 0) ~= bar.fill:IsShown() then bar.fill:SetShown(share > 0) end
 end
 
 -- The line the bar is about: the one speaking, else the open window's

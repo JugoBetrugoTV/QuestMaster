@@ -14,6 +14,9 @@ def build(draw, metal, kinds):
     # this part, so a custom quest colour never obscures the inner symbol.
     ring = circle(30, "#20140d", "#120b06", 3) + circle(27, "none", "#fff", 6)
     ring += '<path d="M8 29A24 24 0 0 1 54 22" fill="none" stroke="#aaa" stroke-width="2"/>'
+    ring += """<path d="M5 32A27 27 0 0 0 58 38" fill="none" stroke="#888" stroke-width="4"/>
+        <path d="M7 25A26 26 0 0 1 43 7" fill="none" stroke="#fff" stroke-width="3"/>
+        <path fill="#fff" d="M11 42L19 48 10 46ZM47 14L53 15 55 21Z"/>"""
     frame = ring + '<path d="M32 0L42 6 32 10 22 6Z M32 64L42 58 32 54 22 58Z" fill="#fff" stroke="#372311"/>'
     draw("atlas_ring", 64, 64, ring)
     draw("atlas_crest", 64, 64, frame)
@@ -50,7 +53,7 @@ def build(draw, metal, kinds):
                     for a in range(0, 360, 90))
     draw("atlas_focus", 128, 128, metal + focus)
     draw("atlas_trail", 32, 32, """<path d="M16 0L32 16 16 32 0 16Z" fill="#ddd"/>
-        <path d="M16 1L16 16 1 16Z" fill="#fff"/><path d="M31 16L16 31 16 16Z" fill="#888"/>""")
+        <path d="M16 1L16 16 1 16Z" fill="#fff"/><path d="M31 16L16 31 16 16Z" fill="#777"/><path d="M5 16L16 6 26 16 16 23Z" fill="white"/>""")
     draw("map_halo", 128, 128, """
 <defs><radialGradient id="halo">
  <stop stop-color="white" stop-opacity="0"/><stop offset=".46" stop-color="white" stop-opacity=".08"/>
@@ -78,11 +81,17 @@ def build(draw, metal, kinds):
         <circle cx="32" cy="26" r="18" fill="#211109" stroke="url(#sun14)" stroke-width="2"/>
         <path d="M32 1L38 7 32 13 26 7Z" fill="url(#ruby14)" stroke="#ffe494" stroke-width="1.5"/>
         <path d="M32 43L36 47 32 55 28 47Z" fill="#ffe793"/>"""
+    pin += """
+        <path fill="#ffef9d" d="M4 24L12 21 14 33ZM60 24L52 21 50 33ZM32 45L33 48 32 54 29 47Z"/>
+        <path fill="#f46a34" d="M27 7L32 2 32 7Z"/>
+        <path d="M16 19A17 17 0 0 1 25 10" fill="none" stroke="#fff9cd" stroke-width="2"/>
+        <path fill="#fff8d8" d="M19 7L20 12 26 13 20 14 19 20 18 14 12 13 18 12Z"/>"""
     draw("marker_pin", 64, 64, metal + pin)
     ground = """<g fill="none" stroke="white"><ellipse cx="64" cy="32" rx="56" ry="25" stroke-width="2.5"/>
 <ellipse cx="64" cy="32" rx="46" ry="19" stroke-dasharray="16 5 3 5" stroke-width="3"/>
 <ellipse cx="64" cy="32" rx="36" ry="14" stroke-opacity=".55" stroke-width="1.5"/></g>
 <path fill="white" d="M64 0L73 8 64 19 55 8Z M64 64L73 56 64 45 55 56Z M0 32L9 25 26 32 9 39Z M128 32L119 25 102 32 119 39Z"/>"""
+    ground += """<path fill="#776552" d="M64 4L68 9 64 14 60 9ZM64 50L68 55 64 60 60 55ZM6 32L11 29 18 32 11 35ZM122 32L117 29 110 32 117 35Z"/>"""
     draw("marker_ground", 128, 64, ground)
     draw("marker_beam", 64, 256, """
 <defs><linearGradient id="shaft" x2="0" y2="1"><stop stop-color="white" stop-opacity=".1"/>
@@ -90,7 +99,7 @@ def build(draw, metal, kinds):
 <path d="M2 0H62L36 256H28Z" fill="url(#shaft)" opacity=".16"/>
 <path d="M28 0H36L34 256H30Z" fill="url(#shaft)"/>
 <path d="M14 0Q52 125 32 256M50 0Q12 125 32 256" stroke="url(#shaft)" fill="none" stroke-width="2.5"/>
-<path d="M32 177L39 195 32 213 25 195Z" fill="white" opacity=".8"/>""")
+<path d="M32 177L39 195 32 213 25 195ZM20 94L24 105 20 116 16 105ZM44 52L48 62 44 72 40 62Z" fill="white" opacity=".8"/>""")
     draw("marker_flare", 128, 128, """
 <defs><radialGradient id="ray"><stop stop-color="white" stop-opacity=".8"/>
 <stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs>
@@ -100,6 +109,8 @@ def build(draw, metal, kinds):
     launcher = (circle(31, "#221309", "#190b05") + circle(28, ruby, gold, 5) +
                 circle(22, "#1a100e", "#fece64") + bang + "".join(
                     f'<circle cx="32" cy="7" r="3" fill="{sun}" transform="rotate({a} 32 32)"/>' for a in range(0,360,45)))
+    launcher += """<path fill="none" stroke="#fff2b0" stroke-width="1.5" d="M4 26A29 29 0 0 1 27 4"/>
+        <path fill="#fff7c0" d="M12 5L13 11 21 12 13 13 12 21 11 13 4 12 11 11Z"/>"""
     draw("launcher", 128, 128, metal + f'<g transform="scale(2)">{launcher}</g>')
     preview = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="144">
     {metal}<rect width="1024" height="144" fill="#21140f"/>

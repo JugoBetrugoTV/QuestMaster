@@ -535,7 +535,8 @@ do
     local motion = light.qmMotion.flare
     motion.scripts.OnFinished()
     assert(not light:IsShown())
-    QM.UI.AstralFlare(owner, anchor)
+    QM.UI.AstralFlare(owner, anchor, -46)
+    assert(light.points.CENTER[3] == -46)
     assert(calls == 1 and motion.played == 2 and light:IsShown())
     QM.UI.AstralFlare(owner, nil)
     assert(not light:IsShown())
@@ -551,8 +552,9 @@ do
     assert(owner.classicLight:IsShown())
     gleam.scripts.OnFinished()
     assert(not owner.classicLight:IsShown())
+    owner:SetWidth(180)
     QM.UI.ClassicGleam(owner)
-    assert(gleam.played == 2)
+    assert(gleam.played == 2 and owner.classicLight.points.CENTER[3] == -72)
     owner:SetWidth(36)
     QM.UI.ClassicGleam(owner)
     assert(not owner.classicLight:IsShown())
@@ -587,6 +589,39 @@ do
     QM:ApplySkin("astral")
     assert(QM.UI.Art("destination"):match("Astral.*destination$"))
 end
+-- A second paint should touch no texture until a property changes.
+do
+    for _, slice in ipairs({QM.UI.NineSlice(UIParent, "test", 8), QM.UI.ThreeSlice(UIParent, "test")}) do
+        local writes = 0
+        local function count() writes = writes + 1 end
+        for _, tex in ipairs(slice.parts) do
+            tex.SetTexture, tex.SetVertexColor, tex.SetShown, tex.SetAlpha = count, count, count, count
+        end
+        local function paint()
+            slice:SetTexture("test")
+            slice:SetColor(1, 0.6, 0.5, 0.9)
+            slice:SetAlpha(0.7)
+            slice:Show()
+        end
+        paint()
+        writes = 0
+        for i = 1, 100 do paint() end
+        assert(writes == 0)
+        slice:SetTexture("next")
+        slice:SetColor(1, 0.6, 0.5, 1)
+        slice:SetAlpha(1)
+        slice:Hide()
+        assert(writes == 4 * #slice.parts)
+    end
+    profile.animations = true
+    local north = 2 * math.pi
+    local step = QM.UI.BearingStep(north - 0.1, 0.1, 0.01, 10)
+    assert(step > north - 0.1 and step < north)
+    assert(QM.UI.BearingStep(north - 0.0001, 0, 0.01, 10) == 0)
+    profile.animations = false
+    assert(QM.UI.BearingStep(2, 1, 0.01, 10) == 1)
+end
+
 -- Navigation transitions and live crystal rotation, without game map data.
 do
     profile.arrow.style, profile.arrow.enabled, profile.enabled = "modern", true, true
@@ -602,6 +637,15 @@ do
     assert(arrow.crystal.path:match("classic_crystal$") and arrow.crystal.points.CENTER[1] == arrow.arrow)
     assert(arrow.crystal:IsShown() and arrow.crystal.angle == arrow.arrow.angle)
     assert(math.abs(arrow.arrow.angle - 0.8) < 0.001)
+    local oldObjective, oldZone = profile.arrow.showObjective, profile.arrow.showZone
+    profile.arrow.showObjective, profile.arrow.showZone = false, false
+    QM:DrawArrow(0.1)
+    assert(not arrow.objective:IsShown())
+    profile.arrow.showObjective = true
+    QM.currentWaypoint.description = "Goldshire"
+    QM:DrawArrow(0.1)
+    assert(arrow.objective:IsShown() and arrow.objective:GetText() == "Goldshire")
+    profile.arrow.showObjective, profile.arrow.showZone = oldObjective, oldZone
     QM.HBD.distance = 4
     QM:DrawArrow(0.1)
     assert(arrow.checkmark:IsShown() and not arrow.crystal:IsShown())
@@ -726,6 +770,29 @@ do
     tl:UpdateMap()
     tl:UpdateMinimap()
     assert(not tl.mapShine and not tl.miniShine and allocations == total)
+    local places, length = tl.Along(0, 0, 30, 40, 10, 10, 30, 5)
+    assert(length == 50 and #places == 3 and places[3][1] == 18 and places[3][2] == 24)
+    assert(#tl.Along(0, 0, 0, 0, 0, 10) == 0)
+    assert(#tl.Along(0, 0, 10, 0, 0, 0) == 0)
+    local x, target = 50, 300
+    function tl:PlayerWorld() return x, 50, 1 end
+    function tl:TargetWorld() return target, 50, 1 end
+    tl:UpdateMinimap()
+    local count, before = tl:MinimapDotCount(), allocations
+    local updates, removals = 0, 0
+    function QM.HBDPins:AddMinimapIconWorld() updates = updates + 1 end
+    function QM.HBDPins:RemoveMinimapIcon() removals = removals + 1 end
+    x = 52
+    tl:UpdateMinimap()
+    assert(count > 0 and updates == count and removals == 0 and allocations == before)
+    target = 80
+    tl:UpdateMinimap()
+    local shorter = tl:MinimapDotCount()
+    assert(shorter > 0 and shorter < count and removals == count - shorter)
+    target = nil
+    tl:UpdateMinimap()
+    assert(tl:MinimapDotCount() == 0 and removals == count)
+    QM.HBDPins.AddMinimapIconWorld, QM.HBDPins.RemoveMinimapIcon = noop, noop
     tl:ReleaseMap()
     tl:ReleaseMinimap()
     WorldMapFrame, Minimap, QM.HBD = oldMap, oldMini, oldHbd
