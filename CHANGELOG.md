@@ -4,6 +4,16 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.12] - 2026-12-27 — Classic settings and diary
+
+- Settings and the journal now share the tracker's leather, brass trim, red title bar and quest seal. Settings groups have brass fold controls, gold check marks, inset fields and gem sliders.
+- All four diary chapters use parchment with dark ink. A red ribbon marks the selected entry. The map controls, notes and tags use the same buttons as the tracker.
+- The look applies automatically to existing Astral profiles. Other skins, illustrated designs and saved diary entries are preserved.
+
+**Deutsch** — Einstellungen und Tagebuch passen jetzt zum Classic-Tracker. Goldene Häkchen, Regler mit Edelsteinen und vertiefte Eingabefelder ersetzen die bisherigen Bedienelemente. In allen vier Tagebuchkapiteln liest du auf Pergament. Ein rotes Leseband markiert den gewählten Eintrag. Bestehende Astral-Profile erhalten das Design automatisch.
+
+---
+
 ## [3.31.0-beta.11] - 2026-12-27 — Classic tracker
 
 - Replaced the floating toolbar and rounded panels with a compact quest log for the Astral skin. The journal, view, settings and more buttons are back in the title bar.

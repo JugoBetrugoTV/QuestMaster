@@ -101,9 +101,9 @@ local function Font() return QM.GetFont and QM:GetFont() or "Fonts\\FRIZQT__.TTF
 -- ----------------------------------------------------------------- what the frame is made of
 local function PaintControl(button, over)
     if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() then
-        button.bg:SetTexture(QM.UI.Icon("control"))
-        if over then button.bg:SetVertexColor(0.13, 0.43, 0.51, 1)
-        else button.bg:SetVertexColor(0.04, 0.16, 0.25, 0.95) end
+        button.bg:SetTexture(QM.UI.Icon("classic_button"))
+        local shade = over and 1 or 0.84
+        button.bg:SetVertexColor(shade, shade, shade, 1)
     else
         button.bg:SetVertexColor(1, 1, 1, 1)
         if over then button.bg:SetColorTexture(0.30, 0.20, 0.08, 0.85)
@@ -482,8 +482,9 @@ function S:DrawMap(m, sitting)
     m.sitting = sitting
     if m.bg and m.legend and QM.UI and QM.UI.IsAstral then
         if QM.UI.IsAstral() then
-            m.bg:SetTexture(QM.UI.Icon("destination"))
-            m.legend:SetTextColor(0.72, 0.86, 0.9)
+            m.bg:SetTexture(QM.UI.Icon("classic_hide"))
+            m.legend:SetTextColor(0.36, 0.23, 0.12)
+            m.caption:SetTextColor(0.27, 0.14, 0.06)
         else
             m.bg:SetColorTexture(STOCK[1], STOCK[2], STOCK[3], 1)
             m.legend:SetTextColor(0.55, 0.52, 0.46)

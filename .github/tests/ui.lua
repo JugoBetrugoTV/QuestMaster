@@ -73,7 +73,9 @@ local meta = {__index = function(_, k)
 end}
 function CreateFrame(kind, name, parent)
     allocations = allocations + 1
-    return setmetatable({kind = kind, parent = parent, scripts = {}, visible = true}, meta)
+    local f = setmetatable({kind = kind, parent = parent, scripts = {}, visible = true}, meta)
+    if parent and parent.capture then table.insert(parent.capture, f) end
+    return f
 end
 function widget:CreateTexture() return CreateFrame("Texture", nil, self) end
 function widget:CreateFontString() return CreateFrame("FontString", nil, self) end
@@ -137,6 +139,7 @@ for _, name in ipairs({
     "bookmark", "border", "brush", "card", "chapter_rule", "close",
     "control", "days", "destination", "dial", "done", "flag",
     "flare", "focus_off", "focus_on", "folio", "go", "grip",
+    "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
     "classic_hide", "classic_frame", "classic_title", "classic_zone",
     "classic_paper", "classic_button", "classic_seal", "classic_fold",
     "horizon", "info", "knob", "launcher", "level_ring", "logo",
@@ -185,13 +188,41 @@ local card = QM.OptionsUI.Card(UIParent, -8, QM.L.SETTINGS)
 local enabled = false
 local function read() return enabled end
 local function write(v) enabled = v end
+card.content.capture = {}
 local bottom = QM.OptionsUI.Toggle(card.content, -4, QM.L.SETTINGS, "", read, write)
-assert(bottom < -4)
+assert(bottom < -4 and card.surface.path:match("classic_panel$"))
+do
+    local row = card.content.capture[1]
+    local sound = PlaySound
+    PlaySound = noop
+    assert(row.check.path:match("classic_check$") and not row.check:IsShown())
+    row.Click()
+    assert(enabled and row.check:IsShown())
+    row.track.scripts.OnMouseUp()
+    assert(not enabled and not row.check:IsShown())
+    PlaySound = sound
+    local _, button = QM.OptionsUI.Button(card.content, bottom, "Apply", noop)
+    assert(button.classicAction.path:match("classic_button$"))
+    button.scripts.OnMouseDown()
+    assert(button.classicDown)
+    button.scripts.OnLeave()
+    assert(not button.classicDown)
+    function widget:SetValue(value) self.value = value end
+    function widget:GetValue() return self.value end
+    card.content.capture = {}
+    local y = QM.OptionsUI.Slider(card.content, bottom, "Size", 0, 100, 1, function() return 50 end, noop)
+    assert(card.content.capture[1].thumb.gem.path:match("classic_thumb$"))
+    card.content.capture = {}
+    QM.OptionsUI.Dropdown(card.content, y, "Choice", {{value = false, text = "Off"}}, read, write)
+    assert(card.content.capture[1].dropdown.field.path:match("classic_field$"))
+end
 card:SetFolded(true)
-assert(not card.content:IsShown())
+assert(not card.content:IsShown() and card.chevron[2]:IsShown())
 card:SetFolded(false)
-assert(card.content:IsShown())
+assert(card.content:IsShown() and not card.chevron[2]:IsShown())
 local hub = QM.Hub:Show("stats")
+assert(hub.trim.path:match("classic_frame$") and hub.surface.path:match("classic_hide$"))
+assert(hub.titleBand.path:match("classic_title$") and hub.searchBox.field.path:match("classic_field$"))
 for _, width in ipairs({QM.Hub.MIN_W, QM.Hub.WIDTH, 1300}) do
     hub:SetWidth(width)
     QM.Hub:Show("stats")
@@ -219,7 +250,7 @@ do
             return self.search == "second" and {list[2]} or list
         end,
         PageFor = function(self, key)
-            return key and string.rep("Title ", 12) or "", "Details", {key or ""}, self.chapter == "story" and {} or nil
+            return key and string.rep("Title ", 12) or "", "Details", {key or "", "|cFF8A5A2BNote|r"}, self.chapter == "story" and {} or nil
         end,
         Story = {},
     }
@@ -236,6 +267,10 @@ do
             QM.Hub:Show(page)
             local d = hub.diaryCard
             assert(d.banner:IsShown() and d.note:IsShown() and d.title:GetWidth() >= 260)
+            assert(d.surface.path:match("classic_paper$") and d.banner.path:match("classic_title$"))
+            assert(d.text:GetText():find("|cFF65320FNote|r", 1, true))
+            assert(d.note.classicAction.path:match("classic_button$"))
+            assert(d.map.zoomIn.bg.path:match("classic_button$"))
             assert(d.tag:IsShown() == (chapter == "people" or chapter == "seen"))
             assert(d.map:IsShown() == (chapter == "story"))
             if d.map:IsShown() then
@@ -264,6 +299,8 @@ do
     hub = QM.Hub.frame
     hub.searchBox:SetText("")
     QM.Hub:Show("people")
+    assert(hub.diaryCard.text:GetText():find("|cFF8A5A2BNote|r", 1, true))
+    assert(not hub.diaryCard.note.classicAction and not hub.searchBox.field)
     assert(not hub.diaryCard.banner:IsShown() and not hub.trim:IsShown())
     QM:ApplySkin("astral")
     hub = QM.Hub.frame
@@ -299,10 +336,10 @@ for i = 1, 10 do tab("zones") tab("overview") tab("history") end
 assert(allocations == before, "redraw created additional UI objects")
 
 -- Exercise the real settings index and popup without building the game settings window.
-local settings = {searchBox = CreateFrame("EditBox")}
+local settings, settingsIndex = {searchBox = CreateFrame("EditBox")}
 for i = 1, 50 do
     local name = debug.getupvalue(QM.BuildSettingsIndex, i)
-    if name == "SettingsFrame" then debug.setupvalue(QM.BuildSettingsIndex, i, settings) break end
+    if name == "SettingsFrame" then settingsIndex = i; debug.setupvalue(QM.BuildSettingsIndex, i, settings) break end
 end
 QM.activeLocale = "deDE"
 local items = {}
@@ -321,6 +358,7 @@ QM:ShowSettingsSearch("none")
 assert(not popup.rows[1].item and popup.rows[1].label.caption == QM.L.SEARCH_NO_RESULT)
 QM:ShowSettingsSearch("")
 assert(not popup:IsShown())
+debug.setupvalue(QM.BuildSettingsIndex, settingsIndex, nil)
 local arrow = CreateFrame("Frame")
 arrow.arrow, arrow.shadow, arrow.eta = arrow:CreateTexture(), arrow:CreateTexture(), arrow:CreateFontString()
 arrow.targetOrientation, arrow.hasTarget = 1.7, true
@@ -700,5 +738,18 @@ do
     assert(not block.chevron.box:IsShown() and block.chevron.b:IsShown())
     assert(not f.frameArt.shown and rows[1].levelText:GetText() == "14")
     assert(block.actions.buttons[1].art.path == QM.UI.Icon("pill"))
+end
+do
+    function widget:GetChildren() end
+    function widget:GetRegions() end
+    function widget:GetPoint() return "CENTER" end
+    QM:ApplySkin("astral")
+    local settings = QM:CreateSettingsPanel()
+    assert(settings.surface.path:match("classic_hide$"))
+    assert(settings.tabs.general.surface.path:match("classic_zone$"))
+    assert(settings.titleBand.path:match("classic_title$"))
+    QM:ApplySkin("modern")
+    QM:RebuildSettingsWindow()
+    assert(not QM.OptionsUI.Frame().titleBand)
 end
 print("UI regression checks passed")

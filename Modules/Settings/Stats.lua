@@ -345,6 +345,9 @@ function QM:DashboardCards(content, y)
         box:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8"})
         box:SetBackdropColor(COLORS.bgDark[1], COLORS.bgDark[2], COLORS.bgDark[3], 1)
 
+        if QM.UI.IsAstral() then
+            box.panel = QM.UI.NineSlice(box, QM.UI.Icon("classic_field"), 9, nil, nil, "BORDER", 1)
+        end
         local valText = box:CreateFontString(nil, "OVERLAY")
         valText:SetFont(QM:GetFont(), FONT_SIZES.huge, "")
         valText:SetPoint("TOP", 0, -6)

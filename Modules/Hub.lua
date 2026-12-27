@@ -70,6 +70,7 @@ local function UI() return QM.UI end
 local function Icon(name) return QM.UI and QM.UI.Icon and QM.UI.Icon(name) or nil end
 
 local function Gold()
+    if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() then return 1, 0.82, 0.32 end
     local accent = QM.currentTheme and QM.currentTheme.accent
     if accent then return accent[1], accent[2], accent[3] end
     return 0.95, 0.78, 0.25
@@ -102,6 +103,11 @@ local function Card(frame, alpha, r, g, b)
         frame.surface:SetColor(r or 1, g or 1, b or 1, alpha or 0.05)
         frame.outline = UI().NineSlice(frame, Icon("border"), 10, nil, nil, "BORDER", 0)
         frame.outline:SetColor(1, 1, 1, 0.07)
+        if QM.UI.IsAstral() then
+            frame.surface:SetTexture(Icon("classic_panel"))
+            frame.surface:SetColor(1, 1, 1, 0.96)
+            frame.outline:Hide()
+        end
     else
         frame.surface = Rect(frame, "BACKGROUND", r or 1, g or 1, b or 1, alpha or 0.05)
         frame.surface:SetAllPoints()
@@ -187,6 +193,7 @@ local function Button(parent, text, onClick, width)
         s.text:SetTextColor(0.9, 0.9, 0.93)
     end)
     b:SetScript("OnClick", onClick)
+    QM.UI.ClassicAction(b, b.text)
     return b
 end
 
@@ -299,8 +306,12 @@ function Hub:Build()
     f.header:SetPoint("TOPLEFT", 0, 0)
     f.header:SetPoint("TOPRIGHT", 0, 0)
     f.header:SetHeight(HEADER)
-    QM.UI.Horizon(f.header, HEADER - 4, 0.72)
-    f.trim = QM.UI.NineSlice(f, QM.UI.ArtRef("window_frame"), 20, nil, nil, "BORDER", 1)
+    local classic = QM.UI.IsAstral()
+    if classic then
+        QM.UI.ClassicWindow(f, f.header, HEADER, 0.98)
+    else
+        f.trim = QM.UI.NineSlice(f, QM.UI.ArtRef("window_frame"), 20, nil, nil, "BORDER", 1)
+    end
     f.header.wash = f.header:CreateTexture(nil, "BACKGROUND", nil, 1)
     f.header.wash:SetPoint("TOPLEFT", 6, -6)
     f.header.wash:SetPoint("BOTTOMRIGHT", -6, 0)
@@ -317,11 +328,11 @@ function Hub:Build()
 
     f.logo = f.header:CreateTexture(nil, "ARTWORK")
     f.logo:SetSize(46, 46)
-    f.logo:SetPoint("LEFT", 20, 0)
-    f.logo:SetTexture(Icon("logo"))
+    f.logo:SetPoint("LEFT", 20, classic and -5 or 0)
+    f.logo:SetTexture(Icon(classic and "classic_seal" or "logo"))
     f.title = Text(f.header, 20, gr, gg, gb, "", true)
     f.title:SetPoint("TOPLEFT", f.logo, "TOPRIGHT", 12, -3)
-    f.title:SetText("Quest|cFFFFFFFFMaster|r")
+    f.title:SetText(classic and "QuestMaster" or "Quest|cFFFFFFFFMaster|r")
     f.character = Text(f.header, 11, 0.75, 0.76, 0.8)
     f.character:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -4)
 
@@ -332,10 +343,11 @@ function Hub:Build()
         local bar = f.close:CreateTexture(nil, "ARTWORK")
         bar:SetSize(12, 1.6)
         bar:SetPoint("CENTER")
-        bar:SetColorTexture(0.62, 0.62, 0.66, 1)
+        if classic then bar:SetColorTexture(1, 0.85, 0.43) else bar:SetColorTexture(0.62, 0.62, 0.66, 1) end
         bar:SetRotation(math.rad(n == 1 and 45 or -45))
     end
     f.close:SetScript("OnClick", function() f:Hide() end)
+    QM.UI.ClassicAction(f.close)
 
     -- The points: a medal and the number, right of the header
     f.badge = CreateFrame("Button", nil, f.header)
@@ -359,6 +371,7 @@ function Hub:Build()
     f.side:SetPoint("BOTTOMLEFT", 10, 10)
     f.side:SetWidth(SIDEBAR - 14)
     local sr, sg, sb = QM:SkinColor("sidebarBg")
+    if classic then sr, sg, sb = 0.09, 0.055, 0.03 end
     f.side.bg = Rect(f.side, "BACKGROUND", sr, sg, sb, 0.76)
     f.side.bg:SetAllPoints()
     f.side.edge = Rect(f.side, "ARTWORK", 1, 1, 1, 0.05)
@@ -391,7 +404,7 @@ function Hub:Build()
             btn:SetPoint("TOPLEFT", 6, y)
             btn:SetPoint("TOPRIGHT", -6, y)
             btn.key, btn.baseIcon = item.key, item.icon
-            btn.sel = QM.UI.NineSlice(btn, QM.UI.ArtRef("selection"), 8, nil, nil, "BACKGROUND")
+            btn.sel = QM.UI.NineSlice(btn, QM.UI.ArtRef(classic and "classic_zone" or "selection"), 8, nil, nil, "BACKGROUND")
             btn.sel:SetColor(gr, gg, gb, 0.16)
             btn.sel:Hide()
             btn.hover = Rect(btn, "BACKGROUND", 1, 1, 1, 0.05)
@@ -440,6 +453,12 @@ function Hub:Build()
     f.pageSub:SetPoint("TOPLEFT", f.pageTitle, "BOTTOMLEFT", 0, -4)
     f.pageSub:SetPoint("RIGHT", f.page, "RIGHT", -200, 0)
     f.pageSub:SetWordWrap(false)
+    if classic then
+        f.pageTitle:SetTextColor(Gold())
+        f.pageSub:SetTextColor(0.87, 0.78, 0.63)
+        f.character:SetTextColor(1, 0.91, 0.72)
+        f.badge.label:SetTextColor(1, 0.91, 0.72)
+    end
 
     local scroll = CreateFrame("ScrollFrame", nil, f.page)
     scroll:SetPoint("TOPLEFT", 0, -46)
@@ -458,7 +477,7 @@ function Hub:Build()
     end)
 
     -- Tools above the content (search box, faction pick, back), shown per page
-    f.searchBox = QM.UI.InputBox(f.page)
+    f.searchBox = QM.UI.InputBox(f.page, true)
     f.searchBox:SetSize(220, 20)
     f.searchBox:SetPoint("TOPRIGHT", -6, -4)
     f.searchBox:SetAutoFocus(false)
@@ -603,7 +622,7 @@ local function MakeTile(parent)
     if QM.UI.IsAstral() then
         local glow = t:CreateTexture(nil, "BACKGROUND", nil, 2)
         glow:SetTexture(Icon("gradient"))
-        glow:SetVertexColor(0.19, 0.62, 0.66, 0.21)
+        glow:SetVertexColor(0.83, 0.52, 0.15, 0.18)
         glow:SetPoint("TOPLEFT", 5, -2)
         glow:SetPoint("TOPRIGHT", -5, -2)
         glow:SetHeight(56)
@@ -1603,7 +1622,7 @@ end
 local function MakeCodexNote(parent)
     local c = CreateFrame("Frame", nil, parent)
     c:SetHeight(24)
-    c.box = QM.UI.InputBox(c)
+    c.box = QM.UI.InputBox(c, true)
     c.box:SetPoint("TOPLEFT", 0, 0)
     c.box:SetPoint("TOPRIGHT", 0, 0)
     c.box:SetHeight(22)
@@ -1838,10 +1857,10 @@ Hub.DIARY_ROWS = 200
 Hub.DIARY_PAGES = {diaryStory = "story", diary = "days", people = "people", diarySeen = "seen"}
 Hub.DIARY_PAGE_OF = {story = "diaryStory", days = "diary", people = "people", seen = "diarySeen"}
 
--- The printed diary uses brown ink for tags and notes. Keep the saved
--- text intact and change only that colour on the dark reader.
-local function DiaryText(text, astral)
+-- Ink on the page, gold on leather. Only change the display string.
+local function DiaryText(text, astral, paper)
     if not astral then return text end
+    if paper then return (text:gsub("|c%x%x%x%x%x%x%x%x", "|cFF65320F")) end
     return (text:gsub("|cFF8A5A2B", "|cFFFFDA92"))
 end
 
@@ -1869,13 +1888,12 @@ local function MakeDiaryCard(parent)
     d.banner = d:CreateTexture(nil, "BACKGROUND", nil, 1)
     d.banner:SetPoint("TOPLEFT", 5, -5)
     d.banner:SetPoint("TOPRIGHT", -5, -5)
-    d.banner:SetAlpha(0.66)
-    QM.UI.SetArt(d.banner, "starmap")
+    d.banner:SetTexture(Icon("classic_title"))
     d.rule = d:CreateTexture(nil, "ARTWORK")
     d.rule:SetPoint("TOPLEFT", d.banner, "BOTTOMLEFT", 10, 4)
     d.rule:SetPoint("TOPRIGHT", d.banner, "BOTTOMRIGHT", -10, 4)
     d.rule:SetHeight(8)
-    QM.UI.SetArt(d.rule, "chapter_rule")
+    d.rule:SetTexture(Icon("classic_zone"))
     d.title = Text(d, 15, 1, 1, 1, "", true)
     d.title:SetPoint("TOPLEFT", 16, -14)
     d.title:SetPoint("RIGHT", -250, 0)
@@ -1943,15 +1961,17 @@ local function DiaryPage(f, chapter)
         row.text:ClearAllPoints()
         row.right:ClearAllPoints()
         if astral then
-            row.pin:SetTexture(Icon(selected and "bookmark" or chapter) or Icon("party"))
-            if selected then row.pin:SetVertexColor(Gold()) else row.pin:SetVertexColor(0.53, 0.81, 0.86) end
-            row.sel:SetTexture(Icon("selection"))
+            row.pin:SetSize(selected and 12 or 15, selected and 26 or 15)
+            row.pin:SetTexture(Icon(selected and "classic_ribbon" or chapter) or Icon("party"))
+            if selected then row.pin:SetVertexColor(1, 1, 1) else row.pin:SetVertexColor(Gold()) end
+            row.sel:SetTexture(Icon("classic_zone"))
+            row.text:SetTextColor(1, 0.91, 0.72)
             row.text:SetPoint("TOPLEFT", 29, -5)
             row.text:SetPoint("TOPRIGHT", -8, -5)
             row.right:SetPoint("TOPLEFT", 29, -22)
             row.right:SetPoint("TOPRIGHT", -8, -22)
             row.right:SetJustifyH("LEFT")
-            row.right:SetTextColor(0.66, 0.84, 0.88)
+            row.right:SetTextColor(0.85, 0.72, 0.54)
         else
             row.sel:SetColorTexture(1, 1, 1, 0.09)
             row.text:SetPoint("LEFT", 10, 0)
@@ -1997,9 +2017,14 @@ local function DiaryPage(f, chapter)
     card.banner:SetHeight(top - 14)
     card.banner:SetShown(astral)
     card.rule:SetShown(astral)
-    card.surface:SetTexture(Icon(astral and "folio" or "card"))
+    card.surface:SetTexture(Icon(astral and "classic_paper" or "card"))
     card.surface:SetColor(1, 1, 1, astral and 0.96 or 0.04)
-    if astral then card.sub:SetTextColor(0.75, 0.91, 0.94) else card.sub:SetTextColor(0.6, 0.61, 0.66) end
+    if astral then
+        card.surface:SetCorner(16)
+        card.title:SetTextColor(Gold())
+        card.sub:SetTextColor(1, 0.91, 0.72)
+        card.text:SetTextColor(0.21, 0.12, 0.05)
+    end
     local bodyW = cardW - 40
     local mapShown = false
     if card.map and D.Story then
@@ -2028,7 +2053,7 @@ local function DiaryPage(f, chapter)
     card.text:ClearAllPoints()
     card.text:SetPoint("TOPLEFT", 0, -offset)
     card.text:SetWidth(bodyW)
-    card.text:SetText(DiaryText(table.concat(paragraphs or {}, "\n\n"), astral))
+    card.text:SetText(DiaryText(table.concat(paragraphs or {}, "\n\n"), astral, true))
     card.body:SetHeight(offset + (card.text:GetStringHeight() or 0) + 10)
     if card.shownKey ~= sel or card.chapter ~= chapter then
         card.shownKey, card.chapter = sel, chapter
@@ -2100,6 +2125,7 @@ function Hub:Refresh()
         if on and astral then btn.sel:SetColor(1, 1, 1, 1)
         elseif on then btn.sel:SetColor(r, g, b, 0.16) end
         if on then btn.icon:SetVertexColor(r, g, b); btn.label:SetTextColor(1, 1, 1)
+        elseif astral then btn.icon:SetVertexColor(0.85, 0.7, 0.48); btn.label:SetTextColor(0.93, 0.84, 0.68)
         else btn.icon:SetVertexColor(0.7, 0.71, 0.75); btn.label:SetTextColor(0.86, 0.87, 0.9) end
     end
     -- the counts in the sidebar

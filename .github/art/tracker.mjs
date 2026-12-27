@@ -129,5 +129,42 @@ function paint(save) {
     if (d<11) return brass((x+y<64 ? 223 : 163)+noise(x,y))
     return rgb(44,29,18)
   })
+  // Settings groups and edit fields. The inner lip faces the light on
+  // recessed fields, while the raised panels catch light at the top.
+  for (const recessed of [false,true]) {
+    draw(recessed ? 'field' : 'panel',128,128,(x,y) => {
+      const u = Math.min(x,128-x), v = Math.min(y,128-y)
+      const d = Math.min(u,v,(u+v-9)*.707)
+      if (d<0) return
+      const n = noise(x,y)
+      const lit = (u<v ? x : y) < 64
+      if (d<3) return brass(20)
+      if (d<7) return brass(((lit !== recessed) ? 177 : 101)+n)
+      if (d<10) return brass(40+n)
+      const t = (recessed ? 18 : 44) + n*.39 + 4*Math.sin(y*.08)
+      return rgb(t+4,t*.84,t*.64)
+    })
+  }
+  draw('check',64,64,(x,y) => {
+    const d = Math.min(Math.hypot(x-22,y-45),
+      Math.abs(1.33*(x-22)-y+45)/1.66)
+    const first = x>=6 && x<=26 && d<5
+    const second = x>=18 && x<=59 && Math.abs((x-22)*1.12+y-45)<8-(x-22)*.13
+    if (first || second) return rgb(255,255-y*1.4,148-y*2)
+  })
+  draw('thumb',64,64,(x,y) => {
+    const r = Math.abs(x-32)+Math.abs(y-32)
+    if (r>31) return
+    if (r>27) return brass(22)
+    if (r>16) return brass(249-y*2+noise(x,y))
+    if (r>13) return brass(64)
+    return rgb(252-y*2,74-y,56-y*.6)
+  })
+  draw('ribbon',32,64,(x,y) => {
+    if (x<2 || x>30 || y>47+Math.abs(x-16)) return
+    if (y<6 || Math.min(x,32-x)<5 || y>43+Math.abs(x-16)) return brass(221-y*.8)
+    const gem = stud(x-16,y-14,6)
+    return gem || rgb(115+noise(x,y)+x,18,14)
+  })
 }
 paint((name, data) => writeFileSync('Media/Astral/' + name + '.tga', data))

@@ -98,6 +98,7 @@ for _, name in ipairs({
     "bookmark", "border", "brush", "card", "chapter_rule", "close",
     "control", "days", "destination", "dial", "done", "flag",
     "flare", "focus_off", "focus_on", "folio", "go", "grip",
+    "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
     "classic_hide", "classic_frame", "classic_title", "classic_zone",
     "classic_paper", "classic_button", "classic_seal", "classic_fold",
     "horizon", "info", "knob", "launcher", "level_ring", "logo",
@@ -1203,9 +1204,47 @@ function UI.CloseButton(parent)
     return btn
 end
 
+-- Common furniture for the settings window and both journal layouts.
+-- Their constructors run again on a skin change. The opacity controller
+-- continues to own the background, independently of the brass trim.
+function UI.ClassicWindow(frame, header, height, opacity)
+    if not UI.IsAstral() then return end
+    frame.surface:SetCorner(19)
+    UI.WindowSurface(frame.surface, 1, 1, 1, opacity, nil, "classic_hide")
+    frame.trim = UI.NineSlice(frame, UI.Icon("classic_frame"), 19, nil, nil, "BORDER", 1)
+    local band = UI.ThreeSlice(header, UI.Icon("classic_title"), "BACKGROUND", 3)
+    band.mid:SetPoint("TOPLEFT", header, "TOPLEFT", 28, -10)
+    band.mid:SetPoint("TOPRIGHT", header, "TOPRIGHT", -28, -10)
+    band.mid:SetHeight(height - 10)
+    band:SetCapWidth(18)
+    frame.titleBand = band
+end
+
+-- Fit the red bevel without stretching its ends. The same slice is
+-- used for close buttons, confirmation actions and journal tools.
+function UI.ClassicAction(button, label)
+    if not UI.IsAstral() then return end
+    local plate = UI.ThreeSlice(button, UI.Icon("classic_button"), "BACKGROUND", 2)
+    local cap = math.min(10, math.floor(button:GetHeight() / 2))
+    plate.mid:SetPoint("TOPLEFT", button, "TOPLEFT", cap, 0)
+    plate.mid:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -cap, 0)
+    plate:SetCapWidth(cap)
+    button.classicAction = plate
+    local function Paint()
+        local shade = button.classicDown and 0.65 or button.classicOver and 1 or 0.88
+        plate:SetColor(shade, shade, shade, 1)
+        if label then label:SetTextColor(1, button.classicOver and 0.97 or 0.86, 0.40) end
+    end
+    button:HookScript("OnEnter", function() button.classicOver = true; Paint() end)
+    button:HookScript("OnLeave", function() button.classicOver, button.classicDown = nil, nil; Paint() end)
+    button:HookScript("OnMouseDown", function() button.classicDown = true; Paint() end)
+    button:HookScript("OnMouseUp", function() button.classicDown = nil; Paint() end)
+    Paint()
+end
+
 -- A one-line text field: what the template did for it, a font first of all
 -- (an edit box without one throws an error at its first text)
-function UI.InputBox(parent)
+function UI.InputBox(parent, journalStyle)
     local box = CreateFrame("EditBox", nil, parent)
     box:SetFont(QM:GetFont(), 11, "")
     box:SetTextColor(0.92, 0.92, 0.94)
@@ -1213,6 +1252,10 @@ function UI.InputBox(parent)
     box:SetAutoFocus(false)
     box:SetHeight(20)
     local surface, outline = Rounded(box, 0, 0, 0, 0.35, 0.22)
+    if journalStyle and UI.IsAstral() then
+        box.field = UI.NineSlice(box, UI.Icon("classic_field"), 7, nil, nil, "BACKGROUND", 2)
+        box:SetTextColor(1, 0.93, 0.76)
+    end
     -- Hooks survive callers replacing the text selection scripts.
     box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
     box:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
