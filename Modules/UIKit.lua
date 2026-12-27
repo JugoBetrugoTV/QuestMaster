@@ -98,6 +98,7 @@ for _, name in ipairs({
     "bookmark", "border", "brush", "card", "chapter_rule", "close",
     "control", "days", "destination", "dial", "done", "flag",
     "flare", "focus_off", "focus_on", "folio", "go", "grip",
+    "ios_sheet", "ios_rim", "ios_focus", "ios_dock", "ios_book", "ios_more", "ios_filters", "ios_gear", "ios_location",
     "horizon", "info", "knob", "launcher", "level_ring", "logo",
     "map_halo", "mark_axe", "mark_bag", "mark_gear", "marker_beam", "marker_flare",
     "marker_ground", "marker_pin", "medal_ankh", "medal_anvil", "medal_apple", "medal_arrow",
@@ -140,16 +141,17 @@ function QM.UI.Horizon(parent, height, opacity)
 end
 
 local astralLook = {
-    headerExtra = 4, titleExtra = -1, emblemSize = 22, brandHex = "E3FCF5",
-    headerFill = false, surface = {0.042, 0.063, 0.105},
-    headerRest = {0.74, 0.88, 0.91}, headerRule = {0.58, 0.72, 0.89, 0.19},
-    infoRule = {0.58, 0.72, 0.89, 0.19}, sectionExtra = 4,
-    sectionTick = false, sectionName = {0.48, 0.87, 0.84}, sectionLine = {0.56, 0.75, 0.88, 0.24},
-    sectionHover = {0.90, 1, 0.98}, accentHex = "FFDB8A",
-    cardTint = {0.42, 0.71, 0.95}, cardBase = 0, cardLift = 0.09,
-    cardTrackedBase = 0.13, cardTrackedLift = 0.06,
-    cardPad = 5, rowGap = 3, guideCardAlpha = 0,
-    outline = {0.56, 0.75, 0.88, 0.27}, shadowAlpha = 0.72,
+    headerExtra = 15, titleExtra = 7, noEmblem = true, brandHex = "FAFAFC",
+    headerFill = false, surface = {0.047, 0.048, 0.064}, frameInset = 7,
+    headerRest = {0.86, 0.87, 0.93}, headerAccent = {0.34, 0.69, 1},
+    headerRule = {1, 1, 1, 0}, infoRule = {1, 1, 1, 0.10}, sectionExtra = 7,
+    sectionTick = false, sectionName = {0.71, 0.72, 0.77}, sectionLine = {1, 1, 1, 0},
+    sectionHover = {1, 1, 1}, accentHex = "61B3FF",
+    cardTint = {1, 1, 1}, cardBase = 0.083, cardLift = 0.055,
+    cardTrackedBase = 0.24, cardTrackedLift = 0.08,
+    titleColor = {0.97, 0.97, 0.99}, titleComplete = {0.36, 0.91, 0.61},
+    cardPad = 8, rowGap = 0, guideCardAlpha = 0,
+    outline = {0.90, 0.92, 1, 0.33}, shadowAlpha = 0.72,
     markerLabel = {0.018, 0.064, 0.102, 0.94}, markerLabelText = {0.87, 0.99, 0.96},
 }
 

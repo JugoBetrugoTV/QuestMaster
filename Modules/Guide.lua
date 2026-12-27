@@ -2163,6 +2163,9 @@ local function BuildTrackerBlock(parent)
     block.hero:Hide()
     block.heroSlice = QM.UI.NineSlice(block, QM.UI.ArtRef("destination"), 5, nil, nil, "BACKGROUND", 1, block.hero)
     block.heroSlice:Hide()
+    -- This nine-slice has its own mask so a long stop never stretches its corners.
+    block.focusPanel = QM.UI.NineSlice(block, QM.UI.ArtRef("ios_focus"), 14, nil, nil, "BACKGROUND", 2, block.hero)
+    block.focusPanel:Hide()
 
     -- Between "here" and "later": a small "Then" and a plain hairline after it
     -- (2.46.0: a line with an ornament in its middle, which looked like a
@@ -2374,11 +2377,13 @@ local function LineStyle(line, size)
     local kind = line.kind
     if kind == "stop" or kind == "zone" then
         s.indent, s.size = 8, size
-        if QM.UI.IsAstral() then s.indent, s.size = 10, size + 2 end
+        if QM.UI.IsAstral() then s.indent, s.size = 14, size + 3 end
         if kind == "zone" then s.r, s.g, s.b = DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3]
         else s.r, s.g, s.b = 0.97, 0.97, 0.99 end
+        if QM.UI.IsAstral() then s.r, s.g, s.b = 1, 1, 1 end
         s.accent = true
     elseif kind == "action" then
+        if QM.UI.IsAstral() then s.r, s.g, s.b = 0.78, 0.85, 0.95 end
         if line.done then s.r, s.g, s.b = 0.5, 0.7, 0.54 end
     elseif kind == "next" or kind == "away" then
         if QM.UI.IsAstral() then
@@ -2417,21 +2422,23 @@ local function DrawRow(row, line, style, used, rowHeight, font, size, inset)
 
     -- Icon
     local leftAnchor, leftPoint, leftGap = row, "LEFT", 0
-    local texture = line.icon and IconTexture(line.icon)
+    local destination = QM.UI.IsAstral() and style.accent
+    local texture = destination and QM.UI.Icon("ios_location") or (line.icon and IconTexture(line.icon))
     row.icon:ClearAllPoints()
     if texture then
         -- Objectives and notes a size smaller: the "!" and "?" lead
         local small = line.icon == OBJECTIVE or line.icon == "info"
         local iconSize = small and style.size or (style.size + 2)
         row.icon:SetTexture(texture)
-        row.icon:SetVertexColor(IconColour(line.icon))
+        if destination then row.icon:SetVertexColor(0.36, 0.77, 1)
+        else row.icon:SetVertexColor(IconColour(line.icon)) end
         row.icon:SetSize(iconSize, iconSize)
         row.icon:SetAlpha(style.dim and 0.6 or 1)
         row.icon:SetPoint("LEFT", row, "LEFT", small and 1 or 0, 0)
         row.icon:Show()
         -- Where to go: a soft glow behind the pin. No ring spreading out
         -- from it: it grew past the guide over the window (player report)
-        if (line.kind == "stop" or line.kind == "zone") and QM.UI then
+        if not destination and (line.kind == "stop" or line.kind == "zone") and QM.UI then
             local r, g, b = IconColour(line.icon)
             row.glow:ClearAllPoints()
             row.glow:SetPoint("CENTER", row.icon, "CENTER", 0, 0)
@@ -2476,7 +2483,8 @@ local function DrawRow(row, line, style, used, rowHeight, font, size, inset)
         row.chip:PlaceRight(row, 0, w, math.max(10, rowHeight - 4))
         if style.accent then
             row.chip:SetColor(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3], 0.16)
-            row.right:SetTextColor(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3])
+            if destination then row.right:SetTextColor(0.54, 0.81, 1)
+            else row.right:SetTextColor(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3]) end
         else
             local ir, ig, ib = QM.UI.Ink()
             row.chip:SetColor(ir, ig, ib, 0.06)
@@ -2618,7 +2626,7 @@ function Guide:RenderInTracker(parent, yOffset)
     local lines, stopNumber, stopCount = self:DisplayLines()
 
     -- Header: title and stop count on the left, the actions on the right
-    local headerHeight = math.max(BLOCK_HEADER_HEIGHT, size + 9)
+    local headerHeight = math.max(BLOCK_HEADER_HEIGHT, size + (astral and 14 or 9))
     block.wash:SetHeight(headerHeight - 2)
     block.title:SetFont(font, math.max(9, size), TextFlags())
     block.title:SetText(astral and L["GUIDE_TITLE"] or string.upper(L["GUIDE_TITLE"]))
@@ -2756,7 +2764,8 @@ function Guide:RenderInTracker(parent, yOffset)
         block.fill:ClearAllPoints()
         block.fill:SetPoint("TOPLEFT", block.track, "TOPLEFT", 0, 0)
         block.fill:SetWidth(math.max(1, (width - 17) * done))
-        block.fill:SetColorTexture(g[1], g[2], g[3], 0.8)
+        if astral then block.fill:SetColorTexture(0.11, 0.55, 1, 1)
+        else block.fill:SetColorTexture(g[1], g[2], g[3], 0.8) end
         block.fill:SetShown(done > 0)
         block.track:Show()
     else
@@ -2767,7 +2776,7 @@ function Guide:RenderInTracker(parent, yOffset)
 
     -- The switches: not while the guide is folded
     do
-        local chipHeight = math.max(15, small + 7)
+        local chipHeight = math.max(15, small + (astral and 10 or 7))
         if collapsed then
             for _, chip in ipairs(block.filters) do chip:Hide() end
         else
@@ -2787,13 +2796,15 @@ function Guide:RenderInTracker(parent, yOffset)
                 chip.text:SetTextColor(QM.UI.Tone(lit and 0.92 or 0.5, lit and 0.92 or 0.5, lit and 0.95 or 0.55))
                 chip.empty = empty
                 if chip.pill then
-                    chip.pill:SetShown(not astral)
+                    chip.pill:Show()
                     local cap = chipHeight / 2
                     chip.pill.mid:ClearAllPoints()
                     chip.pill.mid:SetPoint("TOPLEFT", chip, "TOPLEFT", cap, 0)
                     chip.pill.mid:SetPoint("BOTTOMRIGHT", chip, "BOTTOMRIGHT", -cap, 0)
                     chip.pill:SetCapWidth(cap)
-                    if on and not empty then
+                    if astral then
+                        chip.pill:SetColor(1, 1, 1, lit and 0.13 or 0.045)
+                    elseif on and not empty then
                         chip.pill:SetColor(c[1], c[2], c[3], 0.16)
                     elseif on then
                         chip.pill:SetColor(c[1], c[2], c[3], 0.06)
@@ -2821,7 +2832,7 @@ function Guide:RenderInTracker(parent, yOffset)
             block.actions.alwaysBack = not astral
             inset = Stage.RefreshActionRow(block.actions, size, astral and width or nil)
         end
-        if astral then used = used + 6 end
+        if astral then used = used + 10 end
         heroTop = used
     end
     local function PlaceActions()
@@ -2841,7 +2852,7 @@ function Guide:RenderInTracker(parent, yOffset)
             end
             frame:Show()
         end
-        if astral then used = used + 6 end
+        if astral then used = used + 10 end
         heroBottom = used
     end
 
@@ -2869,7 +2880,7 @@ function Guide:RenderInTracker(parent, yOffset)
         preview:SetPoint("TOPLEFT", block, "TOPLEFT", 3, -used - 4)
         preview:SetSize(width - 6, rowHeight)
         preview.label:SetFont(font, small, TextFlags())
-        preview.label:SetTextColor(unpack(DESIGN.textGray))
+        preview.label:SetTextColor(0.40, 0.72, 1)
         preview.label:SetAlpha(0.8)
         local title = nextLine.title or nextLine.text or ""
         preview.label:SetText(L["DESIGN_SECTION_THEN"] .. (preview.open and "" or "   " .. title))
@@ -2939,13 +2950,13 @@ function Guide:RenderInTracker(parent, yOffset)
 
     if heroTop and heroBottom then
         block.hero:ClearAllPoints()
-        block.hero:SetPoint("TOPLEFT", block, "TOPLEFT", 4, -(heroTop - 2))
-        block.hero:SetPoint("TOPRIGHT", block, "TOPRIGHT", -4, -(heroTop - 2))
-        block.hero:SetHeight(heroBottom - heroTop + 4)
+        block.hero:SetPoint("TOPLEFT", block, "TOPLEFT", astral and 1 or 4, -(heroTop - (astral and 8 or 2)))
+        block.hero:SetPoint("TOPRIGHT", block, "TOPRIGHT", astral and -1 or -4, -(heroTop - (astral and 8 or 2)))
+        block.hero:SetHeight(heroBottom - heroTop + (astral and 10 or 4))
         block.hero:Show()
+        block.focusPanel:SetShown(astral and trackerSettings.windowStyle ~= "minimal")
         if astral then
-            block.hero:SetTexture(QM.UI.Icon("pass"))
-            block.hero:SetVertexColor(1, 1, 1, trackerSettings.windowStyle == "minimal" and 0.12 or 1)
+            block.focusPanel:SetColor(1, 1, 1, 0.96)
             block.heroSlice:Hide()
         else
             block.hero:SetColorTexture(0, 0, 0, 0)
@@ -2955,6 +2966,7 @@ function Guide:RenderInTracker(parent, yOffset)
     else
         block.hero:Hide()
         block.heroSlice:Hide()
+        block.focusPanel:Hide()
     end
     for i = count + 1, #block.rows do block.rows[i]:Hide() end
 

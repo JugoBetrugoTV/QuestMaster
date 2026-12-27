@@ -206,8 +206,10 @@ local function Skin(b)
         local r, g, bl = UI.Accent()
         local on = not (b.IsEnabled and not b:IsEnabled())
         local alpha = (not on) and 0.07 or (b.pressed and 0.5) or (b.over and 0.38) or 0.22
-        if on and UI.IsAstral() and b.def and b.def.key ~= "navigate" then
-            b.art:SetColor(0.55, 0.84, 0.92, alpha * 0.65)
+        if on and UI.IsAstral() and b.def and b.def.key == "navigate" then
+            b.art:SetColor(0.04, b.over and 0.59 or 0.46, 1, b.pressed and 0.70 or 1)
+        elseif on and UI.IsAstral() and b.def then
+            b.art:SetColor(1, 1, 1, alpha * 0.65)
         elseif on then
             b.art:SetColor(r, g, bl, alpha)
         else
@@ -369,7 +371,12 @@ local function RefreshActions(row, fs, bannerWidth)
             if visible then
                 local words = mode == "all" or (mode == "primary" and key == "navigate")
                 local colour = (key == "skip" or key == "nothere") and INK or gold
-                SetLabel(b, words and L[b.def.word] or "", fs + 1, colour, UI.Art(b.def.icon))
+                local icon = UI.Art(b.def.icon)
+                if UI.IsAstral() then
+                    colour = {1, 1, 1}
+                    if key == "navigate" then icon = UI.Icon("ios_location") end
+                end
+                SetLabel(b, words and L[b.def.word] or "", fs + 1, colour, icon)
                 if b.icon then Tint(b.icon, colour[1], colour[2], colour[3]) end
                 b.text:SetAlpha(1)
                 local width = words and (math.ceil((b.text:GetStringWidth() or 40)) + fs + 4 + 6 + 28) or (fs + 4 + 28)
@@ -394,7 +401,13 @@ local function RefreshActions(row, fs, bannerWidth)
         -- Keep at least a destination, its icon and a distance on the left.
         local textRoom = math.max(216, fs * 17)
         local x = Lay("primary")
-        if x + textRoom + 24 > bannerWidth then x = Lay("icons") end
+        if x + textRoom + 24 > bannerWidth then
+            if x + 20 <= bannerWidth and bannerWidth < textRoom + 158 then
+                row.frame:SetWidth(x)
+                return nil
+            end
+            x = Lay("icons")
+        end
         row.frame:SetWidth(x)
         return x + textRoom + 24 <= bannerWidth and x + 20 or nil
     end

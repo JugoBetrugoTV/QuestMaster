@@ -4,6 +4,16 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.10] - 2026-12-27 — Astral
+
+- New iOS-inspired dark tracker with a large title, rounded quest groups, fine separators and a blue highlight on the tracked quest.
+- The current stop is a separate navigation card with a bright blue action. Nine original textures include the toolbar, destination and action icons.
+- Journal, View, Settings and More move to a floating toolbar. It drops labels when space is tight and returns the controls to the header in small or minimised windows. The rails and minimal modes keep their own controls.
+
+**Deutsch** — Der Tracker nutzt jetzt ein dunkles Layout im iOS-Stil mit abgerundeten Questgruppen, einer blauen Zielkarte und einer schwebenden Werkzeugleiste. Auf schmalen Fenstern wechseln die Schaltflächen zu Symbolen. In sehr kleinen oder minimierten Fenstern wandern sie zurück in die Kopfzeile.
+
+---
+
 ## [3.31.0-beta.9] - 2026-12-16 — Astral
 
 - Rebuilt the tracker around the current destination. The guide now puts navigation beside the objective on wide windows and below it on narrow ones. Click the next stop preview to see the rest of the route.

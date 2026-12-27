@@ -126,7 +126,7 @@ local sky = QM.UI.Horizon(UIParent, 40)
 assert(not sky.path)
 QM.Design:SelectSkin("astral")
 assert(QM.UI.IsAstral() and sky.path:match("Astral.*horizon$"))
-assert(QM.UI.Look("cardPad", 3) == 5)
+assert(QM.UI.Look("cardPad", 3) == 8)
 assert(QM.UI.Palette().bgDark[1] == QM.SKINS.astral.bgDark[1])
 assert(QM.ArrowTexture():match("Astral.*navarrow$"))
 profile.arrow.style = "classic"
@@ -137,6 +137,7 @@ for _, name in ipairs({
     "bookmark", "border", "brush", "card", "chapter_rule", "close",
     "control", "days", "destination", "dial", "done", "flag",
     "flare", "focus_off", "focus_on", "folio", "go", "grip",
+    "ios_sheet", "ios_rim", "ios_focus", "ios_dock", "ios_book", "ios_more", "ios_filters", "ios_gear", "ios_location",
     "horizon", "info", "knob", "launcher", "level_ring", "logo",
     "map_halo", "mark_axe", "mark_bag", "mark_gear", "marker_beam", "marker_flare",
     "marker_ground", "marker_pin", "medal_ankh", "medal_anvil", "medal_apple", "medal_arrow",
@@ -590,7 +591,8 @@ do
     function UnitLevel() return 20 end
     local height = guide:RenderInTracker(parent, 0)
     local block = guide.trackerBlock
-    assert(height < 150 and block.hero.path:match("Astral.*pass$"))
+    assert(height < 170 and block.focusPanel.path:match("Astral.*ios_focus$"))
+    assert(block.focusPanel.shown and block.rows[1].icon.path:match("ios_location$"))
     assert(block.preview:IsShown() and block.preview.label:GetText():find("Bazil"))
     assert(block.rows[3].kind == "party" and block.actions.frame.points.RIGHT)
     local update = QM.UpdateTracker
@@ -625,6 +627,13 @@ do
         end
     end
     assert(inMenu(QM.L.RAIL_TURNIN))
+    assert(f.dock:IsShown() and f.dockHeight > 40 and f.header.journalBtn.inDock)
+    assert(f.header.journalBtn.caption:IsShown() and f.header.sortBtn.symbol.path:match("ios_filters$"))
+    assert(f.body.points.BOTTOMRIGHT[4] > f.dockHeight)
+    QM:UpdateTrackerLayout(240, 450)
+    assert(f.dock:IsShown() and not f.header.journalBtn.caption:IsShown())
+    QM:UpdateTrackerLayout(560, 175)
+    assert(not f.dock:IsShown() and not f.header.sortBtn.inDock and f.dockHeight == 0)
     QM:UpdateTrackerLayout(180)
     assert(inMenu(QM.L.RAIL_VIEW) and f.header.moreBtn:IsShown())
     QM:UpdateTrackerLayout(560)
@@ -668,15 +677,22 @@ do
     local rows = QM:TrackerQuestRows()
     assert(#rows == 2 and rows[2].card.progress.short)
     local card = rows[1].card
-    assert(card.tracked and card.strip:IsShown() and not card.outline.shown)
+    assert(card.tracked and not card.strip:IsShown() and not card.outline.shown)
+    assert(card.surface.path:match("ios_sheet$") and not rows[2].card.joinedTop)
+    other.zone = "Westfall"
+    QM:UpdateTracker()
+    assert(card.joinedBottom and rows[2].card.joinedTop and rows[2].card.hairline:IsShown())
+    other.zone = "Sturmwind"
     QM.currentWaypoint = nil
     QM:UpdateTracker()
     assert(not rows[2].card.progress:IsShown())
-    assert(not card.tracked and not card.strip:IsShown() and card.surface.color[4] == 0)
+    assert(not card.tracked and not card.strip:IsShown() and card.surface.color[4] == QM.UI.Look("cardBase"))
+    assert(not card.joinedBottom and not rows[2].card.hairline:IsShown())
     QM:ApplySkin("modern")
     QM:UpdateInfoBar()
     QM:UpdateTracker()
     assert(not info.docked and card.strip:IsShown() and not block.preview:IsShown())
+    assert(not f.dock:IsShown() and not block.focusPanel.shown and f.header.settingsBtn.tex:IsShown())
     assert(block.heroSlice.shown and card.surface.path == QM.UI.Art("quest_panel"))
 end
 print("UI regression checks passed")
