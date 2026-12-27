@@ -4,6 +4,16 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.11] - 2026-12-27 — Classic tracker
+
+- Replaced the floating toolbar and rounded panels with a compact quest log for the Astral skin. The journal, view, settings and more buttons are back in the title bar.
+- Eight original textures give the tracker a dark leather background, a metal frame, a quest seal, a parchment guide and red navigation buttons. The minimal view keeps light text without parchment.
+- Quest levels appear in brackets. Brass plus and minus controls expand groups, and the XP bar changes from violet to blue while rested. Existing profiles using Astral receive the layout automatically.
+
+**Deutsch** — Der Tracker orientiert sich jetzt am Questlog von WoW Classic und Forever. Oben findest du die Werkzeuge, darunter den aktuellen Auftrag auf Pergament und die Quests nach Gebiet. Die EP-Leiste wechselt bei Erholungsbonus von Violett zu Blau. Das Layout ist in bestehenden Astral-Profilen automatisch aktiv.
+
+---
+
 ## [3.31.0-beta.10] - 2026-12-27 — Astral
 
 - New iOS-inspired dark tracker with a large title, rounded quest groups, fine separators and a blue highlight on the tracked quest.

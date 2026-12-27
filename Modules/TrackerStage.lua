@@ -206,10 +206,13 @@ local function Skin(b)
         local r, g, bl = UI.Accent()
         local on = not (b.IsEnabled and not b:IsEnabled())
         local alpha = (not on) and 0.07 or (b.pressed and 0.5) or (b.over and 0.38) or 0.22
-        if on and UI.IsAstral() and b.def and b.def.key == "navigate" then
-            b.art:SetColor(0.04, b.over and 0.59 or 0.46, 1, b.pressed and 0.70 or 1)
-        elseif on and UI.IsAstral() and b.def then
-            b.art:SetColor(1, 1, 1, alpha * 0.65)
+        local classic = UI.IsAstral() and b.def
+        local path = UI.Icon(classic and "classic_button" or "pill")
+        if b.art.path ~= path then b.art:SetTexture(path) end
+        if classic then
+            local light = not on and 0.50 or b.pressed and 0.67 or b.over and 1 or 0.91
+            local primary = b.def.key == "navigate"
+            b.art:SetColor(light, light, primary and light or light * 0.75, 1)
         elseif on then
             b.art:SetColor(r, g, bl, alpha)
         else
@@ -371,12 +374,8 @@ local function RefreshActions(row, fs, bannerWidth)
             if visible then
                 local words = mode == "all" or (mode == "primary" and key == "navigate")
                 local colour = (key == "skip" or key == "nothere") and INK or gold
-                local icon = UI.Art(b.def.icon)
-                if UI.IsAstral() then
-                    colour = {1, 1, 1}
-                    if key == "navigate" then icon = UI.Icon("ios_location") end
-                end
-                SetLabel(b, words and L[b.def.word] or "", fs + 1, colour, icon)
+                if UI.IsAstral() then colour = key == "navigate" and {1, 0.87, 0.28} or {1, 0.9, 0.68} end
+                SetLabel(b, words and L[b.def.word] or "", fs + 1, colour, UI.Art(b.def.icon))
                 if b.icon then Tint(b.icon, colour[1], colour[2], colour[3]) end
                 b.text:SetAlpha(1)
                 local width = words and (math.ceil((b.text:GetStringWidth() or 40)) + fs + 4 + 6 + 28) or (fs + 4 + 28)

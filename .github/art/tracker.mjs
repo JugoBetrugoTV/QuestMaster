@@ -2,11 +2,11 @@
 // Plain 32-bit BGRA TGA, bottom-up. The outer quarter of a tile is its cap.
 import { writeFileSync } from 'node:fs'
 function paint(save) {
-  function draw(name, fn) {
-    const n = 64, file = new Uint8Array(18 + n * n * 4)
+  function draw(name, width, height, fn) {
+    const file = new Uint8Array(18 + width * height * 4)
     file.set([2], 2)
-    file.set([n, 0, n, 0, 32, 8], 12)
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    file.set([width & 255, width >> 8, height & 255, height >> 8, 32, 8], 12)
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
       const col = [0, 0, 0, 0]
       for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
         const c = fn(x + (i + .5) / 4, y + (j + .5) / 4)
@@ -17,43 +17,117 @@ function paint(save) {
       if (!col[3]) continue
       for (let k = 0; k < 3; k++) col[k] /= col[3]
       col[3] /= 16
-      file.set(col.map(Math.round), 18 + 4 * (x + (63 - y) * 64))
+      file.set(col.map(Math.round), 18 + 4 * (x + (height - 1 - y) * width))
     }
-    save('ios_' + name, file)
+    save('classic_' + name, file)
   }
-  const white = [255, 255, 255, 255]
-  for (const style of ['sheet', 'rim', 'focus', 'dock']) {
-    draw(style, (x, y) => {
-      const a = Math.max(0, Math.abs(x-32) - 16), b = Math.max(0, Math.abs(y-32) - 16)
-      const d = 16 - (a ** 2.45 + b ** 2.45) ** (1 / 2.45)
-      if (d < .5) return
-      if (style === 'sheet') return white
-      if (style === 'rim') return d < 1.65 ? [255,255,255,245 - 2*y] : null
-      const t = 1 - y / 64
-      if (style === 'dock') return d < 1.4 ? [147,154,175,125] : [37+21*t,38+21*t,44+23*t,239]
-      return d < 1.5 ? [102,175,255,150] : [18+10*t,35+25*t,66+38*t,255]
-    })
+  // Pixel coordinates on a supersampled grid. All surfaces are original.
+  const clamp = x => Math.min(1, Math.max(0, x))
+  const rgb = (r,g,b,a=255) => [r,g,b,a].map(c => clamp(c/255)*255)
+  const grain = (x,y) => {
+    const v = Math.sin(Math.floor(x)*12.9898 + Math.floor(y)*78.233) * 43758.5453
+    return v - Math.floor(v) - .5
   }
-  const stroke = (x, y, a, b, u, v, r = 2.7) => {
-    const dx = u-a, dy = v-b
-    const t = Math.max(0, Math.min(1, ((x-a)*dx+(y-b)*dy) / (dx*dx+dy*dy)))
-    return Math.hypot(x-a-dx*t, y-b-dy*t) < r
+  const noise = (x,y) => grain(x,y)*16 + grain(x/3,y/3)*7 + 4*Math.sin(x*.26+3*Math.sin(y*.14))
+  const brass = (v, a) => rgb(v, v*.77 - 7, v*.44 - 5, a)
+  function stud(x,y,r) {
+    const d = Math.hypot(x,y) / r
+    return d > 1 ? null : d > .79 ? brass(31) : brass(180 - 90*(x+y)/r - 52*d)
   }
-  draw('book', (x,y) => {
-    const u = Math.abs(x-32), v = y + 5*(1-((u-15)/15)**2)
-    return (u < 27 && v > 15 && v < 57 && (u < 2.5 || u > 22 || v < 20 || v > 52)) && white
+
+  draw('hide',128,128,(x,y) => {
+    const a = Math.min(x,128-x), b = Math.min(y,128-y)
+    if (a+b<10) return
+    const v = 26 + noise(x,y)*.56 + 2*Math.sin(x*.29+y*.53) + 2*Math.cos(y*.18)
+    return rgb(v+3,v*.84,v*.65)
   })
-  draw('more', (x,y) => [-17,0,17].some(z => Math.hypot(x-32-z,y-32)<4.6) && white)
-  draw('filters', (x,y) => [14,32,50].some((v,i) => {
-    const d = Math.hypot(x-[22,43,27][i], y-v)
-    return d >= 3.6 && (d < 8 || stroke(x,y,7,v,57,v,2.4))
-  }) && white)
-  draw('gear', (x,y) => {
-    const d = Math.hypot(x-32,y-32), angle = Math.atan2(y-32,x-32)
-    return ((d > 7 && d < 12) || (d > 17 && d < (Math.cos(8*angle) > .3 ? 28 : 22))) && white
+  // Brass moulding over blackened steel, with four reinforced mitres.
+  draw('frame',128,128,(x,y) => {
+    const a = Math.min(x,128-x), b = Math.min(y,128-y)
+    const d = Math.min(a,b,(a+b-10)*.707)
+    if (d < 0 || d > 18) return
+    const lit = (a < b ? x : y) < 64
+    const n = noise(x,y)
+    if (a+b < 37 && d>2) {
+      const pin = stud(a-14,b-14,6)
+      if (pin) return pin
+      if (a+b>34) return brass(50)
+      if (a+b>32) return brass(198+n)
+      if (a+b<16) return brass(223+n)
+      return brass(116 + n + 38*Math.sin((a+b)*.31))
+    }
+    if (d < 1.8) return brass(26)
+    if (d < 4) return brass((lit ? 242 : 153)+n)
+    if (d < 6) return brass((lit ? 136 : 90)+n)
+    if (d < 7.8) return brass(33)
+    if (d < 12.5) {
+      const v = (lit ? 117 : 72) - 11*(d-8) + n
+      return rgb(v+5,v+2,v-5)
+    }
+    if (d < 14) return brass(38)
+    if (d < 16) return brass((lit ? 157 : 211)+n)
+    return brass(25)
   })
-  draw('location', (x,y) => (x < 58 && y > 6 &&
-    (stroke(x,y,9,27,54,10) || stroke(x,y,54,10,37,55) ||
-     stroke(x,y,37,55,31,33) || stroke(x,y,31,33,9,27))) && white)
+  draw('title',128,64,(x,y) => {
+    const d = Math.min(y,64-y)
+    if (d<2) return brass(25)
+    if (d<4) return brass(y<32 ? 196 : 139)
+    const grainLine = Math.sin(.88*y + 2*Math.sin(x*.09+y*.35))
+    const v = 76 - y*.73 + grainLine*6 + noise(x,y)
+    return rgb(v*1.17,v*.48,v*.32)
+  })
+  draw('zone',128,32,(x,y) => {
+    const edge = Math.min(x,128-x)
+    if (edge < 3) return
+    const a = 255*clamp((edge-2)/18)
+    if (y<1.3 || y>30.8) return brass(y<16 ? 149 : 82,a)
+    const v = 62 - y*.87 + noise(x,y)*.57
+    return rgb(v*1.11,v*.85,v*.55,a)
+  })
+  // Worn edges and fibres in the inner quest sheet.
+  draw('paper',128,128,(x,y) => {
+    const u = Math.min(x,128-x), v = Math.min(y,128-y)
+    const d = Math.min(u,v,(u+v-9)*.707)
+    const n = noise(x,y)
+    if (d<1) return
+    if (d<4) return brass(56+n)
+    if (d<6) return brass(198+n)
+    if (d<7.7) return brass(102+n)
+    const stain = 82*Math.exp(-(d-7)/9)
+    const p = 231 + n + (Math.sin(x*.07 + y*.13)+Math.sin(y*.21))*4 - stain
+    return rgb(p,p*.835-2,p*.57-6)
+  })
+  draw('button',128,64,(x,y) => {
+    const u = Math.min(x,128-x), v = Math.min(y,64-y)
+    const d = Math.min(u,v,(u+v-7)*.707)
+    if (d<0) return
+    const n = noise(x,y)
+    const light = (u<v ? x<64 : y<32)
+    if (d<2.5) return brass(24)
+    if (d<5.7) return brass((light ? 241 : 130)+n)
+    if (d<8.5) return brass((light ? 123 : 74)+n)
+    if (d<11) return brass(32)
+    if (d<13) return rgb(light ? 231 : 61,light ? 88 : 12,13)
+    const red = 161 - y*1.1 + n
+    return rgb(red, red*.19, red*.115)
+  })
+  // Enamel quest medallion. Also used beside the destination.
+  draw('seal',64,64,(x,y) => {
+    const d = Math.hypot(x-32,y-32)
+    if (d>31) return
+    const n = noise(x,y)
+    if (d>29 || (d<25 && d>23)) return brass(33)
+    if (d>25) return brass(199+55*Math.cos((x+y)*.09)+n)
+    const stem = (y>11 && y<39 && Math.abs(x-32)<7-(y-11)*.157)
+    if (stem || Math.hypot(x-32,y-46)<5) return rgb(255,235-y*.78,101-y*1.6)
+    return rgb(161-d*3+n,40-d+n*.5,19)
+  })
+  draw('fold',64,64,(x,y) => {
+    const d = Math.min(x,y,64-x,64-y)
+    if (d<2) return
+    if (d<5) return brass(29)
+    if (d<11) return brass((x+y<64 ? 223 : 163)+noise(x,y))
+    return rgb(44,29,18)
+  })
 }
 paint((name, data) => writeFileSync('Media/Astral/' + name + '.tga', data))

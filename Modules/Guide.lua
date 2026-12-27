@@ -2041,7 +2041,7 @@ local function LineText(line)
     local text = line.title
     if line.count then text = text .. "  " .. AccentCode() .. line.count .. "|r" end
     if line.more and line.more > 0 then text = text .. "  |cFF777777+" .. line.more .. "|r" end
-    if line.sub and line.sub ~= "" then text = text .. (QM.UI.IsAstral() and "  |cFF9AC3C9" or "  |cFF6E6E74") .. line.sub .. "|r" end
+    if line.sub and line.sub ~= "" then text = text .. (QM.UI.IsAstral() and "  |cFFD1BD98" or "  |cFF6E6E74") .. line.sub .. "|r" end
     return text
 end
 
@@ -2163,9 +2163,6 @@ local function BuildTrackerBlock(parent)
     block.hero:Hide()
     block.heroSlice = QM.UI.NineSlice(block, QM.UI.ArtRef("destination"), 5, nil, nil, "BACKGROUND", 1, block.hero)
     block.heroSlice:Hide()
-    -- This nine-slice has its own mask so a long stop never stretches its corners.
-    block.focusPanel = QM.UI.NineSlice(block, QM.UI.ArtRef("ios_focus"), 14, nil, nil, "BACKGROUND", 2, block.hero)
-    block.focusPanel:Hide()
 
     -- Between "here" and "later": a small "Then" and a plain hairline after it
     -- (2.46.0: a line with an ornament in its middle, which looked like a
@@ -2284,7 +2281,9 @@ local function BuildTrackerBlock(parent)
 
     -- The header folds the guide: a chevron before the title, the whole
     -- left part of the header clickable
-    block.chevron = {block:CreateTexture(nil, "ARTWORK"), block:CreateTexture(nil, "ARTWORK")}
+    block.foldAnchor = block:CreateTexture(nil, "ARTWORK")
+    block.foldAnchor:SetSize(1, 1)
+    block.chevron = QM.Tracker.MakeChevron(block, block.foldAnchor)
     block.headerHit = CreateFrame("Button", nil, block)
     block.headerHit.hl = block.headerHit:CreateTexture(nil, "HIGHLIGHT")
     block.headerHit.hl:SetAllPoints()
@@ -2377,13 +2376,11 @@ local function LineStyle(line, size)
     local kind = line.kind
     if kind == "stop" or kind == "zone" then
         s.indent, s.size = 8, size
-        if QM.UI.IsAstral() then s.indent, s.size = 14, size + 3 end
+        if QM.UI.IsAstral() then s.indent, s.size = 10, size + 2 end
         if kind == "zone" then s.r, s.g, s.b = DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3]
         else s.r, s.g, s.b = 0.97, 0.97, 0.99 end
-        if QM.UI.IsAstral() then s.r, s.g, s.b = 1, 1, 1 end
         s.accent = true
     elseif kind == "action" then
-        if QM.UI.IsAstral() then s.r, s.g, s.b = 0.78, 0.85, 0.95 end
         if line.done then s.r, s.g, s.b = 0.5, 0.7, 0.54 end
     elseif kind == "next" or kind == "away" then
         if QM.UI.IsAstral() then
@@ -2414,7 +2411,15 @@ local function LineStyle(line, size)
 end
 
 -- One line of the block: icon, level, text, distance chip
-local function DrawRow(row, line, style, used, rowHeight, font, size, inset)
+local function DrawRow(row, line, style, used, rowHeight, font, size, inset, paper)
+    -- Only current instructions are printed on parchment. Keep the other
+    -- rows, the text-only mode and the other skins on their normal palette.
+    local flags = paper and "" or TextFlags()
+    if paper then
+        style.indent = style.accent and 12 or 16
+        style.r, style.g, style.b = 0.21, 0.12, 0.05
+        if line.done then style.r, style.g, style.b = 0.12, 0.30, 0.12 end
+    end
     row:ClearAllPoints()
     row:SetPoint("TOPLEFT", style.indent, -used)
     row:SetPoint("TOPRIGHT", -(inset or 6), -used)
@@ -2422,15 +2427,15 @@ local function DrawRow(row, line, style, used, rowHeight, font, size, inset)
 
     -- Icon
     local leftAnchor, leftPoint, leftGap = row, "LEFT", 0
-    local destination = QM.UI.IsAstral() and style.accent
-    local texture = destination and QM.UI.Icon("ios_location") or (line.icon and IconTexture(line.icon))
+    local texture = paper and style.accent and Icon("classic_seal") or (line.icon and IconTexture(line.icon))
     row.icon:ClearAllPoints()
     if texture then
         -- Objectives and notes a size smaller: the "!" and "?" lead
         local small = line.icon == OBJECTIVE or line.icon == "info"
         local iconSize = small and style.size or (style.size + 2)
         row.icon:SetTexture(texture)
-        if destination then row.icon:SetVertexColor(0.36, 0.77, 1)
+        if paper and style.accent then row.icon:SetVertexColor(1, 1, 1)
+        elseif paper then row.icon:SetVertexColor(0.39, 0.15, 0.04)
         else row.icon:SetVertexColor(IconColour(line.icon)) end
         row.icon:SetSize(iconSize, iconSize)
         row.icon:SetAlpha(style.dim and 0.6 or 1)
@@ -2438,7 +2443,7 @@ local function DrawRow(row, line, style, used, rowHeight, font, size, inset)
         row.icon:Show()
         -- Where to go: a soft glow behind the pin. No ring spreading out
         -- from it: it grew past the guide over the window (player report)
-        if not destination and (line.kind == "stop" or line.kind == "zone") and QM.UI then
+        if not paper and (line.kind == "stop" or line.kind == "zone") and QM.UI then
             local r, g, b = IconColour(line.icon)
             row.glow:ClearAllPoints()
             row.glow:SetPoint("CENTER", row.icon, "CENTER", 0, 0)
@@ -2457,11 +2462,11 @@ local function DrawRow(row, line, style, used, rowHeight, font, size, inset)
     -- Level, coloured by difficulty like the quest list below
     row.level:ClearAllPoints()
     if line.level and line.level > 0 then
-        row.level:SetFont(font, style.size, TextFlags())
+        row.level:SetFont(font, style.size, flags)
         row.level:SetText(tostring(line.level))
         local r, g, b = LevelColour(line.level)
         if style.dim then r, g, b = r * 0.75, g * 0.75, b * 0.75 end
-        row.level:SetTextColor(r, g, b)
+        if paper then row.level:SetTextColor(0.50, 0.15, 0.04) else row.level:SetTextColor(r, g, b) end
         row.level:SetPoint("LEFT", leftAnchor, leftPoint, leftGap, 0)
         row.level:Show()
         leftAnchor, leftPoint, leftGap = row.level, "RIGHT", 5
@@ -2473,7 +2478,7 @@ local function DrawRow(row, line, style, used, rowHeight, font, size, inset)
     -- Distance as a chip on the right
     local right = line.right or ""
     row.place, row.stop, row.chipHeight = line.place, line.stop, math.max(10, rowHeight - 4)
-    row.right:SetFont(font, math.max(8, size - 2), TextFlags())
+    row.right:SetFont(font, math.max(8, size - 2), flags)
     row.right:SetText(right)
     row.right:ClearAllPoints()
     row.right:SetPoint("RIGHT", row, "RIGHT", -5, 0)
@@ -2483,13 +2488,13 @@ local function DrawRow(row, line, style, used, rowHeight, font, size, inset)
         row.chip:PlaceRight(row, 0, w, math.max(10, rowHeight - 4))
         if style.accent then
             row.chip:SetColor(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3], 0.16)
-            if destination then row.right:SetTextColor(0.54, 0.81, 1)
-            else row.right:SetTextColor(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3]) end
+            row.right:SetTextColor(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3])
         else
             local ir, ig, ib = QM.UI.Ink()
             row.chip:SetColor(ir, ig, ib, 0.06)
             row.right:SetTextColor(DESIGN.textMuted[1], DESIGN.textMuted[2], DESIGN.textMuted[3])
         end
+        if paper then row.right:SetTextColor(0.37, 0.19, 0.04) end
         row.chip:SetShown(not QM.UI.IsAstral())
         rightAnchor, rightPoint = row.chip.left, "LEFT"
     else
@@ -2499,8 +2504,10 @@ local function DrawRow(row, line, style, used, rowHeight, font, size, inset)
     row.text:ClearAllPoints()
     row.text:SetPoint("LEFT", leftAnchor, leftPoint, leftGap, 0)
     row.text:SetPoint("RIGHT", rightAnchor, rightPoint, -6, 0)
-    row.text:SetFont(font, style.size, TextFlags())
-    row.text:SetText(QM.UI.ToneText(LineText(line)))
+    row.text:SetFont(paper and style.accent and QM:GetHeaderFont() or font, style.size, flags)
+    local label = LineText(line)
+    if paper then label = label:gsub("|c%x%x%x%x%x%x%x%x", "|cFF563216") end
+    row.text:SetText(QM.UI.ToneText(label))
     row.text:SetTextColor(style.r, style.g, style.b)
 
     row.kind, row.step, row.stepIndex = line.kind, line.step, line.index
@@ -2613,6 +2620,7 @@ function Guide:RenderInTracker(parent, yOffset)
     end
     local font = QM:GetFont()
     local trackerSettings = QM.TrackerSettings and QM:TrackerSettings() or QM.db.profile.tracker
+    local paper = astral and not (trackerSettings and trackerSettings.windowStyle == "minimal")
     local size = tonumber(trackerSettings and trackerSettings.fontSize) or 11
     local small = math.max(8, size - 2)
     local rowHeight = math.max(BLOCK_ROW_HEIGHT, size + 7)
@@ -2626,27 +2634,15 @@ function Guide:RenderInTracker(parent, yOffset)
     local lines, stopNumber, stopCount = self:DisplayLines()
 
     -- Header: title and stop count on the left, the actions on the right
-    local headerHeight = math.max(BLOCK_HEADER_HEIGHT, size + (astral and 14 or 9))
+    local headerHeight = math.max(BLOCK_HEADER_HEIGHT, size + 9)
     block.wash:SetHeight(headerHeight - 2)
-    block.title:SetFont(font, math.max(9, size), TextFlags())
+    block.title:SetFont(astral and QM:GetHeaderFont() or font, math.max(9, size), TextFlags())
     block.title:SetText(astral and L["GUIDE_TITLE"] or string.upper(L["GUIDE_TITLE"]))
     -- Folded by the player, or by the tracker while it is minimised
     local collapsed = (Settings().collapsed or self.forceFolded) and true or false
-    -- Chevron: "v" open, ">" folded
-    local cy = -headerHeight / 2
-    for n, bar in ipairs(block.chevron) do
-        bar:SetSize(6, 1.5)
-        bar:SetColorTexture(QM.UI.Tone(0.78, 0.79, 0.83, 0.9))
-        bar:ClearAllPoints()
-        local h = 6 * 0.35
-        if collapsed then
-            bar:SetPoint("CENTER", block, "TOPLEFT", 13, cy + (n == 1 and h or -h))
-            bar:SetRotation(math.rad(n == 1 and -45 or 45))
-        else
-            bar:SetPoint("CENTER", block, "TOPLEFT", 13 + (n == 1 and -h or h), cy)
-            bar:SetRotation(math.rad(n == 1 and -45 or 45))
-        end
-    end
+    block.foldAnchor:ClearAllPoints()
+    block.foldAnchor:SetPoint("CENTER", block, "TOPLEFT", 12, -headerHeight / 2)
+    QM.Tracker.SetChevron(block.chevron, collapsed, 7)
     block.title:ClearAllPoints()
     block.title:SetPoint("LEFT", block, "TOPLEFT", 22, -headerHeight / 2)
     block.counter:SetFont(font, small, TextFlags())
@@ -2764,8 +2760,7 @@ function Guide:RenderInTracker(parent, yOffset)
         block.fill:ClearAllPoints()
         block.fill:SetPoint("TOPLEFT", block.track, "TOPLEFT", 0, 0)
         block.fill:SetWidth(math.max(1, (width - 17) * done))
-        if astral then block.fill:SetColorTexture(0.11, 0.55, 1, 1)
-        else block.fill:SetColorTexture(g[1], g[2], g[3], 0.8) end
+        block.fill:SetColorTexture(g[1], g[2], g[3], 0.8)
         block.fill:SetShown(done > 0)
         block.track:Show()
     else
@@ -2776,7 +2771,7 @@ function Guide:RenderInTracker(parent, yOffset)
 
     -- The switches: not while the guide is folded
     do
-        local chipHeight = math.max(15, small + (astral and 10 or 7))
+        local chipHeight = math.max(15, small + 7)
         if collapsed then
             for _, chip in ipairs(block.filters) do chip:Hide() end
         else
@@ -2796,15 +2791,13 @@ function Guide:RenderInTracker(parent, yOffset)
                 chip.text:SetTextColor(QM.UI.Tone(lit and 0.92 or 0.5, lit and 0.92 or 0.5, lit and 0.95 or 0.55))
                 chip.empty = empty
                 if chip.pill then
-                    chip.pill:Show()
+                    chip.pill:SetShown(not astral)
                     local cap = chipHeight / 2
                     chip.pill.mid:ClearAllPoints()
                     chip.pill.mid:SetPoint("TOPLEFT", chip, "TOPLEFT", cap, 0)
                     chip.pill.mid:SetPoint("BOTTOMRIGHT", chip, "BOTTOMRIGHT", -cap, 0)
                     chip.pill:SetCapWidth(cap)
-                    if astral then
-                        chip.pill:SetColor(1, 1, 1, lit and 0.13 or 0.045)
-                    elseif on and not empty then
+                    if on and not empty then
                         chip.pill:SetColor(c[1], c[2], c[3], 0.16)
                     elseif on then
                         chip.pill:SetColor(c[1], c[2], c[3], 0.06)
@@ -2832,7 +2825,7 @@ function Guide:RenderInTracker(parent, yOffset)
             block.actions.alwaysBack = not astral
             inset = Stage.RefreshActionRow(block.actions, size, astral and width or nil)
         end
-        if astral then used = used + 10 end
+        if astral then used = used + (paper and 9 or 6) end
         heroTop = used
     end
     local function PlaceActions()
@@ -2846,13 +2839,13 @@ function Guide:RenderInTracker(parent, yOffset)
                 used = math.max(used, heroTop + height)
                 frame:SetPoint("RIGHT", block, "TOPRIGHT", -10, -(heroTop + used) / 2)
             else
-                used = used + 4
+                used = used + (paper and 7 or 4)
                 frame:SetPoint("TOP", block, "TOP", 0, -used)
                 used = used + height + 2
             end
             frame:Show()
         end
-        if astral then used = used + 10 end
+        if astral then used = used + (paper and 9 or 6) end
         heroBottom = used
     end
 
@@ -2880,7 +2873,7 @@ function Guide:RenderInTracker(parent, yOffset)
         preview:SetPoint("TOPLEFT", block, "TOPLEFT", 3, -used - 4)
         preview:SetSize(width - 6, rowHeight)
         preview.label:SetFont(font, small, TextFlags())
-        preview.label:SetTextColor(0.40, 0.72, 1)
+        preview.label:SetTextColor(1, 0.86, 0.56)
         preview.label:SetAlpha(0.8)
         local title = nextLine.title or nextLine.text or ""
         preview.label:SetText(L["DESIGN_SECTION_THEN"] .. (preview.open and "" or "   " .. title))
@@ -2915,7 +2908,8 @@ function Guide:RenderInTracker(parent, yOffset)
             divided = true
         end
         if (line.kind == "stop" or line.kind == "zone") and not heroTop then BeginStop() end
-        DrawRow(block:GetRow(i), line, LineStyle(line, size), used, rowHeight, font, size, current and inset)
+        local onSheet = paper and heroTop and current and not actionsPlaced
+        DrawRow(block:GetRow(i), line, LineStyle(line, size), used, rowHeight, font, size, current and inset, onSheet)
         if preview.reveal and previewAt and i >= previewAt and line.kind ~= "party" then
             QM.UI.FadeIn(block.rows[i], 0.16, 4, math.min(4, i - previewAt) * 0.025)
         end
@@ -2950,23 +2944,20 @@ function Guide:RenderInTracker(parent, yOffset)
 
     if heroTop and heroBottom then
         block.hero:ClearAllPoints()
-        block.hero:SetPoint("TOPLEFT", block, "TOPLEFT", astral and 1 or 4, -(heroTop - (astral and 8 or 2)))
-        block.hero:SetPoint("TOPRIGHT", block, "TOPRIGHT", astral and -1 or -4, -(heroTop - (astral and 8 or 2)))
-        block.hero:SetHeight(heroBottom - heroTop + (astral and 10 or 4))
+        block.hero:SetPoint("TOPLEFT", block, "TOPLEFT", 4, -(heroTop - 2))
+        block.hero:SetPoint("TOPRIGHT", block, "TOPRIGHT", -4, -(heroTop - 2))
+        block.hero:SetHeight(heroBottom - heroTop + 4)
         block.hero:Show()
-        block.focusPanel:SetShown(astral and trackerSettings.windowStyle ~= "minimal")
-        if astral then
-            block.focusPanel:SetColor(1, 1, 1, 0.96)
-            block.heroSlice:Hide()
-        else
-            block.hero:SetColorTexture(0, 0, 0, 0)
-            block.heroSlice:SetColor(g[1], g[2], g[3], 0.08)
-            block.heroSlice:Show()
-        end
+        local path = paper and Icon("classic_paper") or QM.UI.Art("destination")
+        if block.heroSlice.path ~= path then block.heroSlice:SetTexture(path) end
+        local corner = paper and 14 or 5
+        if block.heroSlice.corner ~= corner then block.heroSlice:SetCorner(corner) end
+        if paper then block.heroSlice:SetColor(1, 1, 1, 1)
+        else block.heroSlice:SetColor(g[1], g[2], g[3], 0.08) end
+        block.heroSlice:SetShown(paper or not astral)
     else
         block.hero:Hide()
         block.heroSlice:Hide()
-        block.focusPanel:Hide()
     end
     for i = count + 1, #block.rows do block.rows[i]:Hide() end
 

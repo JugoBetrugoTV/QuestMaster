@@ -98,7 +98,8 @@ for _, name in ipairs({
     "bookmark", "border", "brush", "card", "chapter_rule", "close",
     "control", "days", "destination", "dial", "done", "flag",
     "flare", "focus_off", "focus_on", "folio", "go", "grip",
-    "ios_sheet", "ios_rim", "ios_focus", "ios_dock", "ios_book", "ios_more", "ios_filters", "ios_gear", "ios_location",
+    "classic_hide", "classic_frame", "classic_title", "classic_zone",
+    "classic_paper", "classic_button", "classic_seal", "classic_fold",
     "horizon", "info", "knob", "launcher", "level_ring", "logo",
     "map_halo", "mark_axe", "mark_bag", "mark_gear", "marker_beam", "marker_flare",
     "marker_ground", "marker_pin", "medal_ankh", "medal_anvil", "medal_apple", "medal_arrow",
@@ -141,17 +142,17 @@ function QM.UI.Horizon(parent, height, opacity)
 end
 
 local astralLook = {
-    headerExtra = 15, titleExtra = 7, noEmblem = true, brandHex = "FAFAFC",
-    headerFill = false, surface = {0.047, 0.048, 0.064}, frameInset = 7,
-    headerRest = {0.86, 0.87, 0.93}, headerAccent = {0.34, 0.69, 1},
-    headerRule = {1, 1, 1, 0}, infoRule = {1, 1, 1, 0.10}, sectionExtra = 7,
-    sectionTick = false, sectionName = {0.71, 0.72, 0.77}, sectionLine = {1, 1, 1, 0},
-    sectionHover = {1, 1, 1}, accentHex = "61B3FF",
-    cardTint = {1, 1, 1}, cardBase = 0.083, cardLift = 0.055,
-    cardTrackedBase = 0.24, cardTrackedLift = 0.08,
-    titleColor = {0.97, 0.97, 0.99}, titleComplete = {0.36, 0.91, 0.61},
-    cardPad = 8, rowGap = 0, guideCardAlpha = 0,
-    outline = {0.90, 0.92, 1, 0.33}, shadowAlpha = 0.72,
+    headerExtra = 5, titleExtra = 0, emblemSize = 26, brandHex = "FFDB73",
+    headerFill = false, frameInset = 10, textShadow = true,
+    headerRest = {1, 0.84, 0.53}, headerAccent = {1, 0.97, 0.72}, headerRule = {0, 0, 0, 0},
+    infoRule = {0.91, 0.66, 0.28, 0.42}, sectionExtra = 4,
+    sectionTick = false, sectionName = {1, 0.80, 0.31}, sectionLine = {0.91, 0.65, 0.31, 0.38},
+    sectionHover = {1, 0.95, 0.70}, accentHex = "FFD100",
+    cardTint = {1, 0.64, 0.17}, cardBase = 0, cardLift = 0.085,
+    cardTrackedBase = 0.13, cardTrackedLift = 0.065,
+    titleColor = {1, 0.88, 0.54}, titleComplete = {0.54, 0.96, 0.41},
+    cardPad = 5, rowGap = 2, guideCardAlpha = 0,
+    outline = {1, 1, 1, 0}, shadowAlpha = 0.75,
     markerLabel = {0.018, 0.064, 0.102, 0.94}, markerLabelText = {0.87, 0.99, 0.96},
 }
 
