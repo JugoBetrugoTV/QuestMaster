@@ -1,0 +1,25 @@
+# One-time publication of the tested tracker build, isolated from the PR.
+name: Publish Astral beta 10 to Wago
+on:
+  push:
+    branches: [release/astral-beta-10]
+
+permissions:
+  contents: read
+
+jobs:
+  wago-beta:
+    if: github.event.created && github.repository == 'JugoBetrugoTV/QuestMaster'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1e65ea218acdd7e4de3f83f4d7073f468753e884
+          persist-credentials: false
+      - name: Publish beta to Wago only
+        env:
+          ADDON: QuestMaster
+          WAGO_ID: BNBw9L6x
+          WAGO_BETA: 3.31.0-beta.10
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+        run: bash .github/release.sh
