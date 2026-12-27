@@ -57,6 +57,14 @@ end
 local function ApplyCompass(f)
     local astral = QM.UI.IsAstral() and QM.db.profile.arrow.style ~= "classic"
     f.astral = astral
+    if f.eta then
+        if astral then f.eta:SetTextColor(0.91, 0.79, 0.59)
+        else f.eta:SetTextColor(0.78, 0.80, 0.85) end
+    end
+    if f.objective then
+        if astral then f.objective:SetTextColor(1, 0.92, 0.74)
+        else f.objective:SetTextColor(0.88, 0.88, 0.92) end
+    end
     f.dial:SetTexture(QM.UI.Icon("dial"))
     f.dial:SetShown(astral)
     f.bearing:SetTexture(QM.UI.Icon("bearing"))
@@ -274,7 +282,6 @@ function QM:InitializeArrow()
     check:SetPoint("CENTER")
     check:Hide()
     ArrowFrame.checkmark = check
-    ApplyCompass(ArrowFrame)
 
     -- Distance display - clean text with outline
     local dist = ArrowFrame:CreateFontString(nil, "OVERLAY")
@@ -307,6 +314,7 @@ function QM:InitializeArrow()
     obj:SetShadowOffset(1, -1)
     obj:SetShadowColor(0, 0, 0, 0.8)
     ArrowFrame.objective = obj
+    ApplyCompass(ArrowFrame)
 
     -- Glow layers removed by design - just the arrow + its drop shadow.
     -- Kept as inert hidden textures so other code paths stay safe.
@@ -1047,6 +1055,7 @@ function QM:ShowArrowContextMenu()
     if not ArrowFrame.contextMenu then
         local menu = CreateFrame("Frame", "QuestMasterArrowContextMenu", ArrowFrame, "BackdropTemplate")
         menu:SetSize(160, 189)
+        QM.UI.WindowTrim(menu, 10)
         menu:SetBackdrop({
             bgFile = "Interface\\Buttons\\WHITE8x8",
             edgeFile = "Interface\\Buttons\\WHITE8x8",

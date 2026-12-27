@@ -83,6 +83,24 @@ local function DrawPreview(holder, def)
         else holder.edge:SetColor(1, 1, 1, 0.12) end
     end
 
+    if def.classic then
+        -- Miniature of the guide sheet, quest list and docked XP bar.
+        local width = PREVIEW_W - 12
+        Piece("BORDER", 0.39, 0.11, 0.06, 1, width, 12, "TOPLEFT", 6, -5)
+        Piece("ARTWORK", 1, 0.82, 0.36, 1, 42, 3, "TOPLEFT", 10, -9)
+        Piece("BORDER", 0.90, 0.75, 0.50, 1, width, 16, "TOPLEFT", 6, -20)
+        Piece("ARTWORK", 0.25, 0.13, 0.05, 1, 38, 3, "TOPLEFT", 10, -23)
+        Piece("ARTWORK", 0.36, 0.22, 0.09, 1, 29, 2, "TOPLEFT", 10, -29)
+        Piece("ARTWORK", 0.60, 0.12, 0.07, 1, 25, 8, "TOPRIGHT", -10, -24)
+        Piece("BORDER", 0.34, 0.23, 0.13, 1, width, 6, "TOPLEFT", 6, -39)
+        for i = 0, 1 do
+            Piece("ARTWORK", 1, 0.83, 0.54, 1, 4, 3, "TOPLEFT", 10, -48-i*7)
+            Piece("ARTWORK", 0.88, 0.83, 0.69, 1, 48-i*9, 3, "TOPLEFT", 18, -48-i*7)
+        end
+        Piece("ARTWORK", 0.30, 0.56, 1, 1, width * 0.8, 3, "TOPLEFT", 6, -63)
+        return
+    end
+
     -- The header: the emblem, the brand's line and the count, a rule
     local rule = look.headerRule or {1, 1, 1, 0.2}
     Piece("ARTWORK", accent[1], accent[2], accent[3], 1, 9, 9, "TOPLEFT", 7, -6)
@@ -296,6 +314,7 @@ function Picker.Build(parent, width)
     do
         local skin = QM.SKINS and QM.SKINS[(QM.db and QM.db.profile.skin) or QM.DEFAULT_SKIN] or {}
         if skin == QM.SKINS.astral then
+            defaultDef.classic = true
             defaultDef.title = L["SKIN_ASTRAL"]
             defaultDef.text = L["ASTRAL_DESC"]
         end

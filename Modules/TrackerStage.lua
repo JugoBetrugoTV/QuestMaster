@@ -194,6 +194,8 @@ end
 local function PlaceArt(b)
     local h = b:GetHeight() or 30
     local cap = b.plain and math.floor(h / 2) or math.floor(h * CAP_RATIO + 0.5)
+    -- Always leave room for the centre on small square icon buttons.
+    if UI.IsAstral() and b.def then cap = math.min(8, math.floor(h / 3)) end
     b.art.mid:ClearAllPoints()
     b.art.mid:SetPoint("TOPLEFT", b, "TOPLEFT", cap, 0)
     b.art.mid:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -cap, 0)
@@ -207,12 +209,12 @@ local function Skin(b)
         local on = not (b.IsEnabled and not b:IsEnabled())
         local alpha = (not on) and 0.07 or (b.pressed and 0.5) or (b.over and 0.38) or 0.22
         local classic = UI.IsAstral() and b.def
-        local path = UI.Icon(classic and "classic_button" or "pill")
+        local primary = classic and b.def.key == "navigate"
+        local path = UI.Icon(classic and (primary and "classic_button" or "classic_tool") or "pill")
         if b.art.path ~= path then b.art:SetTexture(path) end
         if classic then
             local light = not on and 0.50 or b.pressed and 0.67 or b.over and 1 or 0.91
-            local primary = b.def.key == "navigate"
-            b.art:SetColor(light, light, primary and light or light * 0.75, 1)
+            b.art:SetColor(light, light, light, 1)
         elseif on then
             b.art:SetColor(r, g, bl, alpha)
         else
@@ -355,7 +357,7 @@ local function MakeActions(parent, atlas)
 end
 
 -- Words, symbols, widths, who is on: called whenever the row is drawn
-local function RefreshActions(row, fs, bannerWidth)
+local function RefreshActions(row, fs, bannerWidth, destinationWidth)
     fs = math.max(fs or 11, 11)
     local guide = QM.Guide
     local gold = GoldColour()
@@ -375,14 +377,20 @@ local function RefreshActions(row, fs, bannerWidth)
                 local words = mode == "all" or (mode == "primary" and key == "navigate")
                 local colour = (key == "skip" or key == "nothere") and INK or gold
                 if UI.IsAstral() then colour = key == "navigate" and {1, 0.87, 0.28} or {1, 0.9, 0.68} end
-                SetLabel(b, words and L[b.def.word] or "", fs + 1, colour, UI.Art(b.def.icon))
+                local compact = UI.IsAstral() and bannerWidth
+                local labelSize = compact and fs or fs + 1
+                local labelWidth = SetLabel(b, words and L[b.def.word] or "", labelSize, colour, UI.Art(b.def.icon))
                 if b.icon then Tint(b.icon, colour[1], colour[2], colour[3]) end
                 b.text:SetAlpha(1)
-                local width = words and (math.ceil((b.text:GetStringWidth() or 40)) + fs + 4 + 6 + 28) or (fs + 4 + 28)
-                if bannerWidth then
-                    width = words and (width - 10) or math.max(ACT_H, fs + 12)
+                local height = compact and math.max(23, fs + 10) or ACT_H - 2
+                local width
+                if compact then
+                    width = words and (math.ceil(labelWidth or b.text:GetStringWidth() or 40) + 16) or (height + 2)
+                else
+                    width = words and (math.ceil(b.text:GetStringWidth() or 40) + fs + 38) or (fs + 32)
                 end
-                b:SetWidth(width)
+                b:SetSize(width, height)
+                PlaceArt(b)
                 b:ClearAllPoints()
                 b:SetPoint("LEFT", previous or row.frame, previous and "RIGHT" or "LEFT", previous and 6 or 0, 0)
                 -- Skipping needs a step to skip, going back a step skipped
@@ -398,7 +406,7 @@ local function RefreshActions(row, fs, bannerWidth)
     end
     if bannerWidth then
         -- Keep at least a destination, its icon and a distance on the left.
-        local textRoom = math.max(216, fs * 17)
+        local textRoom = math.max(216, fs * 18, destinationWidth or 0)
         local x = Lay("primary")
         if x + textRoom + 24 > bannerWidth then
             if x + 20 <= bannerWidth and bannerWidth < textRoom + 158 then

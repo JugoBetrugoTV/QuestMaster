@@ -19,7 +19,7 @@ local activeMenus = {}
 -- Design System - SWTOR/GW2 Inspired Colors
 -- ============================================================================
 
-local palette = QM.UI.Palette(true, {
+local COLORS = QM.UI.Palette(true, {
     blueDark = {0.2, 0.4, 0.7},
     textBright = {1, 1, 1},
     textDark = {0.3, 0.3, 0.3},
@@ -28,19 +28,6 @@ local palette = QM.UI.Palette(true, {
     disabled = {0.35, 0.35, 0.4},
     borderGold = {0.55, 0.45, 0.2},
 })
-
--- Keep the player's accent and semantic colours live across skin changes.
-local leather = {
-    bgDarkest = {0.08, 0.05, 0.03}, bgDark = {0.13, 0.09, 0.06},
-    bgMedium = {0.19, 0.13, 0.08}, bgLight = {0.26, 0.18, 0.1},
-    border = {0.58, 0.39, 0.2}, borderLight = {0.82, 0.62, 0.35},
-    sidebarBg = {0.09, 0.055, 0.03}, sidebarActive = {0.42, 0.24, 0.09},
-    sidebarHover = {0.26, 0.16, 0.08}, textWhite = {1, 0.93, 0.78},
-    textGray = {0.88, 0.79, 0.64}, textMuted = {0.75, 0.65, 0.51},
-}
-local COLORS = setmetatable({}, { __index = function(_, key)
-    return (QM.UI.IsAstral() and leather[key]) or palette[key]
-end })
 
 -- Table to store theme-dependent elements for refresh
 local themedElements = {}
@@ -1095,7 +1082,7 @@ local function CreateInput(parent, y, label, width, placeholder, getValue, setVa
     labelText:SetText(label)
     labelText:SetTextColor(COLORS.textGray[1], COLORS.textGray[2], COLORS.textGray[3])
 
-    local input = QM.UI.InputBox(parent, true)
+    local input = QM.UI.InputBox(parent)
     input:SetSize(width or 80, 20)
     input:SetPoint("LEFT", labelText, "RIGHT", 8, 0)
     input:SetAutoFocus(false)
@@ -2716,7 +2703,7 @@ function QM.ShowSocialLink(entry)
         frame.title:SetPoint("TOPLEFT", 16, -14)
         frame.title:SetTextColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3])
 
-        frame.edit = QM.UI.InputBox(frame, true)
+        frame.edit = QM.UI.InputBox(frame)
         frame.edit:SetSize(410, 24)
         frame.edit:SetPoint("TOPLEFT", 22, -44)
         frame.edit:SetAutoFocus(false)

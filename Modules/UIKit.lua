@@ -98,6 +98,7 @@ for _, name in ipairs({
     "bookmark", "border", "brush", "card", "chapter_rule", "close",
     "control", "days", "destination", "dial", "done", "flag",
     "flare", "focus_off", "focus_on", "folio", "go", "grip",
+    "classic_voice", "classic_tool", "classic_disclosure",
     "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
     "classic_hide", "classic_frame", "classic_title", "classic_zone",
     "classic_paper", "classic_button", "classic_seal", "classic_fold",
@@ -146,15 +147,15 @@ local astralLook = {
     headerExtra = 5, titleExtra = 0, emblemSize = 26, brandHex = "FFDB73",
     headerFill = false, frameInset = 10, textShadow = true,
     headerRest = {1, 0.84, 0.53}, headerAccent = {1, 0.97, 0.72}, headerRule = {0, 0, 0, 0},
-    infoRule = {0.91, 0.66, 0.28, 0.42}, sectionExtra = 4,
+    infoRule = {0.91, 0.66, 0.28, 0.42}, sectionExtra = 3,
     sectionTick = false, sectionName = {1, 0.80, 0.31}, sectionLine = {0.91, 0.65, 0.31, 0.38},
     sectionHover = {1, 0.95, 0.70}, accentHex = "FFD100",
     cardTint = {1, 0.64, 0.17}, cardBase = 0, cardLift = 0.085,
     cardTrackedBase = 0.13, cardTrackedLift = 0.065,
     titleColor = {1, 0.88, 0.54}, titleComplete = {0.54, 0.96, 0.41},
-    cardPad = 5, rowGap = 2, guideCardAlpha = 0,
+    cardPad = 4, rowGap = 2, guideCardAlpha = 0,
     outline = {1, 1, 1, 0}, shadowAlpha = 0.75,
-    markerLabel = {0.018, 0.064, 0.102, 0.94}, markerLabelText = {0.87, 0.99, 0.96},
+    markerLabel = {0.11, 0.07, 0.04, 0.94}, markerLabelText = {1, 0.92, 0.73},
 }
 
 -- An icon inside a line of text, tinted: |T...|t with its colour
@@ -1165,10 +1166,11 @@ end
 function UI.PlainButton(parent)
     local btn = CreateFrame("Button", nil, parent)
     if UI.IsAstral() then
-        Rounded(btn, 0.19, 0.50, 0.55, 0.30, 0.22)
+        Rounded(btn, 0.36, 0.16, 0.08, 0.30, 0.22)
     else
         Rounded(btn, 1, 1, 1, 0.085, 0.17)
     end
+    btn.tool = UI.NineSlice(btn, UI.ArtRef("classic_tool"), 7, nil, nil, "BACKGROUND", 1)
     local lit = UI.NineSlice(btn, UI.Icon("card"), 6, nil, nil, "HIGHLIGHT", 0)
     local function Highlight()
         local r, g, b = UI.Accent()
@@ -1195,6 +1197,7 @@ function UI.CloseButton(parent)
     cross:SetSize(12, 12)
     cross:SetPoint("CENTER")
     cross:SetTexture(UI.Icon("close"))
+    btn.plate = UI.NineSlice(btn, UI.ArtRef("classic_tool"), 7, nil, nil, "BACKGROUND", 1)
     cross:SetVertexColor(0.72, 0.72, 0.76)
     local lit = btn:CreateTexture(nil, "HIGHLIGHT")
     lit:SetSize(12, 12)
@@ -1204,14 +1207,24 @@ function UI.CloseButton(parent)
     return btn
 end
 
+-- A skin-aware edge for persistent frames. ArtRef clears its texture
+-- when Modern or an illustrated design replaces Astral, keeping the
+-- original backdrop and its opacity controls underneath.
+function UI.WindowTrim(frame, corner)
+    if not frame.qmTrim then
+        frame.qmTrim = UI.NineSlice(frame, UI.ArtRef("classic_frame"), corner or 12, nil, nil, "BORDER", 4)
+    end
+    return frame.qmTrim
+end
+
 -- Common furniture for the settings window and both journal layouts.
 -- Their constructors run again on a skin change. The opacity controller
 -- continues to own the background, independently of the brass trim.
 function UI.ClassicWindow(frame, header, height, opacity)
     if not UI.IsAstral() then return end
-    frame.surface:SetCorner(19)
+    frame.surface:SetCorner(16)
     UI.WindowSurface(frame.surface, 1, 1, 1, opacity, nil, "classic_hide")
-    frame.trim = UI.NineSlice(frame, UI.Icon("classic_frame"), 19, nil, nil, "BORDER", 1)
+    frame.trim = UI.WindowTrim(frame, 16)
     local band = UI.ThreeSlice(header, UI.Icon("classic_title"), "BACKGROUND", 3)
     band.mid:SetPoint("TOPLEFT", header, "TOPLEFT", 28, -10)
     band.mid:SetPoint("TOPRIGHT", header, "TOPRIGHT", -28, -10)
@@ -1244,7 +1257,7 @@ end
 
 -- A one-line text field: what the template did for it, a font first of all
 -- (an edit box without one throws an error at its first text)
-function UI.InputBox(parent, journalStyle)
+function UI.InputBox(parent)
     local box = CreateFrame("EditBox", nil, parent)
     box:SetFont(QM:GetFont(), 11, "")
     box:SetTextColor(0.92, 0.92, 0.94)
@@ -1252,8 +1265,8 @@ function UI.InputBox(parent, journalStyle)
     box:SetAutoFocus(false)
     box:SetHeight(20)
     local surface, outline = Rounded(box, 0, 0, 0, 0.35, 0.22)
-    if journalStyle and UI.IsAstral() then
-        box.field = UI.NineSlice(box, UI.Icon("classic_field"), 7, nil, nil, "BACKGROUND", 2)
+    box.field = UI.NineSlice(box, UI.ArtRef("classic_field"), 7, nil, nil, "BACKGROUND", 2)
+    if UI.IsAstral() then
         box:SetTextColor(1, 0.93, 0.76)
     end
     -- Hooks survive callers replacing the text selection scripts.

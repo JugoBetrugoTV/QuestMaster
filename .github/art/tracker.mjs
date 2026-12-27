@@ -35,54 +35,52 @@ function paint(save) {
     return d > 1 ? null : d > .79 ? brass(31) : brass(180 - 90*(x+y)/r - 52*d)
   }
 
-  draw('hide',128,128,(x,y) => {
-    const a = Math.min(x,128-x), b = Math.min(y,128-y)
-    if (a+b<10) return
-    const v = 26 + noise(x,y)*.56 + 2*Math.sin(x*.29+y*.53) + 2*Math.cos(y*.18)
-    return rgb(v+3,v*.84,v*.65)
+  // Keep the large centre quiet, even on a full-height tracker.
+  draw('hide',256,256,(x,y) => {
+    const d = Math.min(x,y,256-x,256-y)
+    if (Math.min(x,256-x)+Math.min(y,256-y)<20) return
+    const light = 1 - y/256
+    const v = 18 + 5*light + grain(x,y)*3 - 10*Math.exp(-d/28)
+    return rgb(v+3,v*.93,v*.86)
   })
-  // Brass moulding over blackened steel, with four reinforced mitres.
+  // Blued steel with two fine brass wires and recessed ruby rivets.
   draw('frame',128,128,(x,y) => {
     const a = Math.min(x,128-x), b = Math.min(y,128-y)
     const d = Math.min(a,b,(a+b-10)*.707)
-    if (d < 0 || d > 18) return
+    if (d < 0 || d > 16) return
     const lit = (a < b ? x : y) < 64
-    const n = noise(x,y)
+    const n = noise(x,y)*.35
     if (a+b < 37 && d>2) {
-      const pin = stud(a-14,b-14,6)
-      if (pin) return pin
-      if (a+b>34) return brass(50)
-      if (a+b>32) return brass(198+n)
-      if (a+b<16) return brass(223+n)
-      return brass(116 + n + 38*Math.sin((a+b)*.31))
+      const jewel = Math.abs(a-13)+Math.abs(b-13)
+      if (jewel < 5) return rgb(195-b*5,51-b*1.6,25)
+      if (jewel < 7) return brass(255-b*6)
+      if (jewel < 9) return brass(40)
+      if (a+b>34) return brass(39)
+      if (a+b>32) return brass(202+n)
+      return brass(94+n+37*Math.sin((a+b)*.31))
     }
-    if (d < 1.8) return brass(26)
-    if (d < 4) return brass((lit ? 242 : 153)+n)
-    if (d < 6) return brass((lit ? 136 : 90)+n)
-    if (d < 7.8) return brass(33)
-    if (d < 12.5) {
-      const v = (lit ? 117 : 72) - 11*(d-8) + n
-      return rgb(v+5,v+2,v-5)
+    if (d<2 || d>14) return brass(20)
+    if (d<4) return brass((lit?221:151)+n)
+    if (d<6) return brass(65)
+    if (d<12) {
+      const v = 38 + 25*Math.cos((d-6)*.52) + n + (lit?11:0)
+      return rgb(v+3,v+1,v)
     }
-    if (d < 14) return brass(38)
-    if (d < 16) return brass((lit ? 157 : 211)+n)
-    return brass(25)
+    return brass((lit?116:161)+n)
   })
-  draw('title',128,64,(x,y) => {
+  draw('title',256,64,(x,y) => {
     const d = Math.min(y,64-y)
-    if (d<2) return brass(25)
-    if (d<4) return brass(y<32 ? 196 : 139)
-    const grainLine = Math.sin(.88*y + 2*Math.sin(x*.09+y*.35))
-    const v = 76 - y*.73 + grainLine*6 + noise(x,y)
-    return rgb(v*1.17,v*.48,v*.32)
+    if (d<2) return brass(24)
+    if (d<3.6) return brass(y<32 ? 177 : 130)
+    const v = 77 - y*.66 + noise(x,y)*.37 - 8*Math.cos(x*Math.PI/128)
+    return rgb(v*1.3,v*.44,v*.34)
   })
-  draw('zone',128,32,(x,y) => {
-    const edge = Math.min(x,128-x)
-    if (edge < 3) return
-    const a = 255*clamp((edge-2)/18)
-    if (y<1.3 || y>30.8) return brass(y<16 ? 149 : 82,a)
-    const v = 62 - y*.87 + noise(x,y)*.57
-    return rgb(v*1.11,v*.85,v*.55,a)
+  draw('zone',256,32,(x,y) => {
+    const edge = Math.min(x,256-x)
+    const a = 255*clamp((edge-1)/10)
+    if (y<1.35 || y>30.8) return brass(y<16 ? 131 : 73,a)
+    const v = 48 - y*.41 + noise(x,y)*.22
+    return rgb(v*1.12,v*.85,v*.63,a)
   })
   // Worn edges and fibres in the inner quest sheet.
   draw('paper',128,128,(x,y) => {
@@ -93,24 +91,24 @@ function paint(save) {
     if (d<4) return brass(56+n)
     if (d<6) return brass(198+n)
     if (d<7.7) return brass(102+n)
-    const stain = 82*Math.exp(-(d-7)/9)
-    const p = 231 + n + (Math.sin(x*.07 + y*.13)+Math.sin(y*.21))*4 - stain
+    const stain = 63*Math.exp(-(d-7)/8)
+    const p = 232 + n*.45 + (Math.sin(x*.07 + y*.13)+Math.sin(y*.21))*2 - stain
     return rgb(p,p*.835-2,p*.57-6)
   })
-  draw('button',128,64,(x,y) => {
-    const u = Math.min(x,128-x), v = Math.min(y,64-y)
-    const d = Math.min(u,v,(u+v-7)*.707)
-    if (d<0) return
-    const n = noise(x,y)
-    const light = (u<v ? x<64 : y<32)
-    if (d<2.5) return brass(24)
-    if (d<5.7) return brass((light ? 241 : 130)+n)
-    if (d<8.5) return brass((light ? 123 : 74)+n)
-    if (d<11) return brass(32)
-    if (d<13) return rgb(light ? 231 : 61,light ? 88 : 12,13)
-    const red = 161 - y*1.1 + n
-    return rgb(red, red*.19, red*.115)
-  })
+  for (const primary of [true,false]) {
+    draw(primary ? 'button' : 'tool',128,64,(x,y) => {
+      const u = Math.min(x,128-x), v = Math.min(y,64-y)
+      const d = Math.min(u,v,(u+v-7)*.707)
+      if (d<0) return
+      const light = (u<v ? x<64 : y<32)
+      if (d<2.6) return brass(35)
+      if (d<5) return brass(light?213:128)
+      if (d<7) return brass(56)
+      const relief = (d<10 ? (light?25:-19) : 0) + noise(x,y)*.45
+      const t = 66 - y*.6 + relief
+      return primary ? rgb(110+t*.88,20+t*.37,15+t*.24) : rgb(t+16,t+5,t-5)
+    })
+  }
   // Enamel quest medallion. Also used beside the destination.
   draw('seal',64,64,(x,y) => {
     const d = Math.hypot(x-32,y-32)
@@ -126,7 +124,7 @@ function paint(save) {
     const d = Math.min(x,y,64-x,64-y)
     if (d<2) return
     if (d<5) return brass(29)
-    if (d<11) return brass((x+y<64 ? 223 : 163)+noise(x,y))
+    if (d<9) return brass((x+y<64 ? 193 : 132)+noise(x,y))
     return rgb(44,29,18)
   })
   // Settings groups and edit fields. The inner lip faces the light on

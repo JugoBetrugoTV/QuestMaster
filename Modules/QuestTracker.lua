@@ -790,7 +790,7 @@ local function DesignArt(minimal)
     end
     if framePath then
         if not f.frameArt then f.frameArt = UI.NineSlice(f, framePath, 28, nil, nil, "BORDER", 2) end
-        local corner = UI.IsAstral() and 19 or 28
+        local corner = UI.IsAstral() and 16 or 28
         if f.frameArt.corner ~= corner then f.frameArt:SetCorner(corner) end
         f.frameArt:SetTexture(framePath)
         f.frameArt:SetColor(1, 1, 1, 1)
@@ -889,7 +889,7 @@ local function ApplyWindowBackdrop()
         local want = art or UI.Icon("card")
         if TrackerFrame.surface.path ~= want then
             TrackerFrame.surface:SetTexture(want)
-            TrackerFrame.surface:SetCorner(UI.IsAstral() and 19 or (art and 24 or 8))
+            TrackerFrame.surface:SetCorner(UI.IsAstral() and 16 or (art and 24 or 8))
         end
         if art then
             local tint = UI.Look("artTint", nil)
@@ -995,6 +995,27 @@ local function SetChevron(c, collapsed, size, r, g, b, a)
     size = size or 7
     -- The classic fold control is a brass square with a plus or minus.
     -- Reset both strokes when switching a pooled row back to another skin.
+    if UI.IsAstral() and c.quest then
+        -- A quiet gold arrow on each quest. Only group-level folds have
+        -- a metal box. Keep the same button and hit area on every skin.
+        if not c.arrow then
+            c.arrow = c.owner:CreateTexture(nil, "ARTWORK")
+            c.arrow:SetTexture(UI.Icon("classic_disclosure"))
+            c.arrow:SetPoint("CENTER", c.anchor, "CENTER")
+            c.arrow:SetSize(11, 11)
+        end
+        c.arrow:SetRotation(collapsed and 0 or -math.pi / 2)
+        c.arrow:SetVertexColor(1, 0.81, 0.46, a or 0.76)
+        c.arrow:Show()
+        c.a:Hide()
+        c.b:Hide()
+        c.collapsed = collapsed
+        return
+    elseif c.arrow then
+        c.arrow:Hide()
+        c.a:Show()
+        c.b:Show()
+    end
     if UI.IsAstral() then
         if not c.box then
             c.box = c.owner:CreateTexture(nil, "ARTWORK", nil, -1)
@@ -1136,6 +1157,14 @@ local function CreateCardFrame()
     f.surface = UI.NineSlice(f, UI.ArtRef("quest_panel"), CARD_CORNER, nil, nil, "BACKGROUND", 0)
     f.outline = UI.NineSlice(f, UI.ArtRef("border"), CARD_CORNER, nil, nil, "BORDER", 1)
     f.outline:Hide()
+    -- Only a hairline between entries. It belongs to the pooled card, so
+    -- expanding objectives moves the rule together with the last line.
+    f.rule = f:CreateTexture(nil, "BACKGROUND", nil, 1)
+    f.rule:SetPoint("BOTTOMLEFT", 12, 0)
+    f.rule:SetPoint("BOTTOMRIGHT", -8, 0)
+    f.rule:SetHeight(1)
+    f.rule:SetColorTexture(0.82, 0.63, 0.36, 0.13)
+    f.rule:Hide()
     -- The colour bar, inset from the rounded corners
     f.strip = f:CreateTexture(nil, "ARTWORK")
     f.strip:SetWidth(2)
@@ -1821,6 +1850,7 @@ local function CreateQuestRow()
     f.collapseBtn = CreateFrame("Button", nil, f)
     f.collapseBtn:RegisterForClicks("LeftButtonUp")
     f.collapseBtn.chevron = MakeChevron(f.collapseBtn, f.collapseBtn)
+    f.collapseBtn.chevron.quest = true
     -- On the arrow the mouse has left the row (WoW says so): the card stays lit, or the
     -- arrow it shows only on hover went away right under the mouse
     f.collapseBtn:SetScript("OnEnter", function(self)
@@ -1980,7 +2010,12 @@ local function SetDistanceText(f, dist)
     if dist and dist < 99999 and not (t.hideDistanceWhenClose and dist < 100) then
         local r, g, b = DistanceColor(dist)
         f.distance:SetText(FormatDistance(dist, t.compactNumbers))
-        f.distance:SetTextColor(UI.Tone(r, g, b))
+        if UI.IsAstral() then
+            -- Temper orange and red on leather, retaining the distance cue.
+            f.distance:SetTextColor(0.52 + r*0.42, 0.46 + g*0.42, 0.35 + b*0.42)
+        else
+            f.distance:SetTextColor(UI.Tone(r, g, b))
+        end
     else
         f.distance:SetText("")
     end
@@ -2198,6 +2233,7 @@ local function FillQuestRow(f, quest, collapsed, variant)
     f.questData = quest
     f.questId = quest.id
 
+    local classic = UI.IsAstral() and not variant
     local tracked = QM.currentWaypoint and QM.currentWaypoint.questId == quest.id
     f.selectedGlow:SetShown(tracked and true or false)
     f.selectedBar:SetShown(tracked and true or false)
@@ -2238,6 +2274,11 @@ local function FillQuestRow(f, quest, collapsed, variant)
         end
     end
 
+    -- Match one- and two-digit levels and completed quests. Leave the
+    -- narrow layout free to use every pixel for the quest title.
+    if classic and t.showQuestLevel and not narrow then
+        f.status:SetWidth(math.max(Col(23), (f.levelText:GetStringWidth() or 0) + 2))
+    end
     local leftAnchor = f.status
     f.noteIcon:ClearAllPoints()
     if QM:HasQuestNote(quest.id) then
@@ -2412,6 +2453,7 @@ local function FillQuestRow(f, quest, collapsed, variant)
     f.title:SetFont(font, veryNarrow and math.max(8, fs - 1) or fs, "")
     f.sub:Hide()
     f.count:Hide()
+    f.count:SetJustifyH("RIGHT")
     f.rowRing:Hide()
     f.rowIcon:Hide()
     f.kindDisc:Hide()
@@ -2584,7 +2626,9 @@ local function FillQuestRow(f, quest, collapsed, variant)
                 f.count:SetFont(font, math.max(8, fs - 1), "")
                 f.count:SetWidth(Col(34))
                 f.count:SetText(subCount)
-                f.count:SetTextColor(UI.Tone(0.78, 0.79, 0.83))
+                f.count:SetJustifyH(classic and "CENTER" or "RIGHT")
+                if classic then f.count:SetTextColor(0.94, 0.83, 0.62)
+                else f.count:SetTextColor(UI.Tone(0.78, 0.79, 0.83)) end
                 f.count:SetPoint("RIGHT", rightAnchor, rightPoint, gap, 0)
                 f.count:Show()
                 rightAnchor, rightPoint, gap = f.count, "LEFT", -4
@@ -2642,7 +2686,13 @@ local function FillQuestRow(f, quest, collapsed, variant)
         if c then f.title:SetTextColor(c[1], c[2], c[3]) else f.title:SetTextColor(UI.Tone(0.55, 0.92, 0.6)) end
     elseif t.titleByDifficulty ~= false and t.colorByDifficulty ~= false then
         local c = QM:GetQuestDifficultyColor(tonumber(quest.level), quest.id)
-        f.title:SetTextColor(UI.Tone(c.r, c.g, c.b))
+        if classic then
+            -- Keep the exact difficulty colour on the level. Mix the title
+            -- with parchment ink to avoid neon text on dark backgrounds.
+            f.title:SetTextColor(0.56 + 0.44*c.r, 0.50 + 0.44*c.g, 0.38 + 0.44*c.b)
+        else
+            f.title:SetTextColor(UI.Tone(c.r, c.g, c.b))
+        end
     else
         local c = UI.Look("titleColor", nil)
         if c then f.title:SetTextColor(c[1], c[2], c[3]) else f.title:SetTextColor(UI.Tone(0.93, 0.93, 0.95)) end
@@ -4313,6 +4363,7 @@ function QM:UpdateTracker()
         -- The journal layout has no colour stripe: the card's symbol says it
         card.strip:SetShown(not variant and (not UI.IsAstral() or card.tracked))
         card.variant = variant
+        card.rule:SetShown(UI.IsAstral() and not variant and not IsMinimal())
         PaintCard(card, false)
         -- The whole quest's progress along the card's foot: where its lines
         -- do not already show it (several objectives, or folded away)
@@ -4335,8 +4386,13 @@ function QM:UpdateTracker()
                 card.progress.short = short
             end
             card.progress:SetValue(done)
-            card.progress:SetStatusBarColor(c.r, c.g, c.b, UI.IsAstral() and 0.85 or 0.55)
-            if card.progress.track then card.progress.track:SetColorTexture(c.r, c.g, c.b, 0.12) end
+            if short then
+                card.progress:SetStatusBarColor(0.95, 0.70, 0.28, 1)
+                card.progress.track:SetColorTexture(0.79, 0.63, 0.41, 0.24)
+            else
+                card.progress:SetStatusBarColor(c.r, c.g, c.b, UI.IsAstral() and 0.85 or 0.55)
+                card.progress.track:SetColorTexture(c.r, c.g, c.b, 0.12)
+            end
             card.progress:SetShown(done > 0)
         else
             card.progress:Hide()
@@ -5871,6 +5927,7 @@ function QM:ShowContextMenu(items, anchor)
             edgeSize = 1,
             insets = {left = 1, right = 1, top = 1, bottom = 1}
         })
+        UI.WindowTrim(QM.contextMenu, 9)
         QM.contextMenu:EnableMouse(true)
         QM.contextMenu:Hide()
         QM.contextMenu.pool = {}
@@ -7196,7 +7253,8 @@ function QM:UpdateInfoBar()
         -- The level as a medal on the left, the line and a thicker bar beside it
         -- (2.43.0: "Level 9 34%" over a 4-pixel line was too plain). A design's own
         -- groove (xp_trough) and the stage layout keep their look.
-        local grooved = UI.Look("xpArt", false) and UI.Art("xp_trough") or nil
+        local classicBar = astral and not IsMinimal()
+        local grooved = (classicBar or UI.Look("xpArt", false)) and UI.Art("xp_trough") or nil
         local badge = not stage and not astral and not grooved
         local badgeSize = badge and math.max(22, fs + 15) or 0
         local lx = 8 + (badge and (badgeSize + 6) or 0)
@@ -7263,8 +7321,8 @@ function QM:UpdateInfoBar()
         -- A design with a groove and a fill of its own (xp_trough, xp_fill)
         local troughPath = grooved
         local fillPath = troughPath and UI.Art("xp_fill") or nil
-        local barH = troughPath and (stage and 12 or 14) or (badge and 7 or 4)
-        local inset = troughPath and 3 or 0
+        local barH = classicBar and 8 or troughPath and (stage and 12 or 14) or (badge and 7 or 4)
+        local inset = classicBar and 2 or troughPath and 3 or 0
         local innerW = width - 2 * inset
         local function Segment(tex, from, amount, r, gg, b, a, painted)
             local w = innerW * math.min(amount, xpInfo.max) / xpInfo.max
@@ -7339,10 +7397,10 @@ function QM:UpdateInfoBar()
                 tick = info:CreateTexture(nil, "ARTWORK", nil, 3)
                 info.barTicks[i] = tick
             end
-            if badge then
+            if badge or (classicBar and innerW >= 160) then
                 tick:ClearAllPoints()
-                tick:SetPoint("TOPLEFT", info, "TOPLEFT", lx + math.floor(width * i / 10), -barTop)
-                tick:SetSize(1, barH)
+                tick:SetPoint("TOPLEFT", info, "TOPLEFT", lx + inset + math.floor(innerW * i / 10), -barTop - inset)
+                tick:SetSize(1, barH - 2*inset)
                 local ir, ig, ib = UI.Ink()
                 tick:SetColorTexture(ir * 0.1, ig * 0.1, ib * 0.1, 0.45)
                 tick:Show()
@@ -7386,7 +7444,7 @@ function QM:UpdateInfoBar()
         info.barHit:SetSize(math.max(10, avail - 20), barTop + barH - top + 2)
         if astral and not IsMinimal() and info.lastXP and (xpInfo.level > info.lastLevel or
             (xpInfo.level == info.lastLevel and xpInfo.xp > info.lastXP)) then
-            UI.AstralFlare(info, info.barBg)
+            UI.AstralFlare(info, classicBar and info.xpTrough.mid or info.barBg)
         elseif not astral or not UI.AnimationsOn() then
             UI.AstralFlare(info, nil)
         end
@@ -7459,8 +7517,12 @@ function QM:UpdateInfoBar()
         end
         chip.x, chip.row, chip.width, chip.zone = x, row, width, spec.zone
         x = x + width + CHIP_GAP
-        -- Pill: a warning stands out, the rest stays quiet
-        if spec.warn then
+        local classicChip = astral and not IsMinimal()
+        local path = classicChip and UI.Icon("classic_tool") or UI.Art("pill")
+        if chip.bg.path ~= path then chip.bg:SetTexture(path) end
+        if classicChip then
+            chip.bg:SetColor(1, 1, 1, spec.warn and 1 or 0.78)
+        elseif spec.warn then
             chip.bg:SetColor(1, 0.45, 0.15, 0.16)
         elseif spec.zone then
             chip.bg:SetColor(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3], 0.1)

@@ -119,6 +119,14 @@ local function PillButton(parent, primary, onClick)
     b.text:SetPoint("CENTER")
     local function Paint(hover)
         local r, g, bl = Gold()
+        if b.pill and QM.UI.IsAstral() then
+            b.pill:SetTexture(Icon((primary or b.selected) and "classic_button" or "classic_tool"))
+            local light = hover and 1 or 0.87
+            b.pill:SetColor(light, light, light, 1)
+            b.text:SetTextColor(1, hover and 0.95 or 0.85, 0.49)
+            return
+        end
+        if b.pill then b.pill:SetTexture(Icon("pill")) end
         if primary then
             if b.pill then b.pill:SetColor(r, g, bl, hover and 1 or 0.9) end
             b.text:SetTextColor(0.08, 0.07, 0.04)
@@ -285,6 +293,7 @@ function Community:BuildVoiceLinks()
     w:SetScript("OnDragStart", function(s) s:StartMoving() end)
     w:SetScript("OnDragStop", function(s) s:StopMovingOrSizing(); if QM.NotUserPlaced then QM.NotUserPlaced(s) end end)
     if UI() and UI().NineSlice then
+        QM.UI.WindowTrim(w)
         w.surface = UI().NineSlice(w, Icon("card"), 12, nil, nil, "BACKGROUND", 0)
         local r, g, b = 0.035, 0.038, 0.048
         if QM.SkinColor then r, g, b = QM:SkinColor("bgDarkest") end
@@ -376,6 +385,7 @@ function Community:Build()
     f.wash:SetPoint("TOPLEFT", 2, -2)
     f.wash:SetPoint("TOPRIGHT", -2, -2)
     f.wash:SetHeight(HEADER)
+    QM.UI.WindowTrim(f, 14)
     QM.UI.Horizon(f, HEADER - 4, 0.42)
     f.line = f:CreateTexture(nil, "ARTWORK")
     f.line:SetHeight(2)

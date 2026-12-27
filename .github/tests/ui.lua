@@ -128,7 +128,7 @@ local sky = QM.UI.Horizon(UIParent, 40)
 assert(not sky.path)
 QM.Design:SelectSkin("astral")
 assert(QM.UI.IsAstral() and sky.path:match("Astral.*horizon$"))
-assert(QM.UI.Look("cardPad", 3) == 5)
+assert(QM.UI.Look("cardPad", 3) == 4)
 assert(QM.UI.Palette().bgDark[1] == QM.SKINS.astral.bgDark[1])
 assert(QM.ArrowTexture():match("Astral.*navarrow$"))
 profile.arrow.style = "classic"
@@ -139,6 +139,7 @@ for _, name in ipairs({
     "bookmark", "border", "brush", "card", "chapter_rule", "close",
     "control", "days", "destination", "dial", "done", "flag",
     "flare", "focus_off", "focus_on", "folio", "go", "grip",
+    "classic_voice", "classic_tool", "classic_disclosure",
     "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
     "classic_hide", "classic_frame", "classic_title", "classic_zone",
     "classic_paper", "classic_button", "classic_seal", "classic_fold",
@@ -300,7 +301,7 @@ do
     hub.searchBox:SetText("")
     QM.Hub:Show("people")
     assert(hub.diaryCard.text:GetText():find("|cFF8A5A2BNote|r", 1, true))
-    assert(not hub.diaryCard.note.classicAction and not hub.searchBox.field)
+    assert(not hub.diaryCard.note.classicAction and not hub.searchBox.field.path)
     assert(not hub.diaryCard.banner:IsShown() and not hub.trim:IsShown())
     QM:ApplySkin("astral")
     hub = QM.Hub.frame
@@ -312,6 +313,7 @@ hub:Hide()
 
 QM:InitializeDashboard()
 local view = QM.DashboardFrame
+assert(view.qmTrim.path:match("classic_frame$"))
 local function tab(id)
     QM:SelectDashboardTab(id)
     return view.content.pages[id]
@@ -612,9 +614,10 @@ do
     profile.tracker = {width = 560, height = 680, fontSize = 14, infoExpanded = true, sessionStats = true}
     profile.guide = {enabled = true}
     local guide = QM.Guide
+    local destination = "Meister Mathias Shaw"
     function guide:DisplayLines()
         return {
-            {kind = "stop", title = "Meister Mathias Shaw", right = "185 m", icon = "stop"},
+            {kind = "stop", title = destination, right = "185 m", icon = "stop"},
             {kind = "action", title = "Die Bruderschaft der Defias", level = 18},
             {kind = "next", title = "Kopf von Bazil Thredd"},
             {kind = "next", title = "Lesezeichen"},
@@ -633,6 +636,15 @@ do
     assert(height < 165 and block.heroSlice.path:match("Astral.*classic_paper$"))
     assert(block.rows[1].icon.path:match("classic_seal$") and block.heroSlice.shown)
     assert(block.actions.buttons[1].art.path:match("classic_button$"))
+    assert(block.actions.buttons[2].art.path:match("classic_tool$"))
+    assert(block.actions.buttons[1]:GetHeight() <= 26)
+    local probe = block.measure
+    destination = string.rep("Aufseher Thelwater ", 5)
+    guide:RenderInTracker(parent, 0)
+    assert(block.actions.frame.points.TOP and not block.actions.frame.points.RIGHT)
+    destination = "Aufseher Thelwater"
+    guide:RenderInTracker(parent, 0)
+    assert(probe == block.measure and block.actions.frame.points.RIGHT)
     assert(block.chevron.box:IsShown() and not block.chevron.b:IsShown())
     profile.tracker.windowStyle = "minimal"
     guide:RenderInTracker(parent, 0)
@@ -679,6 +691,14 @@ do
     QM:UpdateTrackerLayout(560)
     assert(f.header.sortBtn:IsShown() and not inMenu(QM.L.RAIL_VIEW))
     assert(info.docked and not info.detailsVisible and info.barFill:GetHeight() == 4)
+    assert(info.xpTrough:IsShown() and info.xpTrough.path:match("xp_trough$"))
+    assert(info.barTicks[9]:IsShown())
+    profile.tracker.windowStyle = "minimal"
+    QM:UpdateInfoBar()
+    assert(not info.xpTrough:IsShown() and not info.barTicks[9]:IsShown())
+    profile.tracker.windowStyle = nil
+    QM:UpdateInfoBar()
+    assert(info.xpTrough:IsShown() and info.barTicks[9]:IsShown())
     assert(scroll.points.TOPLEFT[1] == f.body and scroll.points.BOTTOMRIGHT[1] == info)
     assert(info.chips[1].hit:IsShown() and not info.chips[2])
     info.toggle.scripts.OnClick()
@@ -690,6 +710,7 @@ do
     xp = nil
     QM:UpdateInfoBar()
     assert(not info.barFill:IsShown() and info.toggle:IsShown())
+    assert(not info.xpTrough:IsShown() and not info.barTicks[9]:IsShown())
     info.toggle.scripts.OnClick()
     assert(not info.detailsVisible and profile.tracker.infoExpanded)
     profile.tracker.sessionStats = false
@@ -721,7 +742,10 @@ do
     assert(f.frameArt.shown and f.frameArt.path:match("classic_frame$"))
     assert(f.surface.path:match("classic_hide$") and f.header.bandArt.path:match("classic_title$"))
     assert(rows[1].levelText:GetText() == "[14]" and not rows[1].kindDisc:IsShown())
-    assert(rows[2].collapseBtn.chevron.b:IsShown() and not rows[1].collapseBtn.chevron.b:IsShown())
+    assert(card.rule:IsShown() and rows[2].collapseBtn.chevron.arrow:IsShown())
+    assert(rows[2].collapseBtn.chevron.collapsed and not rows[1].collapseBtn.chevron.collapsed)
+    assert(rows[1].status:GetWidth() == rows[2].status:GetWidth())
+    assert(rows[2].count:GetText() == "2/15")
     profile.tracker.showBorder = false
     QM:UpdateTracker()
     assert(not f.frameArt.shown)
@@ -737,6 +761,8 @@ do
     assert(block.heroSlice.shown and card.surface.path == QM.UI.Art("quest_panel"))
     assert(not block.chevron.box:IsShown() and block.chevron.b:IsShown())
     assert(not f.frameArt.shown and rows[1].levelText:GetText() == "14")
+    assert(not card.rule:IsShown() and not rows[1].collapseBtn.chevron.arrow:IsShown())
+    assert(rows[2].collapseBtn.chevron.b:IsShown())
     assert(block.actions.buttons[1].art.path == QM.UI.Icon("pill"))
 end
 do
@@ -750,6 +776,17 @@ do
     assert(settings.titleBand.path:match("classic_title$"))
     QM:ApplySkin("modern")
     QM:RebuildSettingsWindow()
-    assert(not QM.OptionsUI.Frame().titleBand)
+    assert(not QM.OptionsUI.Frame().titleBand and not view.qmTrim.path)
+    loadModule("Modules/TrackerExtras")
+    local voice = QM.TrackerExtras.VoiceButton(CreateFrame("Frame"))
+    function QM:VoiceOverPlaying() return false end
+    QM.TrackerExtras.PaintVoiceButton(voice, 42)
+    assert(voice.icon.path == QM.UI.Icon("play"))
+    QM:ApplySkin("astral")
+    QM.TrackerExtras.PaintVoiceButton(voice, 42)
+    assert(voice.icon.path:match("classic_voice$"))
+    function QM:VoiceOverPlaying() return true end
+    QM.TrackerExtras.PaintVoiceButton(voice, 42)
+    assert(voice.icon.path == QM.UI.Icon("stop"))
 end
 print("UI regression checks passed")

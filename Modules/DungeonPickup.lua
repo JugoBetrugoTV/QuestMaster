@@ -151,6 +151,7 @@ function P:MakeCard()
         frame:StopMovingOrSizing()
         if QM.NotUserPlaced then QM.NotUserPlaced(frame) end
     end)
+    QM.UI.WindowTrim(f, 10)
     if f.SetBackdrop then
         f:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1})
         f:SetBackdropColor(0.05, 0.05, 0.07, 0.94)

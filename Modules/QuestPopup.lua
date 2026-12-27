@@ -65,6 +65,7 @@ local function Build()
         frame.surface:SetColor(r, g, b, 0.95)
         frame.outline = UI.NineSlice(frame, UI.Icon("border"), 8, nil, nil, "BORDER", 0)
         frame.outline:SetColor(0.35, 0.85, 0.45, 0.6)
+        QM.UI.WindowTrim(frame, 10)
         UI.Horizon(frame, HEIGHT - 8, 0.36)
     end
 
@@ -90,7 +91,7 @@ local function Build()
     frame.hint:SetPoint("TOPLEFT", frame.title, "BOTTOMLEFT", 0, -3)
     frame.hint:SetPoint("RIGHT", frame, "RIGHT", -8, 0)
     frame.hint:SetJustifyH("LEFT")
-    frame.hint:SetTextColor(0.8, 0.82, 0.86)
+    frame.hint:SetTextColor(QM:SkinColor("textGray"))
     frame.hint:SetText(_G.QUEST_WATCH_POPUP_CLICK_TO_COMPLETE or L["POPUP_COMPLETE"])
 
     frame:SetScript("OnClick", function(self)

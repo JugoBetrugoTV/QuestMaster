@@ -333,6 +333,7 @@ function P:MakePanel()
     local f = CreateFrame("Frame", "QuestMasterPlacesPanel", _G.WorldMapFrame, _G.BackdropTemplateMixin and "BackdropTemplate" or nil)
     f:SetSize(self.PANEL_W, 420)
     f:SetFrameStrata("HIGH")
+    QM.UI.WindowTrim(f, 10)
     if f.SetBackdrop then
         f:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1})
         f:SetBackdropColor(0.07, 0.06, 0.05, 0.94)
@@ -432,6 +433,7 @@ function P:Style(f)
         art.middle:SetPoint("BOTTOMRIGHT", art.bottom, "TOPRIGHT")
         self.art = art
     end
+    f.qmTrim:SetShown(not scroll)
     if art then for _, part in pairs(art) do part:SetShown(scroll) end end
     if f.SetBackdropColor then
         f:SetBackdropColor(0.07, 0.06, 0.05, scroll and 0 or 0.94)

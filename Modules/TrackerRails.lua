@@ -285,6 +285,7 @@ local function MakeRail(parent, side)
     rail:SetSize(MIN_W, 40)
     rail:SetClampedToScreen(true)
     if UI() and UI().NineSlice and UI().Icon and UI().Icon("card") then
+        UI().WindowTrim(rail, 9)
         rail.card = UI().NineSlice(rail, UI().Icon("card"), 10, nil, nil, "BACKGROUND", 0)
         if UI().Icon("border") then
             rail.outline = UI().NineSlice(rail, UI().Icon("border"), 10, nil, nil, "BORDER", 0)
@@ -350,6 +351,7 @@ end
 
 local function Paint(rail)
     local r, g, b = Surface()
+    if rail.qmTrim then rail.qmTrim:SetShown(not Minimal()) end
     local alpha = Minimal() and 0 or math.max(0.55, math.min(1, tonumber(Settings().alpha) or 0.9))
     if rail.card then
         if rail.card.SetColor then rail.card:SetColor(r, g, b, alpha)

@@ -700,7 +700,7 @@ function Journal:Build()
     f.session.resetSession:SetPoint("LEFT", f.session.resetXP, "RIGHT", 8, 0)
     f.session:Hide()
 
-    f.search = QM.UI.InputBox(f, true)
+    f.search = QM.UI.InputBox(f)
     f.search:SetSize(LIST_WIDTH - 20, 20)
     f.search:SetPoint("TOPLEFT", 22, -72)
     f.search:SetAutoFocus(false)

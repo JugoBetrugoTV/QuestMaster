@@ -111,6 +111,7 @@ local function Build()
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("HIGH")
     if QM.GetBackdrop then frame:SetBackdrop(QM:GetBackdrop("panel")) end
+    QM.UI.WindowTrim(frame)
     frame:SetBackdropColor(COLORS.bgDark[1], COLORS.bgDark[2], COLORS.bgDark[3], 0.98)
     frame:SetBackdropBorderColor(COLORS.border[1], COLORS.border[2], COLORS.border[3], 1)
     frame:SetMovable(true)

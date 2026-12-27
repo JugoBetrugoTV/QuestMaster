@@ -1791,6 +1791,7 @@ local function CreateGuideFrame()
     -- Header
     f.title = f:CreateFontString(nil, "OVERLAY")
     f.title:SetFont(QM:GetFont(), 13, "")
+    QM.UI.WindowTrim(f, 11)
     QM.UI.Horizon(f, 26, 0.42)
     f.title:SetPoint("TOPLEFT", 12, -10)
     f.title:SetTextColor(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3])
@@ -2376,11 +2377,12 @@ local function LineStyle(line, size)
     local kind = line.kind
     if kind == "stop" or kind == "zone" then
         s.indent, s.size = 8, size
-        if QM.UI.IsAstral() then s.indent, s.size = 10, size + 2 end
+        if QM.UI.IsAstral() then s.indent, s.size = 14, size + 2 end
         if kind == "zone" then s.r, s.g, s.b = DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3]
         else s.r, s.g, s.b = 0.97, 0.97, 0.99 end
         s.accent = true
     elseif kind == "action" then
+        if QM.UI.IsAstral() then s.indent = 20 end
         if line.done then s.r, s.g, s.b = 0.5, 0.7, 0.54 end
     elseif kind == "next" or kind == "away" then
         if QM.UI.IsAstral() then
@@ -2416,7 +2418,7 @@ local function DrawRow(row, line, style, used, rowHeight, font, size, inset, pap
     -- rows, the text-only mode and the other skins on their normal palette.
     local flags = paper and "" or TextFlags()
     if paper then
-        style.indent = style.accent and 12 or 16
+        style.indent = style.accent and 15 or 20
         style.r, style.g, style.b = 0.21, 0.12, 0.05
         if line.done then style.r, style.g, style.b = 0.12, 0.30, 0.12 end
     end
@@ -2819,11 +2821,29 @@ function Guide:RenderInTracker(parent, yOffset)
     local preview = block.preview
     preview:Hide()
     local inset, actionsPlaced
-    local function BeginStop()
+    local function BeginStop(line)
         if inBlock then
             if not block.actions then block.actions = Stage.MakeActionRow(block, nil) end
             block.actions.alwaysBack = not astral
-            inset = Stage.RefreshActionRow(block.actions, size, astral and width or nil)
+            -- Allow the destination to claim its actual width before
+            -- deciding whether the navigation actions fit beside it.
+            local required
+            if astral then
+                if not block.measure then
+                    block.measure = block:CreateFontString(nil, "OVERLAY")
+                    block.measure:Hide()
+                end
+                local probe = block.measure
+                probe:SetFont(paper and QM:GetHeaderFont() or font, size + 2, paper and "" or TextFlags())
+                probe:SetText(LineText(line))
+                required = math.ceil(probe:GetStringWidth() or 0) + size + 44
+                if line.right and line.right ~= "" then
+                    probe:SetFont(font, small, paper and "" or TextFlags())
+                    probe:SetText(line.right)
+                    required = required + math.ceil(probe:GetStringWidth() or 0) + 12
+                end
+            end
+            inset = Stage.RefreshActionRow(block.actions, size, astral and width or nil, required)
         end
         if astral then used = used + (paper and 9 or 6) end
         heroTop = used
@@ -2837,7 +2857,7 @@ function Guide:RenderInTracker(parent, yOffset)
             frame:ClearAllPoints()
             if inset then
                 used = math.max(used, heroTop + height)
-                frame:SetPoint("RIGHT", block, "TOPRIGHT", -10, -(heroTop + used) / 2)
+                frame:SetPoint("RIGHT", block, "TOPRIGHT", -14, -(heroTop + used) / 2)
             else
                 used = used + (paper and 7 or 4)
                 frame:SetPoint("TOP", block, "TOP", 0, -used)
@@ -2873,10 +2893,10 @@ function Guide:RenderInTracker(parent, yOffset)
         preview:SetPoint("TOPLEFT", block, "TOPLEFT", 3, -used - 4)
         preview:SetSize(width - 6, rowHeight)
         preview.label:SetFont(font, small, TextFlags())
-        preview.label:SetTextColor(1, 0.86, 0.56)
+        preview.label:SetTextColor(0.89, 0.82, 0.68)
         preview.label:SetAlpha(0.8)
         local title = nextLine.title or nextLine.text or ""
-        preview.label:SetText(L["DESIGN_SECTION_THEN"] .. (preview.open and "" or "   " .. title))
+        preview.label:SetText("|cFFD7AA64" .. L["DESIGN_SECTION_THEN"] .. "|r" .. (preview.open and "" or "   " .. title))
         QM.Tracker.SetChevron(preview.chevron, not preview.open, 6)
         preview:Show()
         used = used + rowHeight + 4
@@ -2907,7 +2927,7 @@ function Guide:RenderInTracker(parent, yOffset)
             used = used + labelSize + 4
             divided = true
         end
-        if (line.kind == "stop" or line.kind == "zone") and not heroTop then BeginStop() end
+        if (line.kind == "stop" or line.kind == "zone") and not heroTop then BeginStop(line) end
         local onSheet = paper and heroTop and current and not actionsPlaced
         DrawRow(block:GetRow(i), line, LineStyle(line, size), used, rowHeight, font, size, current and inset, onSheet)
         if preview.reveal and previewAt and i >= previewAt and line.kind ~= "party" then

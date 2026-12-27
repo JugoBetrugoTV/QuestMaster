@@ -940,6 +940,14 @@ local function PillButton(parent, primary, onClick)
     b.text:SetPoint("CENTER")
     local function Paint(hover)
         local r, g, bl = Gold()
+        if b.pill and QM.UI.IsAstral() then
+            b.pill:SetTexture(Icon((primary or b.selected) and "classic_button" or "classic_tool"))
+            local light = hover and 1 or 0.87
+            b.pill:SetColor(light, light, light, 1)
+            b.text:SetTextColor(1, hover and 0.95 or 0.85, 0.49)
+            return
+        end
+        if b.pill then b.pill:SetTexture(Icon("pill")) end
         if primary then
             if b.pill then b.pill:SetColor(r, g, bl, hover and 1 or 0.9) end
             b.text:SetTextColor(0.08, 0.07, 0.04)
@@ -1055,6 +1063,7 @@ function Tour:Build()
     f.wash:SetPoint("TOPLEFT", 2, -2)
     f.wash:SetPoint("TOPRIGHT", -2, -2)
     f.wash:SetHeight(HEADER)
+    QM.UI.WindowTrim(f, 14)
     QM.UI.Horizon(f, HEADER - 4, 0.42)
 
     -- The progress line along the top edge
@@ -1582,6 +1591,7 @@ function Tour:BuildContents(f)
     panel:SetFrameLevel(f:GetFrameLevel() + 40)
     if panel.EnableMouse then panel:EnableMouse(true) end
     if UI() and UI().NineSlice then
+        QM.UI.WindowTrim(panel, 10)
         panel.surface = UI().NineSlice(panel, Icon("card"), 8, nil, nil, "BACKGROUND", 0)
         local r, g, b = 0.035, 0.038, 0.048
         if QM.SkinColor then r, g, b = QM:SkinColor("bgDarkest") end
@@ -2219,6 +2229,7 @@ function Tips:Build()
     f:EnableMouse(true)
 
     if UI() and UI().NineSlice then
+        QM.UI.WindowTrim(f, 10)
         f.surface = UI().NineSlice(f, Icon("card"), 8, nil, nil, "BACKGROUND", 0)
         local r, g, b = 0.035, 0.038, 0.048
         if QM.SkinColor then r, g, b = QM:SkinColor("bgDarkest") end

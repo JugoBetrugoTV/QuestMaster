@@ -107,9 +107,11 @@ The addon automatically detects your game client language and displays in your l
 
 ## Astral skin
 
-Astral is the default for profiles without a saved skin. It adds a compass rose,
-a mountain skyline and faceted quest cards. Existing skin and illustrated
-design choices still work.
+Astral (Classic / Forever) uses dark leather, brass edges and parchment.
+The tracker marks the current destination on a separate sheet. Gold arrows
+expand quests, square controls fold zones, and the speaker plays a quest's
+voice-over when available. The XP bar has ten divisions and turns blue while
+rested. The compass and quest markers use the same brass and enamel artwork.
 
 To switch, open `/qm` → **Appearance**, select the first design (the base skin)
 and choose **Astral** or **Modern** in the skin list. The arrow's Classic style

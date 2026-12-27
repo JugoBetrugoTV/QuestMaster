@@ -477,7 +477,7 @@ function Hub:Build()
     end)
 
     -- Tools above the content (search box, faction pick, back), shown per page
-    f.searchBox = QM.UI.InputBox(f.page, true)
+    f.searchBox = QM.UI.InputBox(f.page)
     f.searchBox:SetSize(220, 20)
     f.searchBox:SetPoint("TOPRIGHT", -6, -4)
     f.searchBox:SetAutoFocus(false)
@@ -1622,7 +1622,7 @@ end
 local function MakeCodexNote(parent)
     local c = CreateFrame("Frame", nil, parent)
     c:SetHeight(24)
-    c.box = QM.UI.InputBox(c, true)
+    c.box = QM.UI.InputBox(c)
     c.box:SetPoint("TOPLEFT", 0, 0)
     c.box:SetPoint("TOPRIGHT", 0, 0)
     c.box:SetHeight(22)

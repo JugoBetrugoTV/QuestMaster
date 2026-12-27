@@ -31,34 +31,45 @@ def ticks(radius, count, major, minor):
 rose = """
 <path d="M64 1L75 51 126 64 75 77 64 127 53 77 2 64 53 51Z" fill="#ffda88"/>
 <path d="M64 1V64L53 51ZM126 64H64L75 51ZM64 127V64L75 77ZM2 64H64L53 77Z" fill="#fff9db"/>
-<path d="M64 41L86 64 64 87 42 64Z" fill="#072731"/>
-<path d="M64 50L77 64 64 78 51 64Z" fill="#7af6e8"/>
+<path d="M64 41L86 64 64 87 42 64Z" fill="#361c11"/>
+<path d="M64 50L77 64 64 78 51 64Z" fill="#df4224"/>
 """
 draw("logo", 128, 128, """
-<circle cx="64" cy="64" r="52" fill="#06212c" stroke="#09202c" stroke-width="6"/>
-<circle cx="64" cy="64" r="50" fill="none" stroke="#62d8d1" stroke-width="4"/>
-<circle cx="64" cy="64" r="39" fill="none" stroke="#397682" stroke-width="2"/>
+<circle cx="64" cy="64" r="52" fill="#301e14" stroke="#140c07" stroke-width="6"/>
+<circle cx="64" cy="64" r="50" fill="none" stroke="#d8a45c" stroke-width="4"/>
+<circle cx="64" cy="64" r="39" fill="none" stroke="#946836" stroke-width="2"/>
 <g stroke="#ebcc91">""" + ticks(47, 32, 10, 4) + """</g>
-<path d="M24 24L64 42 104 24 86 64 104 104 64 86 24 104 42 64Z" fill="#45a7a9"/>
+<path d="M24 24L64 42 104 24 86 64 104 104 64 86 24 104 42 64Z" fill="#ac4a29"/>
 """ + rose)
 draw("star", 64, 64, '<path fill="white" d="M32 0L40 23 64 32 40 41 32 64 24 41 0 32 24 23Z"/>')
 draw("dial", 128, 128, """
-<circle cx="64" cy="64" r="60" stroke="#03111a" stroke-width="5" fill="#041622" fill-opacity=".85"/>
-<circle cx="64" cy="64" r="59" stroke="#77d7d2" stroke-width="2" fill="none"/>
-<circle cx="64" cy="64" r="44" stroke="#487487" stroke-width="2" fill="#0c2537"/>
-<g stroke="#ffe0a2">""" + ticks(56, 32, 9, 4) + '</g>')
+<defs><linearGradient id="brass" x2="0" y2="1">
+ <stop stop-color="#ffe4a3"/><stop offset=".48" stop-color="#96612c"/>
+ <stop offset=".74" stop-color="#51351c"/><stop offset="1" stop-color="#dda956"/>
+</linearGradient></defs>
+<circle cx="64" cy="64" r="61" stroke="#1b110d" stroke-width="5" fill="#1e1713"/>
+<circle cx="64" cy="64" r="58" stroke="url(#brass)" stroke-width="6" fill="none"/>
+<circle cx="64" cy="64" r="42" stroke="#815934" stroke-width="2" fill="#251e1a"/>
+<g stroke="#ffe0a2">""" + ticks(53, 32, 9, 4) + """</g>
+<path d="M25 25L64 49 103 25 79 64 103 103 64 79 25 103 49 64Z" fill="#61422b"/>
+<path d="M64 16L74 54 112 64 74 74 64 112 54 74 16 64 54 54Z" fill="#926637"/>""")
+draw("classic_disclosure", 32, 32, """
+<path d="M8 3L26 16 8 29Z" fill="white" stroke="#38230d" stroke-width="1.5"/>""")
+draw("classic_voice", 64, 64, """
+<path d="M6 22H17L32 10V54L17 42H6Z" fill="white"/>
+<path d="M41 23Q50 32 41 41M49 14Q66 32 49 50" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>""")
 draw("navarrow", 128, 128, """
-<path fill="white" stroke="#121212" stroke-width="5" stroke-linejoin="round" d="M64 5L109 103 64 79 19 103Z"/>
-<path fill="#aaa" d="M64 11V77L104 97Z"/>
+<path fill="white" stroke="#121212" stroke-width="5" stroke-linejoin="round" d="M64 3L104 106 64 79 24 106Z"/>
+<path fill="#aaa" d="M64 11V77L99 99Z"/>
 <path fill="#202020" d="M64 33L80 74 64 65 48 74Z"/>
 <path fill="white" d="M64 46L69 63 64 59 59 63Z M64 89L73 100 64 110 55 100Z"/>""")
 draw("marker_pin", 64, 64, """
 <path fill="white" stroke="#151515" stroke-width="2" fill-rule="evenodd"
- d="M32 1L53 11 57 31 43 46 32 63 21 46 7 31 11 11Z M32 9A17 17 0 1 0 32 43A17 17 0 1 0 32 9Z"/>
+ d="M32 1L56 8V28Q56 45 32 63Q8 45 8 28V8Z M32 9A17 17 0 1 0 32 43A17 17 0 1 0 32 9Z"/>
 <path fill="#999" d="M32 59V46L43 43Z M12 13L32 3 19 13Z"/>""")
 draw("marker_ground", 128, 64, """
 <g fill="none" stroke="white"><ellipse cx="64" cy="32" rx="56" ry="25" stroke-width="3"/>
-<ellipse cx="64" cy="32" rx="46" ry="20" stroke-opacity=".7" stroke-width="2"/></g>
+<ellipse cx="64" cy="32" rx="46" ry="20" stroke-dasharray="14 5" stroke-opacity=".8" stroke-width="2"/></g>
 <path fill="white" d="M64 0L72 8 64 17 56 8Z M64 64L72 56 64 47 56 56Z M0 32L8 27 22 32 8 37Z M128 32L120 27 106 32 120 37Z"/>""")
 # Straight edges cross the slice boundaries at 16 and 48.
 shape = "M11 1H53L63 11V53L53 63H11L1 53V11Z"
@@ -68,9 +79,9 @@ draw("border", 64, 64, f'<path stroke="white" stroke-width="2" fill="none" d="{s
 sky = """
 <defs>
 <linearGradient id="sky" x2="0" y2="1">
- <stop stop-color="#0b1c34"/><stop offset=".68" stop-color="#176677"/><stop offset="1" stop-color="#59aa9a"/>
+ <stop stop-color="#281820"/><stop offset=".68" stop-color="#863922"/><stop offset="1" stop-color="#e7a34e"/>
 </linearGradient>
-<radialGradient id="mist"><stop stop-color="#a8fff0" stop-opacity=".54"/><stop offset="1" stop-color="#87ffe4" stop-opacity="0"/></radialGradient>
+<radialGradient id="mist"><stop stop-color="#ffd68c" stop-opacity=".54"/><stop offset="1" stop-color="#ffbe69" stop-opacity="0"/></radialGradient>
 </defs>
 <rect width="1024" height="128" fill="url(#sky)"/>
 <ellipse cx="716" cy="83" rx="280" ry="97" fill="url(#mist)"/>
@@ -80,10 +91,10 @@ rng = Random(31)
 for _ in range(135):
     sky += f'<circle cx="{rng.randrange(1024)}" cy="{rng.randrange(80)}" r="{rng.choice([0.6,1,1.5])}" fill="#f3faff" opacity="{rng.uniform(.24,.93):.2f}"/>'
 for points in [[(52, 38), (133, 16), (198, 51), (252, 27)], [(436, 54), (480, 20), (532, 35), (603, 12)], [(798, 17), (848, 43), (916, 13)]]:
-    sky += '<polyline fill="none" stroke="#bbfaff" stroke-opacity=".44" points="' + ' '.join(f'{x},{y}' for x, y in points) + '"/>'
+    sky += '<polyline fill="none" stroke="#ffdd9b" stroke-opacity=".44" points="' + ' '.join(f'{x},{y}' for x, y in points) + '"/>'
     for x, y in points:
         sky += f'<path fill="#ffefc2" d="M{x} {y-6}l2 5 5 1-5 1-2 5-2-5-5-1 5-1Z"/>'
-for layer, color in enumerate(["#347786", "#1a5062", "#103346", "#081e2e"]):
+for layer, color in enumerate(["#9d603d", "#693a27", "#3c2219", "#241713"]):
     points = []
     for x in range(0, 1025, 64):
         y = 52 + layer*19 + rng.randrange(-18, 19)
@@ -91,13 +102,14 @@ for layer, color in enumerate(["#347786", "#1a5062", "#103346", "#081e2e"]):
     sky += f'<polygon fill="{color}" points="0,128 ' + ' '.join(f'{x},{y}' for x, y in points) + ' 1024,128"/>'
 for x in range(0, 1024, 6):
     h = rng.randint(8, 29)
-    sky += f'<path fill="#051923" d="M{x} {128-h}l7 {h}h-14Z"/>'
+    sky += f'<path fill="#100c0b" d="M{x} {128-h}l7 {h}h-14Z"/>'
 draw("horizon", 1024, 128, sky)
 
 # Map badges sit behind the original objective glyph. The centre stays open.
 draw("medal_ring", 64, 64, """
 <circle cx="32" cy="32" r="27" stroke="#111" stroke-width="8" fill="none"/>
-<circle cx="32" cy="32" r="27" stroke="white" stroke-width="5" fill="none"/>""")
+<circle cx="32" cy="32" r="27" stroke="white" stroke-width="4" fill="none"/>
+<path d="M32 0L37 5 32 10 27 5Z M32 54L37 59 32 64 27 59Z" fill="#ffe2a1" stroke="#452610"/>""")
 draw("medal_crest", 64, 64, """
 <path fill="white" fill-rule="evenodd" stroke="#111" stroke-width="2"
  d="M32 1L41 6 54 10 58 23 63 32 58 41 54 54 41 58 32 63 23 58 10 54 6 41 1 32 6 23 10 10 23 6Z
@@ -107,11 +119,11 @@ draw("medal_crest", 64, 64, """
 preview = f"""
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="128">
 {sky}
-<rect width="1024" height="128" fill="#041220" opacity=".42"/>
+<rect width="1024" height="128" fill="#200f08" opacity=".42"/>
 <g transform="translate(22 9) scale(.86)">{art['logo']}</g>
-<g fill="#e1fff9" font-family="DejaVu Sans">
+<g fill="#ffebb9" font-family="DejaVu Serif">
  <text x="155" y="65" font-size="40" font-weight="bold">QuestMaster</text>
- <text x="158" y="97" font-size="17" letter-spacing="6" fill="#ffe4a3">ASTRAL</text>
+ <text x="158" y="97" font-size="17" letter-spacing="6" fill="#ffe4a3">CLASSIC  /  FOREVER</text>
 </g>
 <g transform="translate(815 12) scale(.80)">{art['dial']}{art['navarrow']}</g>
 <g transform="translate(923 82) scale(.64)">{art['marker_ground']}</g>
@@ -126,36 +138,36 @@ def gradient(top, bottom):
     </linearGradient></defs>'''
 
 
-draw("window_bg", 128, 128, gradient("#0d283d", "#06121f") + """
+draw("window_bg", 128, 128, gradient("#30251b", "#14100e") + """
 <rect x="1" y="1" width="126" height="126" rx="9" fill="url(#t)"/>""")
 draw("window_frame", 128, 128, """
-<g fill="none" stroke="#77e6de">
+<g fill="none" stroke="#cca563">
 <rect x="2" y="2" width="124" height="124" rx="8" opacity=".48"/>
 <path stroke-width="2" d="M3 25V10Q3 3 10 3H25M103 3H118Q125 3 125 10V25
  M3 103V118Q3 125 10 125H25M103 125H118Q125 125 125 118V103"/>
 </g><path fill="#ffe5aa" d="M6 6h7l-7 7zM122 6h-7l7 7zM6 122h7l-7-7zM122 122h-7l7-7z"/>""")
-draw("section_band", 128, 32, gradient("#19445b", "#10293d") + """
+draw("section_band", 128, 32, gradient("#583924", "#322219") + """
 <rect x="1" y="1" width="126" height="30" rx="6" fill="url(#t)"/>
-<path d="M5 2H123M5 30H123" stroke="#79dfed" opacity=".36"/>
-<path d="M3 8V24M125 8V24" stroke="#8ef9ed" stroke-width="3"/>""")
-draw("quest_panel", 64, 64, gradient("#123249", "#0c2234") + """
-<rect x="1" y="1" width="62" height="62" rx="11" fill="url(#t)" stroke="#2d5366" stroke-width="2"/>
-<path d="M11 2H53" stroke="#baf5ff" opacity=".16"/>""")
-draw("destination", 128, 64, gradient("#195163", "#103048") + """
-<rect x="1" y="1" width="126" height="62" rx="7" stroke="#448391" fill="url(#t)"/>
-<path d="M3 11V53" stroke="#8fffea" stroke-width="3"/>
-<path d="M10 2H118" stroke="#bafaff" opacity=".46"/>""")
-draw("pill", 64, 32, gradient("#ffffff", "#b8d5e0") + """
+<path d="M5 2H123M5 30H123" stroke="#dfb16c" opacity=".36"/>
+<path d="M3 8V24M125 8V24" stroke="#f3c777" stroke-width="3"/>""")
+draw("quest_panel", 64, 64, gradient("#3b2a1e", "#201b16") + """
+<rect x="1" y="1" width="62" height="62" rx="11" fill="url(#t)" stroke="#805331" stroke-width="2"/>
+<path d="M11 2H53" stroke="#ffdeb2" opacity=".16"/>""")
+draw("destination", 128, 64, gradient("#432c1d", "#1c1613") + """
+<rect x="1" y="1" width="126" height="62" rx="7" stroke="#947141" fill="url(#t)"/>
+<path d="M3 11V53" stroke="#efc882" stroke-width="3"/>
+<path d="M10 2H118" stroke="#ffdf9a" opacity=".46"/>""")
+draw("pill", 64, 32, gradient("#ffffff", "#d7c6ad") + """
 <rect x="1" y="1" width="62" height="30" rx="10" stroke="white" fill="url(#t)" stroke-width="2"/>""")
-draw("xp_trough", 256, 32, gradient("#071524", "#122f41") + """
-<rect x="1" y="1" width="254" height="30" rx="8" fill="url(#t)" stroke="#498293" stroke-width="2"/>
-<path stroke="#030d17" stroke-width="3" d="M7 6H249"/>""")
+draw("xp_trough", 256, 32, gradient("#160f09", "#36261d") + """
+<rect x="1" y="1" width="254" height="30" rx="8" fill="url(#t)" stroke="#906332" stroke-width="2"/>
+<path stroke="#120c08" stroke-width="3" d="M7 6H249"/>""")
 draw("xp_fill", 64, 32, gradient("#ffffff", "#b8c5d6") + """
 <path fill="url(#t)" d="M0 0H64V32H0Z"/>
 <path fill="white" opacity=".28" d="M0 0H64V6H0ZM0 32L32 0H48L16 32Z"/>""")
 draw("flare", 256, 32, """
-<defs><radialGradient id="light"><stop stop-color="#f6fffe"/><stop offset=".23" stop-color="#83ffe8" stop-opacity=".88"/>
-<stop offset="1" stop-color="#33bedb" stop-opacity="0"/></radialGradient></defs>
+<defs><radialGradient id="light"><stop stop-color="#fffadd"/><stop offset=".23" stop-color="#ffdd87" stop-opacity=".88"/>
+<stop offset="1" stop-color="#ff9f3c" stop-opacity="0"/></radialGradient></defs>
 <ellipse cx="128" cy="16" rx="128" ry="16" fill="url(#light)"/>
 <path fill="white" d="M14 16L121 15 128 7 135 15 242 16 135 17 128 25 121 17Z"/>""")
 draw("level_ring", 64, 64, """
@@ -194,15 +206,15 @@ for name, path in icons.items():
     draw(name, 64, 64, f'<path transform="scale(2.66667)" d="{path}" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
 
 # Window furniture shared by the settings and diary pages.
-draw("folio", 128, 128, gradient("#123249", "#091c2e") + """
-<rect x="1" y="1" width="126" height="126" rx="14" fill="url(#t)" stroke="#346077" stroke-width="2"/>
-<path d="M14 3H114" stroke="#90e3e3" opacity=".38"/>
-<path d="M2 32V16Q2 2 16 2H31" stroke="#89cfd9" stroke-width="2" fill="none"/>""")
-draw("selection", 128, 64, gradient("#27516a", "#143449") + """
-<rect x="1" y="1" width="126" height="62" rx="10" stroke="#548ba0" fill="url(#t)" stroke-width="2"/>
-<path fill="#8df5ec" d="M5 8L10 32 5 56 1 32Z"/>
+draw("folio", 128, 128, gradient("#3b2a1e", "#191410") + """
+<rect x="1" y="1" width="126" height="126" rx="14" fill="url(#t)" stroke="#88613a" stroke-width="2"/>
+<path d="M14 3H114" stroke="#e7c282" opacity=".38"/>
+<path d="M2 32V16Q2 2 16 2H31" stroke="#e0b267" stroke-width="2" fill="none"/>""")
+draw("selection", 128, 64, gradient("#653a19", "#3a2515") + """
+<rect x="1" y="1" width="126" height="62" rx="10" stroke="#906731" fill="url(#t)" stroke-width="2"/>
+<path fill="#ffe0a2" d="M5 8L10 32 5 56 1 32Z"/>
 <path d="M106 3H119L125 9" fill="none" stroke="#ffe0a2" stroke-width="2"/>""")
-draw("control", 64, 64, gradient("#ffffff", "#9ebfd2") + """
+draw("control", 64, 64, gradient("#ffffff", "#d2bc9e") + """
 <rect x="1" y="1" width="62" height="62" rx="12" fill="url(#t)" stroke="white" stroke-width="2"/>
 <path d="M12 5H52" stroke="white" stroke-width="3"/>""")
 draw("switch_track", 64, 32, gradient("#b0d5df", "#ffffff") + """
@@ -210,14 +222,14 @@ draw("switch_track", 64, 32, gradient("#b0d5df", "#ffffff") + """
 draw("knob", 64, 32, gradient("#ffffff", "#acddf2") + """
 <rect x="1" y="1" width="62" height="30" rx="15" stroke="#ffffff" stroke-width="2" fill="url(#t)"/>""")
 draw("chapter_rule", 256, 16, """
-<path fill="#9adbdc" d="M0 7H111L118 8 111 9H0ZM256 7H145L138 8 145 9H256Z"/>
+<path fill="#bc8d4a" d="M0 7H111L118 8 111 9H0ZM256 7H145L138 8 145 9H256Z"/>
 <path fill="#ffdf94" d="M128 0L131 5 138 8 131 11 128 16 125 11 118 8 125 5Z"/>""")
-draw("starmap", 512, 128, gradient("#1b5066", "#0c2235") + """
-<g fill="none" stroke="#8ae5ed" opacity=".32">
+draw("starmap", 512, 128, gradient("#623424", "#261a13") + """
+<g fill="none" stroke="#c29156" opacity=".32">
 <circle cx="417" cy="68" r="52"/><circle cx="417" cy="68" r="73"/>
 <path d="M0 95L56 52 107 69 189 24 228 46 267 36 321 79 417 68 470 22 512 40M367 68H467M417 18V118"/>
 </g>
-<g fill="#beeef5" opacity=".7">""" + "".join(
+<g fill="#f6c96c" opacity=".7">""" + "".join(
     f'<circle cx="{(i*131)%512}" cy="{(i*i*7+11*i)%127}" r="{.6+i%4*.25}"/>' for i in range(65)
 ) + """</g><path fill="#ffe1a1" d="M417 34L421 64 451 68 421 72 417 102 413 72 383 68 413 64Z"/>""")
 for name, path in {
@@ -260,13 +272,13 @@ chart = {
     "door": "M4 21V10A8 8 0 0 1 20 10V21M10 21V11A2 2 0 0 1 14 11V21",
 }
 for name, path in chart.items():
-    ink = {"kill": "#ff9986", "use": "#abdfff", "explore": "#8fffea",
+    ink = {"kill": "#ff9986", "use": "#abdfff", "explore": "#efc882",
            "ask": "#ffeb91", "bang": "#ffe482"}.get(name, "#fff0ce")
     width = 4 if name == "bang" else 3.2 if name == "ask" else 2.45
     def glyph(scale, stroke, weight):
         return f'<path transform="translate(32 32) scale({scale}) translate(-12 -12)" d="{path}" fill="none" stroke="{stroke}" stroke-width="{weight}" stroke-linejoin="round" stroke-linecap="round"/>'
-    draw("medal_" + name, 64, 64, gradient("#174356", "#051121") +
-         '<circle cx="32" cy="32" r="23.5" fill="url(#t)" stroke="#030913" stroke-width="2"/>' +
+    draw("medal_" + name, 64, 64, gradient("#633322", "#1a100b") +
+         '<circle cx="32" cy="32" r="23.5" fill="url(#t)" stroke="#170d09" stroke-width="2"/>' +
          glyph(1.86, ink, width))
     flat = {"kill": "mark_axe", "collect": "mark_bag", "use": "mark_gear",
             "bang": "quest_bang", "ask": "quest_ask"}.get(name)
@@ -285,14 +297,14 @@ draw("quest_area", 256, 256, """
 <stop offset=".94" stop-color="white" stop-opacity=".14"/>
 <stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs>
 <circle cx="128" cy="128" r="128" fill="url(#a)"/>
-<circle cx="128" cy="128" r="108" fill="none" stroke="white" stroke-width="3" stroke-dasharray="12 7"/>""")
+<circle cx="128" cy="128" r="108" fill="none" stroke="white" stroke-width="3" stroke-dasharray="24 5 3 5"/>""")
 draw("marker_beam", 64, 256, """
 <defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/>
 <stop offset=".7" stop-color="white" stop-opacity=".5"/><stop offset="1" stop-color="white"/></linearGradient></defs>
 <path d="M2 0H62L36 256H28Z" fill="url(#b)" opacity=".23"/>
 <path d="M26 0H38L34 256H30Z" fill="url(#b)"/>
 <path d="M12 0L28 256M52 0L36 256" stroke="url(#b)" stroke-width="2"/>
-<path d="M32 170L40 185 32 200 24 185Z" fill="white" opacity=".8"/>""")
+<path d="M32 153L36 163 32 173 28 163Z M32 180L41 195 32 210 23 195Z" fill="white" opacity=".8"/>""")
 draw("marker_flare", 128, 128, """
 <defs><radialGradient id="a"><stop stop-color="white" stop-opacity=".65"/>
 <stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs>
@@ -300,17 +312,17 @@ draw("marker_flare", 128, 128, """
 <path d="M0 64L57 61 64 7 71 61 128 64 71 67 64 121 57 67Z" fill="white" opacity=".72"/>
 <circle cx="64" cy="64" r="34" stroke="white" fill="none" stroke-dasharray="22 5" opacity=".58"/>""")
 draw("bearing", 128, 128, """
-<path d="M21 25Q64 -12 107 25" stroke="#031828" stroke-width="9" fill="none"/>
-<path d="M21 25Q64 -12 107 25" stroke="#79f5e9" stroke-width="4" fill="none"/>
-<path d="M64 0L74 9 64 24 54 9Z" stroke="#0a1a29" stroke-width="2" fill="#ffdc8d"/>
-<path d="M58 120L64 113 70 120 64 127Z" fill="#95f6e8"/>""")
+<path d="M21 25Q64 -12 107 25" stroke="#211208" stroke-width="9" fill="none"/>
+<path d="M21 25Q64 -12 107 25" stroke="#ffda83" stroke-width="4" fill="none"/>
+<path d="M64 0L76 9 64 24 52 9Z" stroke="#422412" stroke-width="2" fill="#ffcb59"/>
+<path d="M58 120L64 113 70 120 64 127Z" fill="#c98339"/>""")
 draw("arrival", 128, 128, """
-<circle cx="64" cy="64" r="49" fill="#063337" stroke="#69fdd3" stroke-width="5"/>
-<path d="M32 65L55 87 95 39" stroke="#cbfff2" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>""")
+<circle cx="64" cy="64" r="49" fill="#23321a" stroke="#ddad5e" stroke-width="5"/>
+<path d="M32 65L55 87 95 39" stroke="#f8e9ae" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>""")
 draw("launcher", 128, 128, """
-<circle cx="64" cy="64" r="62" fill="#081e2f" stroke="#72e6dd" stroke-width="4"/>
-<circle cx="64" cy="64" r="41" fill="#0c4753" stroke="#e1ae61" stroke-width="3"/>
-<g stroke="#98eceb">""" + ticks(56, 16, 10, 5) + '</g>' + rose)
+<circle cx="64" cy="64" r="62" fill="#251612" stroke="#e4b769" stroke-width="4"/>
+<circle cx="64" cy="64" r="41" fill="#631f11" stroke="#e1ae61" stroke-width="3"/>
+<g stroke="#ffde8a">""" + ticks(56, 16, 10, 5) + '</g>' + rose)
 
 # Wide tracker banner. Keep the left half dark for long destination names.
 night = Random(31)

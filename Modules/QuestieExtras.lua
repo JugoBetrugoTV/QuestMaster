@@ -137,6 +137,7 @@ local function Build()
     frame:SetSize(420, 112)
     frame:SetPoint("CENTER", 0, 120)
     frame:SetFrameStrata("FULLSCREEN_DIALOG")
+    QM.UI.WindowTrim(frame, 10)
     frame:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8",
         edgeSize = 1, insets = {left = 1, right = 1, top = 1, bottom = 1}})
     frame:SetBackdropColor(bg[1], bg[2], bg[3], 0.98)

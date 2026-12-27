@@ -4,6 +4,16 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.13] - 2026-12-27 — Classic tracker and navigation
+
+- The tracker has a thinner metal frame, a quieter leather background and aligned quest levels. Difficulty colours remain on the levels. Gold arrows expand quests, and a speaker marks available voice-over.
+- The guide measures the destination name before placing the actions. Long names get a separate button row. The XP bar has a brass groove and ten divisions when space permits.
+- The dashboard, dialogue, route tools, alerts and onboarding now share the Classic palette. A brass compass, shield-shaped waypoint, enamel map badges and a matching minimap launcher complete the Astral skin. Existing Astral profiles update automatically.
+
+**Deutsch** — Der Tracker hat einen schmaleren Rahmen, ruhigere Farben und klar getrennte Questzeilen. Ein Lautsprecher zeigt verfügbare Sprachausgabe an. Bei langen Zielnamen rücken die Guide-Aktionen nach unten. Die EP-Leiste, der Kompass, die Kartenmarkierungen und weitere Fenster passen jetzt zum Classic- und Forever-Stil. Bestehende Astral-Profile erhalten das Design automatisch.
+
+---
+
 ## [3.31.0-beta.12] - 2026-12-27 — Classic settings and diary
 
 - Settings and the journal now share the tracker's leather, brass trim, red title bar and quest seal. Settings groups have brass fold controls, gold check marks, inset fields and gem sliders.

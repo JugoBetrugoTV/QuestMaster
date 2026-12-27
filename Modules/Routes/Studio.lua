@@ -108,6 +108,7 @@ local function Colour(font, c) if font and c then font:SetTextColor(c[1], c[2], 
 local function SmallButton(parent, width, label, onClick, tooltip, danger)
     local button = CreateFrame("Button", nil, parent, "BackdropTemplate")
     button:SetSize(width, 20)
+    button.plate = QM.UI.NineSlice(button, QM.UI.ArtRef(danger and "classic_button" or "classic_tool"), 7, nil, nil, "BACKGROUND", 2)
     button:SetBackdrop(QM:GetBackdrop("card"))
     button:SetBackdropColor(COLORS.bgLight[1], COLORS.bgLight[2], COLORS.bgLight[3], 1)
     button:SetBackdropBorderColor(COLORS.border[1], COLORS.border[2], COLORS.border[3], 1)
@@ -1174,6 +1175,7 @@ local function BuildFrame()
     frame:Hide()
     if UISpecialFrames then table.insert(UISpecialFrames, "QuestMasterRouteStudio") end
 
+    QM.UI.WindowTrim(frame, 12)
     QM.UI.Horizon(frame, 38, 0.45)
     frame.title = frame:CreateFontString(nil, "OVERLAY")
     frame.title:SetFont(QM:GetHeaderFont(), FONT_SIZES.large, "")
