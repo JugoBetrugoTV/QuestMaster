@@ -4,6 +4,24 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.32.0] - 2026-12-27 — Classic windows and alerts
+
+- Astral now brings brass and enamel badges to the guided tour, community window, journal navigation and route tools. Open `/qm tour` to see the illustrated chapters.
+- Dialogue portraits, rewards, quest notes, voice playback and item buttons share the same trim. The parchment and dark dialogue layouts are both available. Quest tooltips and nameplates use the map symbols where applicable.
+- Flight times, nearby quests, achievements, rare enemies and dungeon notices stack when they appear together. Drag a rare enemy or dungeon notice to keep its position until the UI reloads.
+- Short reflections mark new alerts and selected rewards. With animations off, the low-breath warning stays visible without pulsing. The selected skin and saved profiles are preserved.
+- If artwork is missing after installation, quit and restart WoW.
+
+**Deutsch**
+
+- Astral bringt Abzeichen aus Messing und Emaille in die Einführung, das Community-Fenster, die Tagebuchnavigation und die Routenwerkzeuge. Mit `/qm tour` öffnest du die illustrierten Kapitel.
+- Porträts, Belohnungen, Questnotizen, Sprachausgabe und Gegenstandsschaltflächen haben passende Beschläge. Für Dialoge bleiben Pergament und dunkle Ansicht verfügbar. Questtooltips und Namensplaketten greifen die Symbole der Karten auf.
+- Flugzeiten, Quests in der Nähe, Erfolge, seltene Gegner und Dungeonhinweise stehen bei mehreren Meldungen untereinander. Verschiebst du einen Hinweis für seltene Gegner oder Dungeons, bleibt er bis zum Neuladen der Oberfläche an seinem Platz.
+- Kurze Lichtreflexe markieren neue Meldungen und ausgewählte Belohnungen. Bei deaktivierten Animationen bleibt die Atemwarnung ohne Pulsieren sichtbar. Deine Skinwahl und gespeicherten Profile bleiben erhalten.
+- Falls nach dem Update Grafiken fehlen, beende WoW vollständig und starte es erneut.
+
+---
+
 ## [3.31.0] - 2026-12-27 — Classic maps and navigation
 
 - Astral brings the Classic tracker, settings, diary and navigation together with oak panels, brass trim and parchment. New profiles start with Astral. Existing profiles keep their selected skin. To switch, open `/qm` → Appearance and choose Astral in the base design.

@@ -88,12 +88,13 @@ function Here:Build()
     local UI = QM.UI
     local f = CreateFrame("Button", "QuestMasterWhileHere", UIParent, _G.BackdropTemplateMixin and "BackdropTemplate" or nil)
     f:SetSize(340, 52)
-    f:SetPoint("TOP", UIParent, "TOP", 0, -110)
+    f:SetClampedToScreen(true)
     f:SetFrameStrata("MEDIUM")
     f:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     if f.SetBackdrop then
         f:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1})
     end
+    QM.UI.GuildCase(f)
     f.edge = f:CreateTexture(nil, "ARTWORK")
     f.edge:SetPoint("TOPLEFT")
     f.edge:SetPoint("BOTTOMLEFT")
@@ -129,6 +130,7 @@ function Here:Build()
         end
     end)
     f:SetScript("OnLeave", function() Here.hold = nil; if GameTooltip then GameTooltip:Hide() end end)
+    QM.UI.Notice(f, 110)
     f:Hide()
     self.card = f
     return f
@@ -152,7 +154,8 @@ function Here:Paint()
     f.head:SetTextColor(ar, ag, ab)
     local light = QM.Design and QM.Design.IsLight and QM.Design:IsLight()
     if light then f.text:SetTextColor(0.2, 0.12, 0.05) else f.text:SetTextColor(0.94, 0.94, 0.96) end
-    if QM.UI and QM.UI.Icon then f.icon:SetTexture(QM.UI.Icon("gossip_available")) end
+    f.edge:SetShown(not QM.UI.IsAstral())
+    f.icon:SetTexture(QM.UI.Icon("atlas_bang") or QM.UI.Icon("gossip_available"))
 end
 
 -- Who gives it: a creature's or an object's name
@@ -176,6 +179,7 @@ function Here:Show(entry, yards)
     text = text .. "  |cFF9A9AA2" .. string.format(L["WHILE_HERE_YARDS"], math.floor(yards + 0.5)) .. "|r"
     f.text:SetText(text)
     f:Show()
+    QM.UI.GuildFlash(f, f.icon)
     if QM.UI and QM.UI.FadeIn then pcall(QM.UI.FadeIn, f, 0.2, 8) end
     return true
 end

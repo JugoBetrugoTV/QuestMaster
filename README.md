@@ -120,6 +120,13 @@ distinguish new and repeatable quests. A gold question mark on green marks
 a turn-in. The active objective has four gold pointers. They stay in place
 when you disable the moving glint on the route and the waypoint effects.
 
+Open `/qm tour` for the illustrated tour. The reward slots, voice player,
+route tools and quest notes use the same brass fittings as the tracker.
+Flight times, nearby quests, achievements, rare enemies and dungeon notices
+stack when they appear together. Drag a rare enemy or dungeon notice to
+keep its position for the rest of the session. With animations off, the
+low-breath warning remains visible as a steady red edge.
+
 To switch, open `/qm` → **Appearance**, select the first design (the base skin)
 and choose **Astral** or **Modern** in the skin list. The arrow's Classic style
 keeps its own artwork. Use `/reload` to refresh any windows that were already open.

@@ -65,8 +65,7 @@ local function Build()
         frame.surface:SetColor(r, g, b, 0.95)
         frame.outline = UI.NineSlice(frame, UI.Icon("border"), 8, nil, nil, "BORDER", 0)
         frame.outline:SetColor(0.35, 0.85, 0.45, 0.6)
-        QM.UI.WindowTrim(frame, 10)
-        UI.Horizon(frame, HEIGHT - 8, 0.36)
+        UI.GuildCase(frame)
     end
 
     frame.icon = frame:CreateTexture(nil, "ARTWORK")
@@ -151,10 +150,19 @@ function Popup:Refresh()
         local ok, name = pcall(C_QuestLog.GetTitleForQuestID, questId)
         if ok and type(name) == "string" then title = name end
     end
+    local changed = frame.questId ~= questId or not frame:IsShown()
+    if QM.UI.IsAstral() then
+        frame.icon:SetTexture(QM.UI.Icon("atlas_ask"))
+        frame.icon:SetVertexColor(1, 1, 1)
+    else
+        frame.icon:SetTexture(QM.UI.Icon("turnin"))
+        frame.icon:SetVertexColor(0.35, 0.85, 0.45)
+    end
     frame.questId = questId
     frame.title:SetText(title or L["UNKNOWN_QUEST"])
     Place()
     frame:Show()
+    if changed then QM.UI.GuildFlash(frame, frame.icon) end
 end
 
 -- The check comes a moment after the event: other quest events need to

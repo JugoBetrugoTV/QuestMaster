@@ -83,7 +83,7 @@ function QM:InitializeDashboard()
     local header = CreateFrame("Frame", nil, DashboardFrame, "BackdropTemplate")
     header:SetHeight(44)
     QM.UI.WindowTrim(DashboardFrame, 12)
-    QM.UI.Horizon(header, 40, 0.60)
+    QM.UI.GuildBand(header, 40, 0)
     header:SetPoint("TOPLEFT", 4, -4)
     header:SetPoint("TOPRIGHT", -4, -4)
     header:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8"})
@@ -103,7 +103,7 @@ function QM:InitializeDashboard()
     local hIcon = header:CreateTexture(nil, "ARTWORK")
     hIcon:SetSize(30, 30)
     hIcon:SetPoint("LEFT", 10, 0)
-    QM.UI.SetArt(hIcon, "logo")
+    header:HookScript("OnShow", function() QM.UI.GuildFlash(header, hIcon) end)
 
     -- Title
     local title = header:CreateFontString(nil, "OVERLAY")
@@ -207,6 +207,7 @@ function QM:InitializeDashboard()
             title:SetText(AccentCode() .. "Quest|r|cFFFFFFFFMaster|r |cFFAAB6C8" .. L["DASHBOARD_TITLE"] .. "|r")
         end
         tabBar:SetBackdropColor(DESIGN.bgDark[1], DESIGN.bgDark[2], DESIGN.bgDark[3], 1)
+        hIcon:SetTexture(QM.UI.Icon("guild_hour") or QM.UI.Icon("logo"))
         hIcon:SetVertexColor(1, 1, 1)
     end
     PaintHeader()
@@ -285,7 +286,13 @@ local function Row(page, i, y, height, card)
         end
     end
     if card then
-        row.bg:SetColor(unpack(DESIGN.bgCard))
+        if QM.UI.IsAstral() then
+            row.bg:SetTexture(QM.UI.Icon("classic_panel"))
+            row.bg:SetColor(1, 1, 1, 1)
+        else
+            row.bg:SetTexture(QM.UI.Icon("card"))
+            row.bg:SetColor(unpack(DESIGN.bgCard))
+        end
     else
         row.bg:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.045 or 0)
     end

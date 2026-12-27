@@ -36,6 +36,13 @@ local function Readable(value) if Secret(value) then return nil end return value
 local ICON_OFFER = "|TInterface\\GossipFrame\\AvailableQuestIcon:0|t"
 local ICON_HANDIN = "|TInterface\\GossipFrame\\ActiveQuestIcon:0|t"
 
+local function QuestBadge(handin)
+    if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() then
+        return QM.UI.InlineIcon(handin and "atlas_ask" or "atlas_bang", 15)
+    end
+    return handin and ICON_HANDIN or ICON_OFFER
+end
+
 local function Settings()
     local p = QM.db and QM.db.profile
     return (p and p.tooltips) or {}
@@ -173,7 +180,7 @@ function TT:UnitLines(npcId)
             if quest and not seen["h" .. entry.questId] then
                 seen["h" .. entry.questId] = true
                 local colour = quest.isComplete and "|cFF5FD07A" or "|cFF9A9AA2"
-                lines[#lines + 1] = {ICON_HANDIN .. " " .. L["TT_HANDIN"] .. " " .. colour .. (quest.title or "?") .. "|r", 1, 1, 1}
+                lines[#lines + 1] = {QuestBadge(true) .. " " .. L["TT_HANDIN"] .. " " .. colour .. (quest.title or "?") .. "|r", 1, 1, 1}
             end
         end
         -- What it offers you now
@@ -195,7 +202,7 @@ function TT:UnitLines(npcId)
                     local qLevel = info and (info.questLevel or info.level)
                     local repeats = QM.QuestRepeatText and QM:QuestRepeatText(questId)
                     if QM.WithQuestId then title = QM:WithQuestId(title, questId) or title end
-                    lines[#lines + 1] = {ICON_OFFER .. " " .. L["TT_OFFERS"] .. " |cFFFFFFFF" .. title .. "|r"
+                    lines[#lines + 1] = {QuestBadge(false) .. " " .. L["TT_OFFERS"] .. " |cFFFFFFFF" .. title .. "|r"
                         .. (qLevel and string.format(" |cFF888888(%d)|r", qLevel) or "")
                         .. (repeats and ("  |cFF73BFFF" .. repeats .. "|r") or ""), 1, 1, 1}
                     -- where it leads (Questie's "next in chain")
@@ -228,7 +235,7 @@ function TT:ItemLines(itemId)
     if starts and not quests[starts] and not (QM.IsQuestCompleted and QM:IsQuestCompleted(starts)) then
         local info = DB:GetQuest(starts)
         local title = info and (info.title or info.name) or ("#" .. starts)
-        lines[#lines + 1] = {ICON_OFFER .. " " .. L["TT_STARTS"] .. " |cFFFFFFFF" .. title .. "|r", 1, 1, 1}
+        lines[#lines + 1] = {QuestBadge(false) .. " " .. L["TT_STARTS"] .. " |cFFFFFFFF" .. title .. "|r", 1, 1, 1}
     end
     return lines
 end

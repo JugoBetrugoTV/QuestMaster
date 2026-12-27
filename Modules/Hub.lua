@@ -150,7 +150,7 @@ local function Bar(parent, height)
     bar.spark = bar:CreateTexture(nil, "OVERLAY")
     bar.spark:SetSize((height or 6) * 2, (height or 6) * 2)
     bar.spark:SetPoint("CENTER", bar.fill, "RIGHT", 0, 0)
-    if Icon("spark") then bar.spark:SetTexture(Icon("spark")) end
+    bar.spark:SetTexture(Icon("guild_spark") or Icon("spark"))
     bar.spark:SetBlendMode("ADD")
     function bar:Set(fraction, done)
         fraction = math.max(0, math.min(1, tonumber(fraction) or 0))
@@ -604,8 +604,9 @@ end
 local function MakeHeading(parent)
     local h = CreateFrame("Frame", nil, parent)
     h:SetHeight(22)
+    QM.UI.GuildBand(h, 22, 0)
     h.text = Text(h, 11, Gold())
-    h.text:SetPoint("LEFT", 2, 0)
+    h.text:SetPoint("LEFT", 13, 0)
     h.line = Rect(h, "ARTWORK", 1, 1, 1, 0.06)
     h.line:SetHeight(1)
     h.line:SetPoint("LEFT", h.text, "RIGHT", 10, 0)
@@ -1509,7 +1510,7 @@ Pages.achievements = function(f)
         b.medal = b:CreateTexture(nil, "ARTWORK")
         b.medal:SetSize(60, 60)
         b.medal:SetPoint("LEFT", 18, 0)
-        b.medal:SetTexture(Icon("medal_crest"))
+        b.medal:SetTexture(Icon("guild_laurel") or Icon("medal_crest"))
         b.total = Text(b, 26, Gold())
         b.total:SetPoint("TOPLEFT", b.medal, "TOPRIGHT", 16, 2)
         b.count = Text(b, 12, 0.85, 0.86, 0.9)
@@ -2268,6 +2269,15 @@ function Hub:Character()
     return string.format("|cFF%s%s|r   %s", hex, name, string.format(L["HUB_LEVEL_CLASS"], level, className or ""))
 end
 
+local pageIcons = {
+    journey = "guild_road", zone = "folio_map", faction = "guild_shield", dungeons = "guild_crypt",
+    search = "folio_lens", storyPlaces = "folio_guide", storyBooks = "folio_journal",
+    storyBosses = "guild_hunt", storyHeard = "guild_voice", mentor = "folio_people",
+    gear = "guild_satchel", codex = "folio_story", stats = "folio_stats",
+    session = "guild_hour", zones = "folio_map", history = "guild_quill", splits = "folio_days",
+    runreport = "guild_wing", achievements = "guild_laurel", recent = "folio_gem",
+}
+
 function Hub:Refresh()
     local f = self.frame
     if not (f and f:IsShown()) then return end
@@ -2279,10 +2289,10 @@ function Hub:Refresh()
     for key, btn in pairs(f.nav) do
         local on = key == page or (key == "achievements" and page:sub(1, 4) == "ach:")
         local chapter = Hub.DIARY_PAGES[key]
-        if chapter then
-            btn.icon:SetTexture(Icon(astral and "folio_" .. chapter or btn.baseIcon))
-            if astral then btn.icon:SetSize(21, 21) end
-        end
+        local art = chapter and "folio_" .. chapter or pageIcons[key]
+        local size = astral and art and 21 or 16
+        btn.icon:SetTexture(Icon(astral and art or btn.baseIcon))
+        btn.icon:SetSize(size, size)
         if on and not btn.sel:IsShown() and astral then
             QM.UI.FadeIn(btn.label, 0.16, 5)
             QM.UI.ClassicGleam(btn)
@@ -2292,7 +2302,7 @@ function Hub:Refresh()
         local r, g, b = Gold()
         if on and astral then btn.sel:SetColor(1, 1, 1, 1)
         elseif on then btn.sel:SetColor(r, g, b, 0.16) end
-        if chapter and astral then
+        if art and astral then
             local light = on and 1 or 0.85
             btn.icon:SetVertexColor(light, light, light)
             btn.label:SetTextColor(1, on and 0.89 or 0.81, on and 0.45 or 0.66)

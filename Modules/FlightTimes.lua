@@ -345,17 +345,27 @@ local function StatusFrame()
     if type(CreateFrame) ~= "function" or not UIParent then return nil end
 
     local frame = CreateFrame("Frame", "QuestMasterFlightTime", UIParent)
-    frame:SetSize(320, 20)
-    frame:SetPoint("TOP", UIParent, "TOP", 0, -130)
+    frame:SetSize(320, 34)
+    QM.UI.GuildCase(frame, 9)
+    QM.UI.GuildBadge(frame, "guild_wing", 24, 8)
+    frame:SetClampedToScreen(true)
     frame:SetFrameStrata("MEDIUM")
     frame.text = frame:CreateFontString(nil, "OVERLAY")
     frame.text:SetFont(QM:GetFont(), 13, "OUTLINE")
-    frame.text:SetPoint("CENTER")
+    frame.text:SetPoint("CENTER", 11, 0)
     frame.text:SetTextColor(Themed(1, 0.82, 0.27))
+    QM.UI.Notice(frame, 130)
     frame:Hide()
 
     Flights.statusFrame = frame
     return frame
+end
+
+-- Reserve a little space for changing digits. Resize only when needed.
+local function UpdateStatus(frame, text)
+    frame.text:SetText(text or "")
+    local width = math.max(320, math.ceil((frame.text:GetStringWidth() or 0) + 60))
+    if width > frame:GetWidth() or not frame:IsShown() then frame:SetWidth(width) end
 end
 
 function Flights:ShowStatus()
@@ -363,7 +373,7 @@ function Flights:ShowStatus()
     local frame = StatusFrame()
     if not frame then return end
 
-    frame.text:SetText(self:StatusText() or "")
+    UpdateStatus(frame, self:StatusText())
     frame:Show()
 
     if not self.ticker and C_Timer and C_Timer.NewTicker then
@@ -375,7 +385,7 @@ function Flights:ShowStatus()
                 return
             end
             local f = StatusFrame()
-            if f then f.text:SetText(Flights:StatusText() or "") end
+            if f then UpdateStatus(f, Flights:StatusText()) end
         end)
     end
 end

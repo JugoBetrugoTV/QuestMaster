@@ -218,6 +218,7 @@ local function ListRow(parent, y, label, sublabel, actions)
     for i, action in ipairs(actions) do
         local button = CreateFrame("Button", nil, row, "BackdropTemplate")
         button:SetSize(Width(action), 18)
+        QM.UI.NineSlice(button, QM.UI.ArtRef("classic_tool"), 6, nil, nil, "BACKGROUND", 2)
         local offset = 0
         for j = i + 1, #actions do offset = offset + Width(actions[j]) + 4 end
         button:SetPoint("TOPRIGHT", -offset, -2)
@@ -338,7 +339,9 @@ local function BuildTransferWindow()
 
     frame.title = frame:CreateFontString(nil, "OVERLAY")
     frame.title:SetFont(QM:GetHeaderFont(), FONT_SIZES.title, "")
-    frame.title:SetPoint("TOPLEFT", 14, -12)
+    QM.UI.GuildBand(frame, 27, 4)
+    QM.UI.GuildBadge(frame, "guild_satchel", 25, 10, 5)
+    frame.title:SetPoint("TOPLEFT", 41, -11)
     frame.title:SetTextColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3])
 
     frame.hint = frame:CreateFontString(nil, "OVERLAY")

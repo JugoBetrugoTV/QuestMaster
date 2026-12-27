@@ -141,7 +141,7 @@ function P:MakeCard()
     local UI = QM.UI
     local f = CreateFrame("Frame", "QuestMasterDungeonPickup", UIParent, _G.BackdropTemplateMixin and "BackdropTemplate" or nil)
     f:SetSize(320, 150)
-    f:SetPoint("TOP", UIParent, "TOP", 0, -240)
+    f:SetClampedToScreen(true)
     f:SetFrameStrata("HIGH")
     f:EnableMouse(true)
     f:SetMovable(true)
@@ -151,18 +151,21 @@ function P:MakeCard()
         frame:StopMovingOrSizing()
         if QM.NotUserPlaced then QM.NotUserPlaced(frame) end
     end)
-    QM.UI.WindowTrim(f, 10)
+    QM.UI.GuildCase(f, 13)
+    QM.UI.GuildBand(f, 27)
+    QM.UI.GuildBadge(f, "guild_crypt", 26, 10, 5)
     if f.SetBackdrop then
         f:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1})
         f:SetBackdropColor(0.05, 0.05, 0.07, 0.94)
         f:SetBackdropBorderColor(0.55, 0.45, 0.85, 1)
     end
     f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    f.title:SetPoint("TOPLEFT", 12, -10)
+    f.title:SetPoint("TOPLEFT", 40, -11)
     f.title:SetPoint("RIGHT", -28, 0)
     f.title:SetJustifyH("LEFT")
+    f.title:SetWordWrap(false)
     f.body = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    f.body:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -6)
+    f.body:SetPoint("TOPLEFT", 12, -37)
     f.body:SetPoint("RIGHT", -12, 0)
     f.body:SetJustifyH("LEFT")
     f.body:SetJustifyV("TOP")
@@ -182,6 +185,7 @@ function P:MakeCard()
         if QM.Hub and QM.Hub.Show then QM.Hub:Show("dungeons") end
         P:HideCard()
     end)
+    QM.UI.Notice(f, 240, true)
     f:Hide()
     self.card = f
     return f
@@ -196,7 +200,7 @@ function P:ShowCard(dungeon, list, later)
     if #list > self.SHOW_LINES then lines[#lines + 1] = "+" .. (#list - self.SHOW_LINES) end
     if later and later > 0 then lines[#lines + 1] = "|cFF888888" .. string.format(L["DPU_LATER"], later) .. "|r" end
     f.body:SetText(table.concat(lines, "\n"))
-    f:SetHeight(64 + 13 * #lines)
+    f:SetHeight(78 + math.max(13 * #lines, f.body:GetStringHeight() or 0))
     f:Show()
     return true
 end

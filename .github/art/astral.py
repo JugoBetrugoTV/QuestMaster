@@ -5,6 +5,7 @@ from random import Random
 
 import cairosvg
 import atlas
+import guild
 from PIL import Image
 
 out = Path("Media/Astral")
@@ -454,3 +455,5 @@ draw("pass", 1024, 128, """
 <path d="M390 128L492 111 532 118 591 101 638 111 701 92 800 117 943 89 1024 97V128Z" fill="#102539"/>
 <rect width="1024" height="128" fill="url(#mist)"/>
 </g>""")
+
+guild.generate(draw)

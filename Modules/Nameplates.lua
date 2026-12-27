@@ -179,6 +179,9 @@ local function MarkTexture(obj)
     local np = QM.db and QM.db.profile and QM.db.profile.nameplates
     if np and np.categoryIcons == false then return ICON_TEXTURE end
     local name = CATEGORY_OF[obj and obj.type] or "cat_explore"
+    if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() then
+        return QM.UI.Icon("atlas_" .. name:sub(5)) or ICON_TEXTURE
+    end
     local art = QM.UI and QM.UI.Art and QM.UI.Art(name)
     return art or ICON_TEXTURE
 end

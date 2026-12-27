@@ -150,6 +150,9 @@ for _, name in ipairs({
     "folio_auto", "folio_map", "folio_journal", "folio_stats", "folio_advanced", "folio_lens",
     "folio_story", "folio_days", "folio_people", "folio_seen", "folio_turn", "folio_gem",
     "folio_tab", "folio_oak", "folio_rule", "folio_spine", "folio_corner", "folio_curl",
+    "guild_laurel", "guild_crypt", "guild_hunt", "guild_quill", "guild_shield", "guild_wing",
+    "guild_hour", "guild_voice", "guild_road", "guild_satchel", "guild_portrait",
+    "guild_slot", "guild_case", "guild_band", "guild_spark", "guild_warning",
     "classic_lance", "classic_crystal", "classic_crest", "classic_counter", "classic_scroll", "classic_light",
     "classic_voice", "classic_tool", "classic_disclosure",
     "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
@@ -1052,5 +1055,148 @@ do
     function QM:VoiceOverPlaying() return true end
     QM.TrackerExtras.PaintVoiceButton(voice, 42)
     assert(voice.icon.path == QM.UI.Icon("stop"))
+end
+-- Shared Classic artwork on the smaller windows. Keep the same instances
+-- through a skin change, including the scroll and dark dialogue layouts.
+do
+    profile.animations = true
+    local UI = QM.UI
+    local f = CreateFrame("Frame")
+    local badge = UI.GuildBadge(f, "guild_road", 24, 4)
+    local band = UI.GuildBand(f, 26)
+    local case = UI.GuildCase(f)
+    assert(case == UI.GuildCase(f) and case.path:match("guild_case$"))
+    f.scripts.OnShow()
+    local total = allocations
+    local motion = f.qmSpark.qmMotion.reflection
+    assert(motion:IsPlaying() and f.qmSpark:IsShown())
+    f.scripts.OnShow()
+    assert(allocations == total and motion:IsPlaying())
+    profile.animations = false
+    f.scripts.OnShow()
+    assert(not motion:IsPlaying() and not f.qmSpark:IsShown())
+    QM:ApplySkin("modern")
+    assert(not case.path and not band.path and not badge.path and not f.qmSpark.path)
+    QM:ApplySkin("astral")
+    assert(case.path and band.path and badge.path)
+
+    local a, b, c = CreateFrame("Frame"), CreateFrame("Frame"), CreateFrame("Frame")
+    a:SetHeight(62)
+    b:SetHeight(106)
+    UI.Notice(a, 140)
+    UI.Notice(b, 140, true)
+    UI.Notice(c, 110)
+    a.scripts.OnShow()
+    b.scripts.OnShow()
+    c.scripts.OnShow()
+    assert(a.points.TOP[4] == -140 and b.points.TOP[4] == -210 and c.points.TOP[4] == -324)
+    b:SetHeight(150)
+    b.scripts.OnSizeChanged()
+    assert(c.points.TOP[4] == -368)
+    b.scripts.OnDragStart()
+    assert(c.points.TOP[4] == -210)
+    a:Hide()
+    assert(c.points.TOP[4] == -110 and b.points.TOP[4] == -210)
+    c:Hide()
+
+    for _, name in ipairs({"Achievements", "WhileHere", "DungeonPickup", "QuestCleanup", "RareAlert",
+            "FlightTimes", "LevelSplits", "BreathWarning", "Voice", "Dialogue", "Places", "QuestgiverIcons",
+            "ZoneLevels", "Community", "Onboarding", "QuestBagMarks", "Nameplates", "QuestPopup", "Routes/Guide"}) do
+        loadModule("Modules/" .. name)
+    end
+    QM.Achievements:Toast({id = "test", name = "Meilenstein", points = 10})
+    local toast = QM.Achievements.toast
+    assert(toast.icon.path:match("guild_laurel$") and not toast.qmSpark)
+    assert(QM.RareAlert:MakeCard().qmCase.path)
+    assert(QM.DungeonPickup:ShowCard({name = "Das Verlies"}, {}, 0))
+    assert(QM.DungeonPickup.card.qmCase.path)
+    assert(QM.QuestCleanup:Build().qmCase.path and QM.Splits:CreateWindow().qmCase.path)
+    assert(QM.WhileHere:Build().qmCase.path)
+    assert(QM.BreathWarning:Warn() and QM.BreathWarning.pulse.edges[1].path:match("guild_warning$"))
+    QM.BreathWarning:Calm()
+    assert(not QM.BreathWarning.pulse:IsShown())
+    function QM.FlightTimes:StatusText() return string.rep("Sturmwind ", 12) end
+    QM.FlightTimes:ShowStatus()
+    assert(QM.FlightTimes.statusFrame:GetWidth() > 320)
+    QM.FlightTimes:HideStatus()
+
+    QM.Routes.HowTo:Show(1)
+    QM.Routes.HowTo:Select(13)
+    local oldItem = GetContainerItemID
+    GetContainerItemID = function() return 7 end
+    local button = CreateFrame("Button")
+    QM.QuestBagMarks:Paint(button, 1, 1, {[7]=true})
+    assert(QM.QuestBagMarks.marks[button].path:match("guild_satchel$"))
+    QM.QuestBagMarks:Paint(button, 1, 1, {})
+    assert(not QM.QuestBagMarks.marks[button]:IsShown())
+    GetContainerItemID = oldItem
+    local oldMap, oldAPI, oldEnum = WorldMapFrame, C_Map, Enum
+    WorldMapFrame = CreateFrame("Frame")
+    local canvas = CreateFrame("Frame")
+    function WorldMapFrame:GetCanvas() return canvas end
+    function WorldMapFrame:GetMapID() return 1 end
+    C_Map = {GetMapInfo = function() return {mapType = 2} end}
+    Enum = {UIMapType = {Continent = 2}}
+    function QM.ZoneLevels:Places()
+        return {{band = {low=10, high=20}, x=0.2, y=0.3, name="Westfall"}}
+    end
+    assert(QM.ZoneLevels:Draw() == 1)
+    local label = QM.ZoneLevels.labels[1]
+    assert(label.plate:IsShown())
+    WorldMapFrame:Hide()
+    assert(QM.ZoneLevels:Draw() == 0 and not label.plate:IsShown())
+    local places = QM.Places:MakePanel()
+    WorldMapFrame, C_Map, Enum = oldMap, oldAPI, oldEnum
+
+    local d = QM.Dialogue
+    profile.dialogue = {style = "dark"}
+    local dialog = d:MakeFrame()
+    d:Layout(dialog, true, "gossip")
+    assert(dialog.ring.path:match("guild_portrait$") and dialog.ring:IsShown())
+    assert(d:SymbolArt({kind = "active", complete = true}):match("atlas_ask$"))
+    assert(d:SymbolArt({repeatable = true}):match("atlas_daily$"))
+    local rewards = {{name = "Klinge", texture = "item", quality = 1}}
+    d.page = {rewards = {}}
+    d:Items(0, 0, rewards, true)
+    assert(dialog.items[1].slot.path:match("guild_slot$"))
+    QM.Places:Style(places)
+    assert(places.banner:IsShown())
+    QM.Voice.current = {kind = "place", speaker = "Test", title = "Westfall"}
+    QM.Voice:RefreshBar()
+    profile.dialogue.style = "scroll"
+    QM.Voice:RefreshBar()
+    d:Layout(dialog, true, "gossip")
+    d.choice = 1
+    d:Items(0, 0, rewards, true)
+    assert(dialog.items[1].slot.path:match("slot_chosen$"))
+    d.choice = nil
+    d:Items(0, 0, rewards, true)
+    assert(dialog.items[1].slot.path:match("guild_slot$"))
+    assert(not dialog.ring:IsShown() and dialog.frameRing.path:match("guild_portrait$"))
+    QM.Places:Style(places)
+    assert(not places.banner:IsShown())
+    QM:ShowQuestNoteDialog(123, "Westfall")
+    assert(QM.noteDialog.qmCase.path and QM.noteDialog.title:GetText():find(QM.L.ADD_NOTE, 1, true))
+    QM.Community:Build()
+    QM.Community:Render()
+    assert(QM.Community.frame.heroIcon.path:match("guild_shield$"))
+    widget.GetRight, widget.GetBottom = noop, noop
+    local toc = assert(io.open("QuestMaster.toc", "r"))
+    local version = assert(toc:read("*a"):match("## Version: ([^%s]+)"))
+    if version:match("^%d+%.%d+%.%d+$") then assert(version == QM.Onboarding.NEWS_ID) end
+    toc:close()
+    QM.Onboarding:Build()
+    for i, page in ipairs(QM.Onboarding.PAGES) do
+        QM.Onboarding.index = i
+        QM.Onboarding:Render()
+        assert(QM.Onboarding.frame.icon.path:match("Astral"), page.id)
+    end
+    QM.Onboarding.index = 2
+    QM.Onboarding:Render()
+    assert(QM.Onboarding.frame.icon.path:match("folio_tracker$"))
+    QM:ApplySkin("modern")
+    d:Layout(dialog, true, "gossip")
+    assert(not dialog.frameRing.path:match("guild_portrait$"))
+    assert(not toast.qmCase.path and not places.banner.path)
 end
 print("UI regression checks passed")

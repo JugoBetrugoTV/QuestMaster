@@ -193,6 +193,10 @@ local function MakeRow(parent, def, y, height)
         row.outline:SetColor(1, 1, 1, 0.08)
     end
 
+    local mount = row:CreateTexture(nil, "BACKGROUND", nil, 2)
+    ui.SetArt(mount, "folio_tab")
+    mount:SetAllPoints()
+    mount:SetAlpha(0.22)
     row.preview = MakePreview(row, def)
     row.preview:SetPoint("LEFT", row, "LEFT", 10, 0)
 
@@ -233,6 +237,7 @@ local function MakeRow(parent, def, y, height)
         if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) end
     end)
     row:SetScript("OnEnter", function(self)
+        ui.ClassicGleam(self)
         if self.surface and not self.selected then self.surface:SetColor(1, 1, 1, 0.07) end
     end)
     row:SetScript("OnLeave", function(self)

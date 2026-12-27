@@ -118,6 +118,9 @@ local function Marker(button)
     mark.coin:SetSize(14, 14)
     mark.coin:SetPoint("TOPRIGHT", button, "TOPRIGHT", -3, -3)
     mark.coin:SetTexture(COIN)
+    mark.mount = mark:CreateTexture(nil, "BORDER", nil, 2)
+    mark.mount:SetAllPoints(mark.tint)
+    QM.UI.SetArt(mark.mount, "guild_slot")
 
     button.questMasterBest = mark
     return mark
@@ -153,7 +156,9 @@ function Hint:Refresh()
     for i in pairs(best) do
         local button = RewardButton(i)
         if button then
-            Marker(button):Show()
+            local mark = Marker(button)
+            mark.coin:SetTexture(QM.UI.Icon("medal_coin") or COIN)
+            mark:Show()
             self.marked[button] = true
         end
     end

@@ -103,6 +103,9 @@ for _, name in ipairs({
     "folio_auto", "folio_map", "folio_journal", "folio_stats", "folio_advanced", "folio_lens",
     "folio_story", "folio_days", "folio_people", "folio_seen", "folio_turn", "folio_gem",
     "folio_tab", "folio_oak", "folio_rule", "folio_spine", "folio_corner", "folio_curl",
+    "guild_laurel", "guild_crypt", "guild_hunt", "guild_quill", "guild_shield", "guild_wing",
+    "guild_hour", "guild_voice", "guild_road", "guild_satchel", "guild_portrait",
+    "guild_slot", "guild_case", "guild_band", "guild_spark", "guild_warning",
     "classic_lance", "classic_crystal", "classic_crest", "classic_counter", "classic_scroll", "classic_light",
     "classic_voice", "classic_tool", "classic_disclosure",
     "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
@@ -1110,6 +1113,122 @@ function UI.Burst(region)
     end
 end
 
+-- Only the reflection moves. Buttons and secure item slots stay put.
+-- Reuse the same texture and motion for successive entries in a queue.
+function UI.GuildFlash(owner, anchor)
+    local spark = owner.qmSpark
+    if spark then
+        local motion = spark.qmMotion.reflection
+        if motion then motion:Stop() end
+        spark:Hide()
+    end
+    if not (anchor and UI.IsAstral() and UI.AnimationsOn()) then return end
+    if not spark then
+        spark = owner:CreateTexture(nil, "OVERLAY", nil, 6)
+        owner.qmSpark = spark
+        UI.SetArt(spark, "guild_spark")
+        spark:SetBlendMode("ADD")
+        spark:Hide()
+    end
+    local motion = Group(spark, "reflection", function(g)
+        Alpha(g, 0, 0.96, 0.16, 1)
+        Scale(g, 0.2, 1.15, 0.16, 1)
+        Move(g, 5, 2, 0.16, 1)
+        Alpha(g, 0.96, 0, 0.34, 2)
+        Move(g, 11, -2, 0.34, 2)
+        local function Hide() spark:Hide() end
+        g:SetScript("OnFinished", Hide)
+        g:SetScript("OnStop", Hide)
+    end)
+    if motion then
+        local size = math.min(22, anchor:GetWidth() * 0.66)
+        spark:SetSize(size, size)
+        spark:ClearAllPoints()
+        spark:SetPoint("CENTER", anchor, "TOP", -8, -4)
+        spark:Show()
+        motion:Play()
+    end
+end
+
+-- Five short-lived notices share the top of the screen. Keep their solo
+-- positions, append newcomers below visible notices, and close gaps on hide.
+-- Dragging a window takes it out of automatic positioning for this session.
+local notices = {}
+local function ArrangeNotices()
+    local nextTop = 0
+    for _, frame in ipairs(notices) do
+        local y = math.max(frame.qmNoticeTop, nextTop)
+        if frame.qmNoticeY ~= y then
+            frame.qmNoticeY = y
+            frame:ClearAllPoints()
+            frame:SetPoint("TOP", UIParent, "TOP", 0, -y)
+        end
+        nextTop = y + frame:GetHeight() + 8
+    end
+end
+
+function UI.Notice(frame, top, draggable)
+    frame.qmNoticeTop = top
+    frame:SetPoint("TOP", UIParent, "TOP", 0, -top)
+    local function Remove()
+        for i, current in ipairs(notices) do
+            if current == frame then
+                table.remove(notices, i)
+                ArrangeNotices()
+                break
+            end
+        end
+    end
+    frame:HookScript("OnShow", function()
+        if frame.qmNoticeTop then
+            notices[#notices + 1] = frame
+            ArrangeNotices()
+        end
+    end)
+    frame:HookScript("OnHide", Remove)
+    if draggable then
+        frame:HookScript("OnDragStart", function()
+            frame.qmNoticeTop = nil
+            Remove()
+        end)
+        frame:HookScript("OnSizeChanged", function()
+            if frame.qmNoticeTop and frame:IsShown() then ArrangeNotices() end
+        end)
+    end
+end
+
+-- Keep the original backing for other skins. ArtRef also handles a skin
+-- change while a reusable window is hidden. No new frame or mouse region.
+function UI.GuildCase(owner, corner)
+    if not owner.qmCase then
+        owner.qmCase = UI.NineSlice(owner, UI.ArtRef("guild_case"), corner or 11, nil, nil, "BACKGROUND", 1)
+    end
+    return owner.qmCase
+end
+
+function UI.GuildBand(owner, height, inset)
+    local band = UI.ThreeSlice(owner, UI.ArtRef("guild_band"), "BACKGROUND", 4, 0.125)
+    local cap = math.floor(height / 2)
+    local margin = (inset or 4) + cap
+    band.mid:SetPoint("TOPLEFT", owner, "TOPLEFT", margin, -(inset or 4))
+    band.mid:SetPoint("TOPRIGHT", owner, "TOPRIGHT", -margin, -(inset or 4))
+    band.mid:SetHeight(height)
+    band:SetCapWidth(cap)
+    return band
+end
+
+function UI.GuildBadge(owner, name, size, left, top)
+    local badge = owner:CreateTexture(nil, "ARTWORK", nil, 3)
+    UI.SetArt(badge, name)
+    badge:SetSize(size, size)
+    if top then badge:SetPoint("TOPLEFT", left, -top)
+    else badge:SetPoint("LEFT", left, 0) end
+    owner:HookScript("OnShow", function()
+        if badge:IsShown() then UI.GuildFlash(owner, badge) end
+    end)
+    return badge
+end
+
 -- The tint of a symbol the design drew in colour: none (white); the colour
 -- asked for otherwise
 function UI.IconTint(texture, r, g, b, a)
@@ -1262,7 +1381,7 @@ function UI.PlainButton(parent)
         lit:SetColor(r, g, b, 0.24)
     end
     Highlight()
-    btn:HookScript("OnEnter", Highlight)
+    btn:HookScript("OnEnter", function() Highlight(); UI.ClassicGleam(btn) end)
     local words = btn:CreateFontString(nil, "OVERLAY")
     words:SetFont(QM:GetFont(), 11, "")
     words:SetTextColor(0.92, 0.92, 0.94)
@@ -1283,7 +1402,12 @@ function UI.CloseButton(parent)
     cross:SetPoint("CENTER")
     cross:SetTexture(UI.Icon("close"))
     btn.plate = UI.NineSlice(btn, UI.ArtRef("classic_tool"), 7, nil, nil, "BACKGROUND", 1)
-    cross:SetVertexColor(0.72, 0.72, 0.76)
+    local function Tint()
+        if UI.IsAstral() then cross:SetVertexColor(1, 0.84, 0.48)
+        else cross:SetVertexColor(0.72, 0.72, 0.76) end
+    end
+    Tint()
+    btn:HookScript("OnShow", Tint)
     local lit = btn:CreateTexture(nil, "HIGHLIGHT")
     lit:SetSize(12, 12)
     lit:SetPoint("CENTER")
