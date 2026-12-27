@@ -99,6 +99,10 @@ for _, name in ipairs({
     "control", "days", "destination", "dial", "done", "flag",
     "flare", "focus_off", "focus_on", "folio", "go", "grip",
     "classic_kill", "classic_collect", "classic_use", "classic_explore", "classic_talk", "classic_escort", "classic_done",
+    "folio_general", "folio_appearance", "folio_voice", "folio_tracker", "folio_guide", "folio_routes",
+    "folio_auto", "folio_map", "folio_journal", "folio_stats", "folio_advanced", "folio_lens",
+    "folio_story", "folio_days", "folio_people", "folio_seen", "folio_turn", "folio_gem",
+    "folio_tab", "folio_oak", "folio_rule", "folio_spine", "folio_corner", "folio_curl",
     "classic_lance", "classic_crystal", "classic_crest", "classic_counter", "classic_scroll", "classic_light",
     "classic_voice", "classic_tool", "classic_disclosure",
     "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
@@ -913,6 +917,45 @@ function UI.ClassicGleam(button)
     end
 end
 
+-- Move a translucent paper highlight over the reading area. Its travel
+-- changes on resize, but the texture and animation are shared by both directions.
+function UI.TurnPage(card, direction, width)
+    local curl = card.curl
+    if curl then
+        if curl.motion then curl.motion:Stop() end
+        curl:Hide()
+    end
+    if not (direction and UI.IsAstral() and UI.AnimationsOn()) then return end
+    if not curl then
+        local overlay = CreateFrame("Frame", nil, card)
+        overlay:SetAllPoints(card.scroll)
+        overlay:SetFrameLevel(card:GetFrameLevel() + 16)
+        overlay:EnableMouse(false)
+        curl = overlay:CreateTexture(nil, "OVERLAY")
+        card.curl = curl
+        curl:SetTexture(UI.Icon("folio_curl"))
+        curl:SetWidth(90)
+        curl:Hide()
+        curl.motion = Group(curl, "turn", function(g)
+            curl.move = Move(g, 1, 0, 0.32, 1)
+            Alpha(g, 0, 0.8, 0.09, 1)
+            Alpha(g, 0.8, 0, 0.17, 1, 0.15)
+            local function hide() curl:Hide() end
+            g:SetScript("OnFinished", hide)
+            g:SetScript("OnStop", hide)
+        end)
+    end
+    if not (curl.motion and curl.move) then return end
+    local travel = math.max(0, width - 90) * direction
+    curl:ClearAllPoints()
+    curl:SetPoint("TOP", card.scroll, "TOP", travel / 2, 0)
+    curl:SetPoint("BOTTOM", card.scroll, "BOTTOM", travel / 2, 0)
+    if direction > 0 then curl:SetTexCoord(0, 1, 0, 1) else curl:SetTexCoord(1, 0, 0, 1) end
+    curl.move:SetOffset(-travel, 0)
+    curl:Show()
+    curl.motion:Play()
+end
+
 -- Move only the knob. Its anchor already reflects the saved value, so a
 -- cancelled animation or a second click always lands on the correct side.
 function UI.SlideSwitch(knob, distance)
@@ -1256,6 +1299,31 @@ function UI.WindowTrim(frame, corner)
     return frame.qmTrim
 end
 
+-- Keep the end studs round even on the widest settings cards.
+function UI.FolioBand(parent, name, inset, height, capWidth)
+    local band = UI.ThreeSlice(parent, UI.Icon(name), "BACKGROUND", 2, 0.125)
+    local cap = capWidth or 12
+    local x = cap + (inset or 0)
+    band.mid:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -(inset or 0))
+    if height then
+        band.mid:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -x, -(inset or 0))
+        band.mid:SetHeight(height)
+    else
+        band.mid:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -x, inset or 0)
+    end
+    band:SetCapWidth(cap)
+    return band
+end
+
+function UI.FolioSpine(parent, side, offset, width)
+    local spine = parent:CreateTexture(nil, "BORDER", nil, 2)
+    spine:SetTexture(UI.Icon("folio_spine"))
+    spine:SetWidth(width)
+    spine:SetPoint("TOP", parent, "TOP" .. side, offset, -4)
+    spine:SetPoint("BOTTOM", parent, "BOTTOM" .. side, offset, 4)
+    return spine
+end
+
 -- Common furniture for the settings window and both journal layouts.
 -- Their constructors run again on a skin change. The opacity controller
 -- continues to own the background, independently of the brass trim.
@@ -1287,7 +1355,11 @@ function UI.ClassicAction(button, label)
         plate:SetColor(shade, shade, shade, 1)
         if label then label:SetTextColor(1, button.classicOver and 0.97 or 0.86, 0.40) end
     end
-    button:HookScript("OnEnter", function() button.classicOver = true; Paint() end)
+    button:HookScript("OnEnter", function()
+        button.classicOver = true
+        Paint()
+        UI.ClassicGleam(button)
+    end)
     button:HookScript("OnLeave", function() button.classicOver, button.classicDown = nil, nil; Paint() end)
     button:HookScript("OnMouseDown", function() button.classicDown = true; Paint() end)
     button:HookScript("OnMouseUp", function() button.classicDown = nil; Paint() end)

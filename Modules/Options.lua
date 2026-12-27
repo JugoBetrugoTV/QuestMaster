@@ -242,25 +242,26 @@ local function CreateCard(parent, y, title, iconPath, contentHeight)
     local astral = UI.IsAstral()
     if astral then
         card.surface = UI.NineSlice(card, Icon("classic_panel"), 12)
-        local band = card:CreateTexture(nil, "BACKGROUND", nil, 1)
-        band:SetPoint("TOPLEFT", 5, -4)
-        band:SetPoint("TOPRIGHT", -5, -4)
-        band:SetHeight(26)
-        band:SetTexture(Icon("classic_zone"))
+        card.band = UI.FolioBand(card, "folio_oak", 4, 27)
         card.surface:SetColor(1, 1, 1, 0.93)
     else
         Rounded(card, 8, 1, 1, 1, 0.035, 0.07)
     end
     local tick = card:CreateTexture(nil, "ARTWORK")
-    tick:SetSize(astral and 8 or 2, astral and 8 or 12)
-    tick:SetPoint("TOPLEFT", 12, astral and -14 or -12)
-    if astral then tick:SetRotation(math.pi / 4) end
-    tick:SetColorTexture(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], 0.9)
-    RegisterThemedElement(tick, "accent", 0.9)
+    if astral then
+        tick:SetTexture(Icon("folio_gem"))
+        tick:SetSize(17, 17)
+        tick:SetPoint("LEFT", card, "TOPLEFT", 13, -17)
+    else
+        tick:SetSize(2, 12)
+        tick:SetPoint("TOPLEFT", 12, -12)
+        tick:SetColorTexture(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], 0.9)
+        RegisterThemedElement(tick, "accent", 0.9)
+    end
 
     local titleText = card:CreateFontString(nil, "OVERLAY")
-    titleText:SetFont(QM:GetFont(), FONT_SIZES.title, "")   -- 3.21.0: a size larger
-    titleText:SetPoint("TOPLEFT", astral and 28 or 20, -11)
+    titleText:SetFont(astral and QM.GetHeaderFont and QM:GetHeaderFont() or QM:GetFont(), FONT_SIZES.title, "")   -- 3.21.0: a size larger
+    titleText:SetPoint("TOPLEFT", astral and 34 or 20, -11)
     titleText:SetText(astral and (title or "") or string.upper(title or ""))
     titleText:SetWordWrap(false)
     titleText:SetJustifyH("LEFT")
@@ -326,7 +327,10 @@ local function CreateCard(parent, y, title, iconPath, contentHeight)
         local opening = self.folded and not folded
         self.folded = folded and true or false
         self.content:SetShown(not self.folded)
-        if opening and remember and astral then UI.FadeIn(self.content, 0.16, 5) end
+        if opening and remember and astral then
+            UI.FadeIn(self.content, 0.16, 5)
+            UI.Pop(tick, 1.28)
+        end
         Chevron()
         if remember then
             local db = QM.db and QM.db.global
@@ -348,7 +352,8 @@ local function CreateCard(parent, y, title, iconPath, contentHeight)
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
     end)
     head:SetScript("OnEnter", function(self)
-        tick:SetColorTexture(COLORS.goldBright[1], COLORS.goldBright[2], COLORS.goldBright[3], 1)
+        if astral then UI.Pop(tick, 1.2)
+        else tick:SetColorTexture(COLORS.goldBright[1], COLORS.goldBright[2], COLORS.goldBright[3], 1) end
         if GameTooltip then
             GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
             GameTooltip:SetText(L["FOLD_ALL_HINT"], 1, 1, 1, 1, true)
@@ -356,7 +361,7 @@ local function CreateCard(parent, y, title, iconPath, contentHeight)
         end
     end)
     head:SetScript("OnLeave", function()
-        tick:SetColorTexture(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], 0.9)
+        if not astral then tick:SetColorTexture(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], 0.9) end
         if GameTooltip then GameTooltip:Hide() end
     end)
     card.foldKey = ((SettingsFrame and SettingsFrame.currentTab) or "") .. ":" .. tostring(title)
@@ -709,7 +714,12 @@ local function CreateSlider(parent, y, label, minVal, maxVal, step, getValue, se
     trackBg:SetSize(trackWidth, 6)
     if compact then trackBg:SetPoint("TOPLEFT", trackX, -12) else trackBg:SetPoint("TOP", 0, -21) end
     trackBg.pill = PillIn(trackBg, 6, "BACKGROUND")
-    trackBg.pill:SetColor(InkA(0.1))
+    if UI.IsAstral() then
+        trackBg.pill:SetTexture(Icon("xp_trough"))
+        trackBg.pill:SetColor(1, 1, 1, 1)
+    else
+        trackBg.pill:SetColor(InkA(0.1))
+    end
 
     local fill = UI.ThreeSlice(trackBg, Icon("xp_fill") or Icon("pill"), "ARTWORK")
     fill:SetCapWidth(3)
@@ -760,12 +770,13 @@ local function CreateSlider(parent, y, label, minVal, maxVal, step, getValue, se
 
     local function UpdateSlider()
         local val = slider:GetValue()
-        local pct = (val - minVal) / (maxVal - minVal)
+        local pct = maxVal > minVal and (val - minVal) / (maxVal - minVal) or 0
         local w = trackBg:GetWidth()
         local px = math.max(0, math.min(w, pct * w))
         fill.mid:ClearAllPoints()
         fill.mid:SetPoint("LEFT", trackBg, "LEFT", 3, 0)
         fill.mid:SetSize(math.max(0.01, px - 6), 6)
+        fill:SetShown(px > 0)
         thumb:ClearAllPoints()
         thumb:SetPoint("CENTER", trackBg, "LEFT", px, 0)
     end
@@ -863,7 +874,15 @@ local function CreateDropdown(parent, y, label, options, getValue, setValue, par
     currentText:SetWordWrap(false)
     currentText:SetTextColor(COLORS.textWhite[1], COLORS.textWhite[2], COLORS.textWhite[3])
 
-    Chevron(dropdown, dropdown, -12, COLORS.textGray[1], COLORS.textGray[2], COLORS.textGray[3])
+    if UI.IsAstral() then
+        dropdown.arrow = dropdown:CreateTexture(nil, "ARTWORK")
+        dropdown.arrow:SetPoint("RIGHT", -6, 0)
+        dropdown.arrow:SetSize(14, 14)
+        dropdown.arrow:SetTexture(Icon("folio_turn"))
+        dropdown.arrow:SetRotation(-math.pi / 2)
+    else
+        Chevron(dropdown, dropdown, -12, COLORS.textGray[1], COLORS.textGray[2], COLORS.textGray[3])
+    end
 
     local function UpdateDisplay()
         local val = getValue()
@@ -897,6 +916,9 @@ local function CreateDropdown(parent, y, label, options, getValue, setValue, par
             local menuSurface, menuOutline = Rounded(menu, 6, COLORS.bgMedium[1], COLORS.bgMedium[2], COLORS.bgMedium[3], 0.98, 0.12)
             if UI.IsAstral() then
                 menuSurface:SetTexture(Icon("classic_panel"))
+                if dropdown.arrow then
+                    menu:HookScript("OnHide", function() dropdown.arrow:SetRotation(-math.pi / 2) end)
+                end
                 menuSurface:SetColor(1, 1, 1, 1)
             end
             menu:SetFrameStrata("TOOLTIP")
@@ -1001,6 +1023,10 @@ local function CreateDropdown(parent, y, label, options, getValue, setValue, par
         local current = getValue()
         for i, opt in ipairs(options) do
             if opt.value == current then menu:ScrollTo(i - math.ceil(MENU_ROWS / 2)); break end
+        end
+        if dropdown.arrow then
+            dropdown.arrow:SetRotation(math.pi / 2)
+            UI.Pop(dropdown.arrow, 1.18)
         end
         menu:Show()
         if UI.FadeIn then UI.FadeIn(menu, 0.12, 0) end
@@ -1225,14 +1251,15 @@ function QM:CreateSettingsPanel()
 
     -- Icon
     local icon = header:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(40, 40)
+    icon:SetSize(classic and 72 or 40, classic and 36 or 40)
     icon:SetPoint("LEFT", 14, classic and -5 or 0)
-    UI.SetArt(icon, classic and "classic_seal" or "logo")
+    if classic then icon:SetTexture(Icon("classic_crest")) else UI.SetArt(icon, "logo") end
+    header.crest = icon
     if classic then header.accentTop:Hide(); header.accent:Hide() end
 
     -- Title
     local title = header:CreateFontString(nil, "OVERLAY")
-    title:SetFont(QM:GetFont(), FONT_SIZES.huge, "")
+    title:SetFont(classic and QM.GetHeaderFont and QM:GetHeaderFont() or QM:GetFont(), FONT_SIZES.huge, "")
     title:SetPoint("LEFT", icon, "RIGHT", 12, 3)
     title:SetText(classic and "|cFFFFD154QuestMaster|r" or QM.UI.AccentCode() .. "Quest|r|cFFFFFFFFMaster|r")
 
@@ -1388,8 +1415,9 @@ function QM:CreateSettingsPanel()
         box.glass = box:CreateTexture(nil, "OVERLAY")
         box.glass:SetSize(15, 15)
         box.glass:SetPoint("LEFT", 9, 0)
-        box.glass:SetTexture(Icon("search"))
-        box.glass:SetVertexColor(0.6, 0.6, 0.65)
+        box.glass:SetTexture(Icon(classic and "folio_lens" or "search"))
+        if classic then box.glass:SetSize(18, 18)
+        else box.glass:SetVertexColor(0.6, 0.6, 0.65) end
 
         box.hint = box:CreateFontString(nil, "OVERLAY")
         box.hint:SetFont(QM:GetFont(), FONT_SIZES.normal, "")
@@ -1405,6 +1433,7 @@ function QM:CreateSettingsPanel()
             QM:ShowSettingsSearch(self:GetText())
         end)
         box:SetScript("OnEditFocusGained", function(self)
+            if classic then UI.Pop(self.glass, 1.2) end
             self.outline:SetColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], 0.7)
             CloseAllMenus()
             QM:ShowSettingsSearch(self:GetText())
@@ -1460,6 +1489,10 @@ function QM:CreateSettingsPanel()
     sidebarBorder:SetPoint("BOTTOMRIGHT", 0, 0)
     sidebarBorder:SetColorTexture(COLORS.border[1], COLORS.border[2], COLORS.border[3], 0.5)
 
+    if classic then
+        sidebarBorder:Hide()
+        SettingsFrame.spine = UI.FolioSpine(sidebar, "RIGHT", 0, 7)
+    end
     SettingsFrame.tabs = {}
     SettingsFrame.groupHeads = {}
     SettingsFrame.currentTab = "general"
@@ -1477,8 +1510,7 @@ function QM:CreateSettingsPanel()
         local tab = CreateFrame("Button", nil, sidebar, "BackdropTemplate")
         tab:SetSize(SIDEBAR_WIDTH - 8, TAB_HEIGHT)
         tab:SetPoint("TOPLEFT", 4, -4 - (i-1) * TAB_STEP)
-        tab.surface = Rounded(tab, 6, 1, 1, 1, 0)
-        if UI.IsAstral() then tab.surface:SetTexture(Icon("classic_zone")) end
+        tab.surface = classic and UI.FolioBand(tab, "folio_tab") or Rounded(tab, 6, 1, 1, 1, 0)
         TabBackground(tab, 0, 0, 0, 0)
 
         -- Indicator
@@ -1486,12 +1518,20 @@ function QM:CreateSettingsPanel()
         tab.indicator:SetSize(3, math.max(16, TAB_HEIGHT - 12))
         tab.indicator:SetPoint("LEFT", 0, 0)
         tab.indicator:SetColorTexture(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], 1)
+        if classic then
+            tab.indicator:SetTexture(Icon("folio_gem"))
+            tab.indicator:SetWidth(11)
+        end
         tab.indicator:Hide()
 
         -- Icon
         tab.icon = tab:CreateTexture(nil, "ARTWORK")
         local glyph = TAB_GLYPHS[tabData.id] and Icon(TAB_GLYPHS[tabData.id])
-        if glyph then
+        if classic then
+            tab.icon:SetSize(22, 22)
+            tab.icon:SetPoint("LEFT", 11, 0)
+            tab.icon:SetTexture(Icon("folio_" .. tabData.id))
+        elseif glyph then
             -- The icon set's symbol, tinted
             tab.icon:SetSize(16, 16)
             tab.icon:SetPoint("LEFT", 14, 0)
@@ -1503,7 +1543,7 @@ function QM:CreateSettingsPanel()
             tab.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             tab.icon:SetDesaturated(true)
         end
-        tab.icon:SetVertexColor(unpack(COLORS.textMuted))
+        if classic then tab.icon:SetVertexColor(0.85, 0.85, 0.85) else tab.icon:SetVertexColor(unpack(COLORS.textMuted)) end
 
         -- Name
         tab.name = tab:CreateFontString(nil, "OVERLAY")
@@ -1536,15 +1576,15 @@ function QM:CreateSettingsPanel()
                 TabBackground(self, COLORS.sidebarHover[1], COLORS.sidebarHover[2], COLORS.sidebarHover[3], 1)
                 self.icon:SetDesaturated(false)
                 if UI.IsAstral() then UI.Pop(self.icon, 1.13) end
-                self.icon:SetVertexColor(0.8, 0.8, 0.8)
+                if classic then self.icon:SetVertexColor(1, 1, 1) else self.icon:SetVertexColor(0.8, 0.8, 0.8) end
             end
         end)
 
         tab:SetScript("OnLeave", function(self)
             if (QM.SETTINGS_TAB_HOME[SettingsFrame.currentTab] or SettingsFrame.currentTab) ~= self.id then
                 TabBackground(self, 0, 0, 0, 0)
-                self.icon:SetDesaturated(true)
-                self.icon:SetVertexColor(unpack(COLORS.textMuted))
+                self.icon:SetDesaturated(not classic)
+                if classic then self.icon:SetVertexColor(0.85, 0.85, 0.85) else self.icon:SetVertexColor(unpack(COLORS.textMuted)) end
             end
         end)
 
@@ -1559,6 +1599,11 @@ function QM:CreateSettingsPanel()
 
     -- The entries share the sidebar's height: laid out again for any height
     function SettingsFrame:LayoutSidebar(height)
+        if classic then
+            local wide = self:GetWidth() >= 710
+            icon:SetTexture(Icon(wide and "classic_crest" or "classic_seal"))
+            icon:SetSize(wide and 72 or 36, 36)
+        end
         local step = math.min(48, math.floor(((height or self:GetHeight() or 600) - 56 - 4 - 8 - GroupCount() * GROUP_HEAD) / #TABS))
         -- (2.89.0: 28 - fifteen tabs and four headings in the smallest window; one line each there)
         step = math.max(28, step)
@@ -1577,7 +1622,7 @@ function QM:CreateSettingsPanel()
                 tab:ClearAllPoints()
                 tab:SetPoint("TOPLEFT", 4, y)
                 y = y - step
-                tab.indicator:SetHeight(math.max(16, tabHeight - 12))
+                tab.indicator:SetHeight(classic and 13 or math.max(16, tabHeight - 12))
                 tab.name:ClearAllPoints()
                 tab.name:SetPoint("RIGHT", tab, "RIGHT", -4, 3)
                 if tabHeight < 36 then
@@ -1983,15 +2028,20 @@ function QM:SelectTab(tabId)
         if id == lit then
             TabBackground(tab, COLORS.sidebarActive[1], COLORS.sidebarActive[2], COLORS.sidebarActive[3], 1)
             tab.icon:SetDesaturated(false)
-            tab.icon:SetVertexColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3])
+            if UI.IsAstral() then tab.icon:SetVertexColor(1, 1, 1)
+            else tab.icon:SetVertexColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3]) end
             tab.name:SetTextColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3])
             tab.desc:SetTextColor(COLORS.textMuted[1], COLORS.textMuted[2], COLORS.textMuted[3])
             tab.indicator:Show()
-            if changed and UI.IsAstral() then UI.FadeIn(tab.name, 0.18, 5) end
+            if changed and UI.IsAstral() then
+                UI.FadeIn(tab.name, 0.18, 5)
+                UI.ClassicGleam(tab)
+            end
         else
             TabBackground(tab, 0, 0, 0, 0)
-            tab.icon:SetDesaturated(true)
-            tab.icon:SetVertexColor(unpack(COLORS.textMuted))
+            tab.icon:SetDesaturated(not UI.IsAstral())
+            if UI.IsAstral() then tab.icon:SetVertexColor(0.85, 0.85, 0.85)
+            else tab.icon:SetVertexColor(unpack(COLORS.textMuted)) end
             tab.name:SetTextColor(COLORS.textGray[1], COLORS.textGray[2], COLORS.textGray[3])
             tab.desc:SetTextColor(unpack(COLORS.textMuted))
             tab.indicator:Hide()
@@ -2230,16 +2280,21 @@ local function SearchPopup()
         row.hl = row:CreateTexture(nil, "BACKGROUND")
         row.hl:SetAllPoints()
         row.hl:SetColorTexture(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], 0)
+        if UI.IsAstral() then
+            row.glyph = row:CreateTexture(nil, "ARTWORK")
+            row.glyph:SetSize(22, 22)
+            row.glyph:SetPoint("LEFT", 7, 0)
+        end
         row.label = row:CreateFontString(nil, "OVERLAY")
         row.label:SetFont(QM:GetFont(), FONT_SIZES.normal, "")
-        row.label:SetPoint("TOPLEFT", 8, -5)
+        row.label:SetPoint("TOPLEFT", row.glyph and 36 or 8, -5)
         row.label:SetPoint("TOPRIGHT", -8, -5)
         row.label:SetJustifyH("LEFT")
         row.label:SetWordWrap(false)
         row.label:SetTextColor(COLORS.textWhite[1], COLORS.textWhite[2], COLORS.textWhite[3])
         row.path = row:CreateFontString(nil, "OVERLAY")
         row.path:SetFont(QM:GetFont(), FONT_SIZES.small, "")
-        row.path:SetPoint("BOTTOMLEFT", 8, 5)
+        row.path:SetPoint("BOTTOMLEFT", row.glyph and 36 or 8, 5)
         row.path:SetPoint("BOTTOMRIGHT", -8, 5)
         row.path:SetJustifyH("LEFT")
         row.path:SetWordWrap(false)
@@ -2284,6 +2339,11 @@ local function SearchPopup()
         for n, row in ipairs(self.rows) do
             local entry = self.results[offset + n]
             row.item = entry and entry.item
+            if row.glyph then
+                local id = row.item and row.item.tab or "general"
+                row.glyph:SetTexture(Icon("folio_" .. (QM.SETTINGS_TAB_HOME[id] or id)) or Icon("folio_general"))
+                row.glyph:SetShown(entry ~= nil)
+            end
             row.hl:SetColorTexture(0, 0, 0, 0)
             if entry then
                 local item = entry.item
@@ -2582,7 +2642,7 @@ function QM:ApplySections(tabId, content)
         chip.natural = math.ceil(chip.text:GetStringWidth() or 40)
         if UI.IsAstral() then
             local active = section.id == current
-            chip.pill:SetTexture(Icon(active and "classic_button" or "classic_zone"))
+            chip.pill:SetTexture(Icon(active and "folio_tab" or "folio_oak"))
             chip.pill:SetColor(1, 1, 1, active and 1 or 0.78)
             chip.text:SetTextColor(1, 0.86, active and 0.35 or 0.64)
         elseif section.id == current then

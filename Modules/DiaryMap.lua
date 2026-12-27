@@ -126,6 +126,7 @@ local function Control(parent, glyph, tipKey, onClick)
     b:SetScript("OnClick", onClick)
     b:SetScript("OnEnter", function(self)
         PaintControl(self, true)
+        if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() then QM.UI.Pop(self.label, 1.18) end
         if GameTooltip and GameTooltip.SetOwner then
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:AddLine(L[tipKey], 1, 1, 1)
@@ -206,6 +207,17 @@ function S:MakeDecor(m)
     deco:SetAllPoints(port)
     if deco.SetFrameLevel and port.GetFrameLevel then deco:SetFrameLevel((port:GetFrameLevel() or 1) + 3) end
     m.deco = deco
+    if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() then
+        for _, corner in ipairs({"TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT"}) do
+            local fitting = deco:CreateTexture(nil, "OVERLAY", nil, 1)
+            fitting:SetTexture(QM.UI.Icon("folio_corner"))
+            fitting:SetSize(19, 19)
+            fitting:SetPoint(corner)
+            local u = corner:find("RIGHT") and 1 or 0
+            local v = corner:find("BOTTOM") and 1 or 0
+            fitting:SetTexCoord(u, 1-u, v, 1-v)
+        end
+    end
     local EDGE = {{4, 0.22}, {10, 0.11}, {18, 0.05}}
     for _, spec in ipairs(EDGE) do
         local size, alpha = spec[1], spec[2]

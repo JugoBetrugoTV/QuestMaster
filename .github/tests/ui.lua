@@ -64,6 +64,7 @@ assert(palette.bgCard[1] == QM.SKINS.modern.bgCard[1])
 assert(palette.bgCard ~= QM.SKINS.modern.bgCard)
 
 -- Frame double tracks allocations, visibility and input callbacks.
+function wipe(t) for k in pairs(t) do t[k] = nil end end
 local allocations = 0
 local widget = {}
 local function noop() end
@@ -90,6 +91,7 @@ function widget:GetFrameLevel() return 1 end
 function widget:GetStringHeight() return 12 end
 function widget:GetParent() return self.parent end
 function widget:UnregisterAllEvents() end
+function widget:SetRotation(angle) self.angle = angle end
 function widget:SetTexture(path) self.path = path end
 function widget:SetText(text) self.caption = text end
 function widget:GetText() return self.caption or "" end
@@ -144,6 +146,10 @@ for _, name in ipairs({
     "control", "days", "destination", "dial", "done", "flag",
     "flare", "focus_off", "focus_on", "folio", "go", "grip",
     "classic_kill", "classic_collect", "classic_use", "classic_explore", "classic_talk", "classic_escort", "classic_done",
+    "folio_general", "folio_appearance", "folio_voice", "folio_tracker", "folio_guide", "folio_routes",
+    "folio_auto", "folio_map", "folio_journal", "folio_stats", "folio_advanced", "folio_lens",
+    "folio_story", "folio_days", "folio_people", "folio_seen", "folio_turn", "folio_gem",
+    "folio_tab", "folio_oak", "folio_rule", "folio_spine", "folio_corner", "folio_curl",
     "classic_lance", "classic_crystal", "classic_crest", "classic_counter", "classic_scroll", "classic_light",
     "classic_voice", "classic_tool", "classic_disclosure",
     "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
@@ -198,6 +204,9 @@ local function write(v) enabled = v end
 card.content.capture = {}
 local bottom = QM.OptionsUI.Toggle(card.content, -4, QM.L.SETTINGS, "", read, write)
 assert(bottom < -4 and card.surface.path:match("classic_panel$"))
+assert(card.band.path:match("folio_oak$"))
+card.head.scripts.OnEnter(card.head)
+card.head.scripts.OnLeave(card.head)
 do
     local row = card.content.capture[1]
     local sound = PlaySound
@@ -221,7 +230,12 @@ do
     assert(card.content.capture[1].thumb.gem.path:match("classic_thumb$"))
     card.content.capture = {}
     QM.OptionsUI.Dropdown(card.content, y, "Choice", {{value = false, text = "Off"}}, read, write)
-    assert(card.content.capture[1].dropdown.field.path:match("classic_field$"))
+    local dropdown = card.content.capture[1].dropdown
+    assert(dropdown.field.path:match("classic_field$") and dropdown.arrow.path:match("folio_turn$"))
+    dropdown.scripts.OnMouseUp()
+    assert(dropdown.arrow.angle > 0)
+    dropdown.scripts.OnHide()
+    assert(dropdown.arrow.angle < 0)
 end
 card:SetFolded(true)
 assert(not card.content:IsShown() and card.chevron[2]:IsShown())
@@ -247,7 +261,9 @@ do
     local diary = QM.Diary
     local keys = {story = "g:", days = "d:", people = "p:", seen = "s:"}
     QM.Diary = {
-        Tick = noop, NoteHolder = noop,
+        Tick = noop, NoteHolder = noop, NOTE_MAX = 500, notes = {},
+        NoteOf = function(self, key) return self.notes[key] end,
+        SetNote = function(self, key, text) self.notes[key] = text; return true end,
         List = function(self)
             local key = keys[self.chapter]
             return {{key = key.."1", label = "First"}, {key = key.."2", label = "Second"}}
@@ -277,6 +293,15 @@ do
             assert(d.surface.path:match("classic_paper$") and d.banner.path:match("classic_title$"))
             assert(d.text:GetText():find("|cFF65320FNote|r", 1, true))
             assert(d.note.classicAction.path:match("classic_button$"))
+            assert(d.spine.path:match("folio_spine$") and d.rule.path:match("folio_rule$"))
+            assert(d.chapterIcon.path:match("folio_" .. chapter .. "$"))
+            assert(hub.nav[page].icon.path == d.chapterIcon.path)
+            assert(d.footer.count:GetText() == "1 / 2" and not d.footer.prev.target)
+            d.footer.nextPage.scripts.OnClick()
+            assert(d.footer.count:GetText() == "2 / 2" and not d.footer.nextPage.target)
+            assert(d.shownKey == keys[chapter].."2")
+            d.footer.prev.scripts.OnClick()
+            assert(d.shownKey == keys[chapter].."1")
             assert(d.map.zoomIn.bg.path:match("classic_button$"))
             assert(d.tag:IsShown() == (chapter == "people" or chapter == "seen"))
             assert(d.map:IsShown() == (chapter == "story"))
@@ -294,20 +319,50 @@ do
             hub.searchBox:SetText("second")
             QM.Hub:Refresh()
             assert(d.shownKey == keys[chapter].."2" and d.scroll:GetVerticalScroll() == 0)
+            assert(d.footer.count:GetText() == "1 / 1" and not d.footer.prev.target and not d.footer.nextPage.target)
             d.scroll:SetVerticalScroll(12)
             QM.Hub:Refresh()
             assert(d.scroll:GetVerticalScroll() == 12)
             hub.searchBox:SetText("none")
             QM.Hub:Refresh()
             assert(not d.shownKey and not d.note:IsShown() and not d.tag:IsShown())
+            assert(not d.footer:IsShown())
         end
     end
+    hub.searchBox:SetText("")
+    QM.Hub:Show("people")
+    local d = hub.diaryCard
+    d.note.scripts.OnClick()
+    local editor = hub.noteEditor
+    assert(editor:IsShown() and editor.entry == "p:1")
+    editor.edit:SetText("Grüße aus Sturmwind")
+    hub.searchBox:SetText("second")
+    QM.Hub:Refresh()
+    editor.save.scripts.OnClick()
+    assert(not editor:IsShown() and QM.Diary.notes["p:1"] == "Grüße aus Sturmwind" and not QM.Diary.notes["p:2"])
+    d.note.scripts.OnClick()
+    assert(hub.noteEditor == editor and editor.entry == "p:2" and editor.edit:GetText() == "")
+    editor.edit:SetText("Discard")
+    editor.edit.scripts.OnEscapePressed()
+    assert(not editor:IsShown() and not QM.Diary.notes["p:2"])
+    hub.searchBox:SetText("")
+    local limit = QM.Hub.DIARY_ROWS
+    QM.Hub.DIARY_ROWS = 1
+    QM.Hub:Refresh()
+    assert(hub.pool.diaryRow.list[1].diaryKey == "p:2")
+    d.footer.prev.scripts.OnClick()
+    assert(hub.pool.diaryRow.list[1].diaryKey == "p:1")
+    local total = allocations
+    for _ = 1, 5 do d.footer.nextPage.scripts.OnClick(); d.footer.prev.scripts.OnClick() end
+    assert(allocations == total, "turning pages allocated new frames")
+    QM.Hub.DIARY_ROWS = limit
     QM:ApplySkin("modern")
     hub = QM.Hub.frame
     hub.searchBox:SetText("")
     QM.Hub:Show("people")
     assert(hub.diaryCard.text:GetText():find("|cFF8A5A2BNote|r", 1, true))
     assert(not hub.diaryCard.note.classicAction and not hub.searchBox.field.path)
+    assert(not hub.diaryCard.footer and not hub.diaryCard.spine)
     assert(not hub.diaryCard.banner:IsShown() and not hub.trim:IsShown())
     QM:ApplySkin("astral")
     hub = QM.Hub.frame
@@ -357,13 +412,13 @@ QM.indexBuild = {locale = "deDE", items = items, names = {}, failed = {}, next =
 assert(#QM:SearchSettings("search [1]") == 1)
 QM:ShowSettingsSearch("test")
 local popup = settings.searchPopup
-assert(popup.rows[1].item == items[1])
+assert(popup.rows[1].item == items[1] and popup.rows[1].glyph.path:match("folio_general$"))
 popup.scripts.OnMouseWheel(popup, -1)
 assert(popup.rows[1].item == items[10])
 popup:Page(1)
 assert(popup.rows[3].item == items[21] and not popup.rows[4]:IsShown())
 QM:ShowSettingsSearch("none")
-assert(not popup.rows[1].item and popup.rows[1].label.caption == QM.L.SEARCH_NO_RESULT)
+assert(not popup.rows[1].item and not popup.rows[1].glyph:IsShown() and popup.rows[1].label.caption == QM.L.SEARCH_NO_RESULT)
 QM:ShowSettingsSearch("")
 assert(not popup:IsShown())
 debug.setupvalue(QM.BuildSettingsIndex, settingsIndex, nil)
@@ -495,6 +550,19 @@ do
     owner:SetWidth(36)
     QM.UI.ClassicGleam(owner)
     assert(not owner.classicLight:IsShown())
+    local page = CreateFrame("Frame")
+    page.scroll = CreateFrame("ScrollFrame", nil, page)
+    QM.UI.TurnPage(page, 1, 340)
+    local turn = page.curl.motion
+    assert(page.curl:IsShown() and turn.played == 1)
+    QM.UI.TurnPage(page, -1, 600)
+    assert(page.curl.motion == turn and turn.played == 2)
+    turn.scripts.OnFinished()
+    assert(not page.curl:IsShown())
+    QM.UI.TurnPage(page, 1, 360)
+    profile.animations = false
+    QM.UI.TurnPage(page, 1, 360)
+    assert(not page.curl:IsShown() and turn.played == 3)
     local knob = CreateFrame("Frame")
     profile.animations = true
     QM.UI.SlideSwitch(knob, 22)
@@ -515,7 +583,6 @@ do
 end
 -- Navigation transitions and live crystal rotation, without game map data.
 do
-    function widget:SetRotation(angle) self.angle = angle end
     profile.arrow.style, profile.arrow.enabled, profile.enabled = "modern", true, true
     C_Timer = {After = noop}
     QM:InitializeArrow()
@@ -564,7 +631,6 @@ do
     assert(pin.icon.path:match("disc_loot$"))
     QM:ReleaseMinimapPin(pin)
     profile.map.markStyle, profile.map.symbolStyle = "auto", "medal"
-    function wipe(t) for k in pairs(t) do t[k] = nil end end
     function QM:MapQuests() return {[42] = {objectives = {{type="item"}, {type="kill"}}}} end
     function QM:GetQuestObjectiveLocationsFixed()
         return {{{x=0.1,y=0.1,mapId=1}}, {{x=0.2,y=0.1,mapId=1}}}
@@ -846,9 +912,35 @@ do
     QM:ApplySkin("astral")
     local settings = QM:CreateSettingsPanel()
     assert(settings.surface.path:match("classic_hide$"))
-    assert(settings.tabs.general.surface.path:match("classic_zone$"))
+    assert(settings.tabs.general.surface.path:match("folio_tab$"))
     assert(settings.titleBand.path:match("classic_title$"))
+    assert(settings.spine.path:match("folio_spine$") and settings.searchBox.glass.path:match("folio_lens$"))
+    local n = 0
+    for id, tab in pairs(settings.tabs) do
+        assert(tab.icon.path:match("folio_" .. id .. "$"))
+        tab.scripts.OnEnter(tab)
+        tab.scripts.OnLeave(tab)
+        n = n + 1
+    end
+    assert(n == 11)
+    settings:SetWidth(600)
+    settings:LayoutSidebar(560)
+    assert(settings.header.crest.path:match("classic_seal$"))
+    settings:SetWidth(1100)
+    settings:LayoutSidebar(800)
+    assert(settings.header.crest.path:match("classic_crest$"))
+    QM:SelectTab("tracker")
+    assert(settings.tabs.tracker.indicator:IsShown() and not settings.tabs.general.indicator:IsShown())
+    QM.Routes = QM.Routes or {}
+    QM.Routes.Library = {OnChanged = noop}
+    QM.Routes.Codec = {ForEditBox = function(text) return text end}
+    loadModule("Modules/Routes/Options")
+    local transfer = QM.Routes.ShowTransferWindow({text = "Test"})
+    assert(transfer.leather.path:match("classic_hide$") and transfer.closeButton.plate.path:match("classic_button$"))
+    assert(transfer.edit:GetText() == "Test" and not transfer.confirmButton:IsShown())
+    transfer:Hide()
     QM:ApplySkin("modern")
+    assert(not transfer.leather.path and not transfer.closeButton.plate.path)
     QM:RebuildSettingsWindow()
     assert(not QM.OptionsUI.Frame().titleBand and not view.qmTrim.path)
     loadModule("Modules/TrackerExtras")

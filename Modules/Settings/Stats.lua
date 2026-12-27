@@ -303,6 +303,12 @@ local function CreateProgressBarWidget(parent, width, height)
     bar.fill:SetPoint("TOPLEFT", 1, -1)
     bar.fill:SetHeight(height - 2)
     bar.fill:SetTexture("Interface\\Buttons\\WHITE8x8")
+    if QM.UI.IsAstral() then
+        local trough = bar:CreateTexture(nil, "BORDER", nil, 1)
+        trough:SetTexture(QM.UI.Icon("xp_trough"))
+        trough:SetAllPoints()
+        bar.fill:SetTexture(QM.UI.Icon("xp_fill"))
+    end
     bar.fill:SetVertexColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], 0.85)
 
     bar.text = bar:CreateFontString(nil, "OVERLAY")
@@ -313,6 +319,7 @@ local function CreateProgressBarWidget(parent, width, height)
     function bar:SetProgress(current, total, label)
         local pct = total > 0 and (current / total) or 0
         pct = math.min(pct, 1)
+        self.fill:SetShown(pct > 0)
         self.fill:SetWidth(math.max((self:GetWidth() - 2) * pct, 1))
         self.text:SetText(label or string.format("%d/%d (%.0f%%)", current, total, pct * 100))
     end

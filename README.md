@@ -119,6 +119,12 @@ To switch, open `/qm` → **Appearance**, select the first design (the base skin
 and choose **Astral** or **Modern** in the skin list. The arrow's Classic style
 keeps its own artwork. Use `/reload` to refresh any windows that were already open.
 
+The settings sidebar and search results use the same eleven category icons.
+In the diary, the arrows at the foot of the page follow the current search.
+Select **Note** to write on the parchment, then **Save** to keep your changes
+or press Escape to discard the edit. Disabling animations also stops page
+turns and highlights.
+
 ## Settings
 
 Type `/qm` and enter one or more words in the search field. You can use English

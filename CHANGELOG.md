@@ -4,6 +4,20 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0-beta.15] - 2026-12-27 — Classic settings and diary
+
+- All eleven settings categories have their own icons, also shown in search results. The window now shares the tracker's winged crest. Oak headers, ruby details and brass controls carry through to section tabs, sliders, dropdowns, route tools and statistics.
+- The four diary chapters have illustrated tabs, a stitched binding and a parchment page with a fixed page counter. The arrows follow your search results. Story maps have brass corners. The new note editor saves to the entry you opened, even if the list refreshes.
+- Page turns, highlights and button animations follow the existing animation setting. Existing Astral profiles pick up the artwork automatically.
+
+**Deutsch**
+
+- Alle elf Einstellungskategorien haben eigene Symbole, die auch in der Suche erscheinen. Das Wappen des Trackers, Holzleisten, Rubine und Messingbeschläge verbinden die Untermenüs, Schieberegler, Auswahlfelder, Routenwerkzeuge und Statistiken.
+- Die vier Tagebuchkapitel erhalten illustrierte Register, einen genähten Buchrücken und Pergamentseiten. Mit den Pfeilen unten blätterst du auch durch Suchergebnisse. Die Karten haben Messingecken. Im neuen Notizfenster speicherst du beim ursprünglichen Eintrag, selbst wenn sich die Liste aktualisiert.
+- Seitenwechsel, Lichtreflexe und Schaltflächen berücksichtigen deine Animationseinstellung. Bestehende Astral-Profile erhalten das Design automatisch.
+
+---
+
 ## [3.31.0-beta.14] - 2026-12-27 — Classic tracker, forged arrow and waypoint fix
 
 - The tracker has a winged crest, embossed title and zone bands, brass counters and a parchment guide. Seven new icons distinguish quest types. Hovering over Navigate sends a glint across the rim. Narrow trackers use the small seal.

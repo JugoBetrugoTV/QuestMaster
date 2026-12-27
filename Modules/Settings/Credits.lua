@@ -120,9 +120,9 @@ function QM:CreateCreditsTab(content)
     wash:SetVertexColor(ar, ag, ab, 0.12)
 
     local logo = hero:CreateTexture(nil, "ARTWORK")
-    logo:SetSize(72, 72)
+    logo:SetSize(72, UI.IsAstral() and 36 or 72)
     logo:SetPoint("TOPLEFT", 22, -22)
-    logo:SetTexture(UI.Icon(UI.IsAstral() and "classic_seal" or "logo"))
+    logo:SetTexture(UI.Icon(UI.IsAstral() and "classic_crest" or "logo"))
     local glow = hero:CreateTexture(nil, "BACKGROUND", nil, 3)
     glow:SetTexture(UI.Icon("glow"))
     glow:SetSize(150, 150)
@@ -131,7 +131,7 @@ function QM:CreateCreditsTab(content)
 
     local name = Text(hero, 26, 1, 1, 1, true)
     name:SetPoint("TOPLEFT", logo, "TOPRIGHT", 20, -2)
-    name:SetText(UI.AccentCode() .. "Quest|r|cFFFFFFFFMaster|r")
+    name:SetText(UI.IsAstral() and "|cFFFFD154QuestMaster|r" or UI.AccentCode() .. "Quest|r|cFFFFFFFFMaster|r")
 
     -- the version, as a small plate in the theme's colour; the edition beside it.
     -- The version is the TOC's own, never a fixed text (it said 1.3 for a long time)

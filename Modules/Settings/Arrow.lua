@@ -287,12 +287,20 @@ function QM:CreateArrowTab(content)
 
         btn.text = btn:CreateFontString(nil, "OVERLAY")
         btn.text:SetFont(QM:GetFont(), FONT_SIZES.small, "")
-        btn.text:SetPoint("LEFT", 4, 0)
+        if QM.UI.IsAstral() then
+            btn.pin = btn:CreateTexture(nil, "ARTWORK")
+            btn.pin:SetTexture(QM.UI.Icon("folio_guide"))
+            btn.pin:SetPoint("LEFT", 3, 0)
+            btn.pin:SetSize(16, 16)
+        end
+        btn.text:SetPoint("LEFT", btn.pin and 24 or 4, 0)
+        btn.text:SetWordWrap(false)
         btn.text:SetPoint("RIGHT", -4, 0)
         btn.text:SetJustifyH("LEFT")
         btn.text:SetTextColor(COLORS.textGray[1], COLORS.textGray[2], COLORS.textGray[3])
 
         btn:SetScript("OnEnter", function(self)
+            if self.pin then QM.UI.Pop(self.pin, 1.18) end
             self.bg:SetColorTexture(0.3, 0.3, 0.2, 0.5)
             self.text:SetTextColor(1, 0.85, 0.3)
         end)
