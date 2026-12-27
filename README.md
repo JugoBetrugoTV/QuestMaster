@@ -115,6 +115,11 @@ rested. Seven coloured symbols identify quest types. The gem on the forged
 arrow turns green when you face the destination. At screen edges, a smaller
 arrow and distance replace the waypoint beam to leave room for action bars.
 
+The map and minimap use matching medallions. Red and blue exclamation marks
+distinguish new and repeatable quests. A gold question mark on green marks
+a turn-in. The active objective has four gold pointers. They stay in place
+when you disable the moving glint on the route and the waypoint effects.
+
 To switch, open `/qm` → **Appearance**, select the first design (the base skin)
 and choose **Astral** or **Modern** in the skin list. The arrow's Classic style
 keeps its own artwork. Use `/reload` to refresh any windows that were already open.

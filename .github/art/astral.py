@@ -4,6 +4,7 @@ from pathlib import Path
 from random import Random
 
 import cairosvg
+import atlas
 from PIL import Image
 
 out = Path("Media/Astral")
@@ -149,14 +150,6 @@ draw("navarrow", 128, 128, """
 <path fill="#aaa" d="M64 11V77L99 99Z"/>
 <path fill="#202020" d="M64 33L80 74 64 65 48 74Z"/>
 <path fill="white" d="M64 46L69 63 64 59 59 63Z M64 89L73 100 64 110 55 100Z"/>""")
-draw("marker_pin", 64, 64, """
-<path fill="white" stroke="#151515" stroke-width="2" fill-rule="evenodd"
- d="M32 1L56 8V28Q56 45 32 63Q8 45 8 28V8Z M32 9A17 17 0 1 0 32 43A17 17 0 1 0 32 9Z"/>
-<path fill="#999" d="M32 59V46L43 43Z M12 13L32 3 19 13Z"/>""")
-draw("marker_ground", 128, 64, """
-<g fill="none" stroke="white"><ellipse cx="64" cy="32" rx="56" ry="25" stroke-width="3"/>
-<ellipse cx="64" cy="32" rx="46" ry="20" stroke-dasharray="14 5" stroke-opacity=".8" stroke-width="2"/></g>
-<path fill="white" d="M64 0L72 8 64 17 56 8Z M64 64L72 56 64 47 56 56Z M0 32L8 27 22 32 8 37Z M128 32L120 27 106 32 120 37Z"/>""")
 # Straight edges cross the slice boundaries at 16 and 48.
 shape = "M11 1H53L63 11V53L53 63H11L1 53V11Z"
 draw("card", 64, 64, f'<path fill="white" d="{shape}"/>')
@@ -249,6 +242,8 @@ for kind, symbol in kinds.items():
     draw("classic_" + kind, 64, 64, metal + symbol)
 samples = "".join(f'<g transform="translate({466+i*45} 44) scale(.6)">{symbol}</g>'
                   for i, symbol in enumerate(kinds.values()))
+
+atlas.build(draw, metal, kinds)
 
 # Render the PR artwork key from the same vector sources as the game textures.
 preview = f"""
@@ -421,32 +416,6 @@ for name, path in chart.items():
     if flat:
         draw(flat, 64, 64, glyph(2.35, "#070707", width + 2.4) + glyph(2.35, "white", width))
 
-draw("map_halo", 128, 128, """
-<defs><radialGradient id="h"><stop stop-color="white" stop-opacity="0"/>
-<stop offset=".4" stop-color="white" stop-opacity=".12"/>
-<stop offset=".56" stop-color="white" stop-opacity=".89"/>
-<stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs>
-<circle cx="64" cy="64" r="64" fill="url(#h)"/>""")
-draw("quest_area", 256, 256, """
-<defs><radialGradient id="a"><stop stop-color="white" stop-opacity=".22"/>
-<stop offset=".78" stop-color="white" stop-opacity=".55"/>
-<stop offset=".94" stop-color="white" stop-opacity=".14"/>
-<stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs>
-<circle cx="128" cy="128" r="128" fill="url(#a)"/>
-<circle cx="128" cy="128" r="108" fill="none" stroke="white" stroke-width="3" stroke-dasharray="24 5 3 5"/>""")
-draw("marker_beam", 64, 256, """
-<defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/>
-<stop offset=".7" stop-color="white" stop-opacity=".5"/><stop offset="1" stop-color="white"/></linearGradient></defs>
-<path d="M2 0H62L36 256H28Z" fill="url(#b)" opacity=".23"/>
-<path d="M26 0H38L34 256H30Z" fill="url(#b)"/>
-<path d="M12 0L28 256M52 0L36 256" stroke="url(#b)" stroke-width="2"/>
-<path d="M32 153L36 163 32 173 28 163Z M32 180L41 195 32 210 23 195Z" fill="white" opacity=".8"/>""")
-draw("marker_flare", 128, 128, """
-<defs><radialGradient id="a"><stop stop-color="white" stop-opacity=".65"/>
-<stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs>
-<circle cx="64" cy="64" r="64" fill="url(#a)"/>
-<path d="M0 64L57 61 64 7 71 61 128 64 71 67 64 121 57 67Z" fill="white" opacity=".72"/>
-<circle cx="64" cy="64" r="34" stroke="white" fill="none" stroke-dasharray="22 5" opacity=".58"/>""")
 draw("bearing", 128, 128, """
 <path d="M21 25Q64 -12 107 25" stroke="#211208" stroke-width="9" fill="none"/>
 <path d="M21 25Q64 -12 107 25" stroke="#ffda83" stroke-width="4" fill="none"/>
@@ -455,11 +424,6 @@ draw("bearing", 128, 128, """
 draw("arrival", 128, 128, """
 <circle cx="64" cy="64" r="49" fill="#23321a" stroke="#ddad5e" stroke-width="5"/>
 <path d="M32 65L55 87 95 39" stroke="#f8e9ae" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>""")
-draw("launcher", 128, 128, """
-<circle cx="64" cy="64" r="62" fill="#251612" stroke="#e4b769" stroke-width="4"/>
-<circle cx="64" cy="64" r="41" fill="#631f11" stroke="#e1ae61" stroke-width="3"/>
-<g stroke="#ffde8a">""" + ticks(56, 16, 10, 5) + '</g>' + rose)
-
 # Wide tracker banner. Keep the left half dark for long destination names.
 night = Random(31)
 stars = "".join(

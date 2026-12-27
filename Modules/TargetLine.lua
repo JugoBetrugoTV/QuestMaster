@@ -45,6 +45,25 @@ TL.MAP_FRAME_LEVEL = 2010 -- 2.79.7: at least this - the map's pins and areas st
 
 local DOT_ART = "Interface\\AddOns\\QuestMaster\\Media\\Icons\\disc"
 
+-- Use the two existing map clocks. Change only the last and next facet
+-- between redraws, regardless of the total length of the route.
+local function TrailArt()
+    return QM.UI and QM.UI.Icon and QM.UI.Icon("atlas_trail") or DOT_ART
+end
+
+local function Shine(field, dots, count, art, r, g, b, alpha)
+    local nextDot
+    if count > 1 and art ~= DOT_ART and QM.UI.AnimationsOn() then
+        local dot = dots[math.floor(GetTime() * 5) % count + 1]
+        nextDot = dot.dot or dot.tex
+    end
+    local last = TL[field]
+    if last == nextDot then return end
+    if last then last:SetVertexColor(r, g, b, alpha) end
+    if nextDot then nextDot:SetVertexColor(1, 0.96, 0.72, 1) end
+    TL[field] = nextDot
+end
+
 local function Settings()
     return QM.db and QM.db.profile and QM.db.profile.arrow or nil
 end
@@ -161,7 +180,7 @@ function TL:ReleaseMinimap()
         if pins then pins:RemoveMinimapIcon("QuestMasterLine", dot) end
     end
     minimapShown = {}
-    self.minimapKey = nil
+    self.minimapKey, self.miniShine = nil, nil
 end
 
 function TL:MinimapDotCount() return #minimapShown end
@@ -182,7 +201,12 @@ function TL:UpdateMinimap()
     local move = self.MOVE_YARDS
     local key = string.format("%d:%d:%d:%.1f:%.1f:%.2f:%.2f:%.2f", tInstance or 0,
         math.floor(px / move), math.floor(py / move), tx, ty, r, g, b)
-    if key == self.minimapKey then return end
+    local art = TrailArt()
+    if key == self.minimapKey and self.miniArt == art then
+        Shine("miniShine", minimapShown, #minimapShown, art, r, g, b, 0.95)
+        return
+    end
+    self.miniArt = art
     self:ReleaseMinimap()
     self.minimapKey = key
     local places = TL.Along(px, py, tx, ty, self.MINIMAP_START, self.MINIMAP_STEP, self.MINIMAP_REACH,
@@ -190,10 +214,16 @@ function TL:UpdateMinimap()
     for _, place in ipairs(places) do
         local dot = MinimapDot()
         dot.inUse = true
+        dot.dot:SetTexture(art)
+        dot.shadow:SetTexture(art)
+        local size = self.DOT_MINIMAP + (art ~= DOT_ART and 1 or 0)
+        dot:SetSize(size, size)
+        dot.shadow:SetSize(size + 2, size + 2)
         dot.dot:SetVertexColor(r, g, b, 0.95)
         pins:AddMinimapIconWorld("QuestMasterLine", dot, tInstance, place[1], place[2], false)
         minimapShown[#minimapShown + 1] = dot
     end
+    Shine("miniShine", minimapShown, #minimapShown, art, r, g, b, 0.95)
 end
 
 -- ----------------------------------------------------------------------------
@@ -258,7 +288,7 @@ function TL:ReleaseMap()
         mapDots[i].shadow:Hide()
     end
     mapUsed = 0
-    self.mapKey = nil
+    self.mapKey, self.mapShine = nil, nil
 end
 
 function TL:MapDotCount() return mapUsed end
@@ -309,7 +339,12 @@ function TL:UpdateMap()
     end
     local r, g, b = self:Color()
     local key = string.format("%d:%.4f:%.4f:%.4f:%.4f:%.1f:%.1f:%.2f:%.2f:%.2f", mapId, ax, ay, bx, by, w, h, r, g, b)
-    if key == self.mapKey then return end
+    local art = TrailArt()
+    if key == self.mapKey and self.mapArt == art then
+        Shine("mapShine", mapDots, mapUsed, art, r, g, b, 0.9)
+        return
+    end
+    self.mapArt, self.mapShine = art, nil
     self.mapKey = key
     -- in the layer's units: x to the right, y down from its top edge
     local places = TL.Along(ax * w, ay * h, bx * w, by * h, self.MAP_START, self.MAP_STEP, nil,
@@ -320,6 +355,14 @@ function TL:UpdateMap()
         if x >= 0 and y >= 0 and x <= w and y <= h then
             n = n + 1
             local dot = MapDot(n)
+            if dot.art ~= art then
+                dot.art = art
+                local size = self.DOT_MAP + (art ~= DOT_ART and 1 or 0)
+                dot.tex:SetTexture(art)
+                dot.tex:SetSize(size, size)
+                dot.shadow:SetTexture(art)
+                dot.shadow:SetSize(size + 2, size + 2)
+            end
             dot.tex:ClearAllPoints()
             dot.tex:SetPoint("CENTER", layer, "TOPLEFT", x, -y)
             dot.tex:SetVertexColor(r, g, b, 0.9)
@@ -334,6 +377,7 @@ function TL:UpdateMap()
         mapDots[i].shadow:Hide()
     end
     mapUsed = n
+    Shine("mapShine", mapDots, n, art, r, g, b, 0.9)
 end
 
 -- The layer over the map's canvas, made when the map is first open with the line on

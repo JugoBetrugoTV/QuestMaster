@@ -1,6 +1,6 @@
 # A version tag (the TOC's version, for example 3.24.0) packs the addon as it is and uploads it to
 # Wago (project BNBw9L6x) and to a GitHub release - .github/release.sh. The Wago key is the
-# repository secret WAGO_API_TOKEN. Manual runs preview the package unless a beta version is supplied.
+# repository secret WAGO_API_TOKEN. Manual runs preview the package unless an exact version is supplied.
 name: Release
 
 on:
@@ -9,6 +9,11 @@ on:
       - "*"
   workflow_dispatch:
     inputs:
+      wago_stable:
+        description: "Publish a stable release to Wago only. Enter the exact x.y.z version from the TOC."
+        type: string
+        required: false
+        default: ""
       wago_beta:
         description: "Publish only to Wago. Enter the exact x.y.z-beta.N version or leave blank for a preview."
         type: string
@@ -20,7 +25,7 @@ permissions:
 
 jobs:
   release:
-    if: github.event_name == 'push' || inputs.wago_beta == ''
+    if: github.event_name == 'push' || (inputs.wago_beta == '' && inputs.wago_stable == '')
     runs-on: ubuntu-latest
     steps:
       - name: Check out the addon
@@ -35,8 +40,8 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
         run: bash .github/release.sh
 
-  wago-beta:
-    if: github.event_name == 'workflow_dispatch' && inputs.wago_beta != '' && github.ref_type == 'branch'
+  wago-only:
+    if: github.event_name == 'workflow_dispatch' && (inputs.wago_beta != '' || inputs.wago_stable != '') && github.ref_type == 'branch'
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -44,10 +49,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Publish beta to Wago only
+      - name: Publish to Wago only
         env:
           ADDON: QuestMaster
           WAGO_ID: BNBw9L6x
+          WAGO_STABLE: ${{ inputs.wago_stable }}
           WAGO_BETA: ${{ inputs.wago_beta }}
           WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
         run: bash .github/release.sh

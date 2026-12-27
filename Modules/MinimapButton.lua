@@ -103,10 +103,23 @@ function QM:InitializeMinimapButton()
     local button = LDBIcon.GetMinimapButton and LDBIcon:GetMinimapButton("QuestMaster")
     if button and button.icon and button.HookScript then
         button:HookScript("OnEnter", function(self)
-            if QM.UI.IsAstral() then QM.UI.Pop(self.icon, 1.14) end
+            if QM.UI.IsAstral() and QM.UI.AnimationsOn() then
+                QM.UI.Pop(self.icon, 1.14)
+                if not self.qmGlint then
+                    self.qmGlint = self:CreateTexture(nil, "OVERLAY", nil, 2)
+                    self.qmGlint:SetTexture(QM.UI.Icon("star"))
+                    self.qmGlint:SetBlendMode("ADD")
+                    self.qmGlint:SetSize(14, 14)
+                    self.qmGlint:SetPoint("CENTER", self.icon, "TOPRIGHT", -4, -4)
+                    self.qmGlint:SetVertexColor(1, 0.85, 0.46)
+                    self.qmGlint:Hide()
+                end
+                QM.UI.Burst(self.qmGlint)
+            end
         end)
     end
     QM.UI.OnRestyle(function()
+        if button and button.qmGlint then button.qmGlint:Hide() end
         QuestMasterLDB.icon = QM.UI.Icon("launcher") or QM.UI.Icon("logo")
     end)
 end

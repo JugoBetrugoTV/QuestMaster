@@ -855,7 +855,7 @@ function Town:ApplySymbol(pin, c, medalSize)
     local medal = self.MEDALS[c.key]
     local style = QM.SymbolStyle and QM:SymbolStyle() or "medal"
     local picture = medal and style == "medal" and QM.UI and QM.UI.Icon and QM.UI.Icon(medal[1]) or nil
-    local crest = picture and QM.UI.Icon("medal_crest") or nil
+    local crest = picture and (QM.UI.Icon("atlas_crest") or QM.UI.Icon("medal_crest")) or nil
     if picture and crest then
         local tint = medal[2] or {1.0, 0.82, 0.2}
         pin.icon:SetTexture(picture)

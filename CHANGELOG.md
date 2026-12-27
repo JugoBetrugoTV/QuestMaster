@@ -4,6 +4,22 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.31.0] - 2026-12-27 — Classic maps and navigation
+
+- Astral brings the Classic tracker, settings, diary and navigation together with oak panels, brass trim and parchment. New profiles start with Astral. Existing profiles keep their selected skin. To switch, open `/qm` → Appearance and choose Astral in the base design.
+- The world map and minimap share new quest badges. Look for red for new quests, blue for repeatable quests and green for turn-ins. Gold pointers mark the active objective, even with animations off. When a quest has several locations, both maps prioritise the waypoint.
+- Follow the glint along the route to a winged crest and a pillar of light. Near the edge of the screen, a small arrow and distance leave space for the action bars. The animation setting also controls the map highlights and waypoint effects.
+- If the new textures are missing after updating, quit and restart WoW.
+
+**Deutsch**
+
+- Astral verbindet Tracker, Einstellungen, Tagebuch und Navigation im Classic-Stil mit Eichenholz, Messing und Pergament. Neue Profile starten mit Astral. Bestehende Profile behalten ihren gewählten Skin. Zum Wechseln öffnest du mit `/qm` das Menü für das Aussehen und wählst im Basisdesign Astral.
+- Weltkarte und Minimap verwenden dieselben neuen Questabzeichen. Rot steht für neue Quests, Blau für wiederholbare Quests und Grün für die Abgabe. Goldene Spitzen markieren das aktive Ziel auch ohne Animationen. Bei mehreren Fundorten bevorzugen beide Karten den Ort am Wegpunkt.
+- Ein Lichtreflex wandert entlang der Route zum geflügelten Wappen mit Lichtsäule. Am Bildschirmrand lassen ein kleiner Pfeil und die Entfernung Platz für die Aktionsleisten. Die Animationseinstellung gilt auch für die Karteneffekte und den Wegpunkt.
+- Falls nach dem Update Grafiken fehlen, beende WoW vollständig und starte es erneut.
+
+---
+
 ## [3.31.0-beta.15] - 2026-12-27 — Classic settings and diary
 
 - All eleven settings categories have their own icons, also shown in search results. The window now shares the tracker's winged crest. Oak headers, ruby details and brass controls carry through to section tabs, sliders, dropdowns, route tools and statistics.

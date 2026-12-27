@@ -119,6 +119,67 @@ local DANGER_COLORS = {
 -- Pin Frame Creation
 -- ============================================================================
 
+-- Only one objective per map gets an animated halo. The four gold
+-- pointers remain visible when the player turns motion off.
+local function FocusPin(pin, on)
+    if not on then
+        if pin.focusHalo then QM.UI.StopRipple(pin.focusHalo) end
+        if pin.focusArt then pin.focusArt:Hide() end
+        return
+    end
+    if not pin.focusArt then
+        pin.focusArt = pin:CreateTexture(nil, "OVERLAY", nil, 2)
+        pin.focusArt:SetPoint("CENTER")
+        pin.focusArt:SetTexture(QM.UI.Icon("atlas_focus"))
+        pin.focusHalo = pin:CreateTexture(nil, "BACKGROUND", nil, -1)
+        pin.focusHalo:SetPoint("CENTER")
+        pin.focusHalo:SetTexture(QM.UI.Icon("map_halo"))
+        pin.focusHalo:SetBlendMode("ADD")
+        pin.focusHalo:Hide()
+    end
+    local size = pin:GetWidth()
+    pin.focusArt:SetSize(size * 1.95, size * 1.95)
+    pin.focusArt:Show()
+    pin.focusHalo:SetSize(size * 1.3, size * 1.3)
+    pin.focusHalo:SetVertexColor(1, 0.78, 0.32)
+    QM.UI.Ripple(pin.focusHalo)
+end
+
+-- Pins keep their original zone coordinates even on continent maps.
+local function TargetDistanceSquared(wp, loc)
+    if wp.mapId and wp.mapId == loc.mapId and wp.x and wp.y and loc.x and loc.y then
+        return (wp.x - loc.x)^2 + (wp.y - loc.y)^2
+    end
+end
+
+local function RefreshFocus(pins, field)
+    local wp = QM.currentWaypoint
+    local best, distance
+    if wp and wp.questId and QM.UI.IsAstral() and QM:SymbolStyle() ~= "wow" then
+        for _, pin in ipairs(pins) do
+            local data = pin.pinData
+            if data and data.questId == wp.questId and data.pinType ~= "party"
+                and (not wp.mapId or wp.mapId == data.mapId)
+                and (not wp.objectiveIndex or data.objectiveIndex == wp.objectiveIndex
+                    or (wp.objectiveIndex == 0 and data.pinType == "available")) then
+                local delta = TargetDistanceSquared(wp, data) or math.huge
+                if not best or delta < distance then best, distance = pin, delta end
+            end
+        end
+    end
+    if QM[field] and QM[field] ~= best then FocusPin(QM[field], false) end
+    QM[field] = best
+    if best then FocusPin(best, true) end
+end
+
+function QM:RefreshMinimapFocus()
+    RefreshFocus(activeMinimapPins, "focusedMinimapPin")
+end
+
+function QM:RefreshWorldFocus()
+    RefreshFocus(activeWorldPins, "focusedWorldPin")
+end
+
 function QM:InitializeMapPins()
     self.mapPinsReady = true
     worldMapPinPool = {}
@@ -132,20 +193,19 @@ function QM:InitializeMapPins()
     activeDangerZones = {}
     activePatrolLines = {}
 
-    -- A new target decides which minimap pin may stick to the rim: redraw
-    -- the minimap when the waypoint's quest changes (not on every call).
+    -- A new target can be another spawn of the very same objective.
     if hooksecurefunc and not self.minimapTargetHooked then
         self.minimapTargetHooked = true
         local function TargetChanged()
-            local questId = QM.currentWaypoint and QM.currentWaypoint.questId
-            local objective = QM.currentWaypoint and QM.currentWaypoint.objectiveIndex
-            if questId == QM.lastMinimapTarget and objective ~= QM.lastMinimapObjective then
-                QM:RefreshMinimapFocus()
-            end
-            QM.lastMinimapObjective = objective
-            if questId ~= QM.lastMinimapTarget then
-                QM.lastMinimapTarget = questId
-                if QM.UpdateMinimapPins then pcall(QM.UpdateMinimapPins, QM) end
+            local wp = QM.currentWaypoint or {}
+            local questChanged = wp.questId ~= QM.lastMinimapTarget
+            if not questChanged and wp.objectiveIndex == QM.lastMinimapObjective
+                and wp.mapId == QM.lastPinMap and wp.x == QM.lastPinX and wp.y == QM.lastPinY then return end
+            QM.lastMinimapTarget, QM.lastMinimapObjective = wp.questId, wp.objectiveIndex
+            QM.lastPinMap, QM.lastPinX, QM.lastPinY = wp.mapId, wp.x, wp.y
+            QM:RefreshWorldFocus()
+            if QM.UpdateMinimapPins then pcall(QM.UpdateMinimapPins, QM) end
+            if questChanged then
                 -- With "Only tracked quests" the quests the world map draws are the tracked ones plus
                 -- the arrow's: another target is another set (Kopl: icons missing or stale until the
                 -- map was closed and opened)
@@ -655,7 +715,7 @@ end
 -- Is this pin the place the arrow points at?
 function QM:PinIsTarget(data)
     local wp = self.currentWaypoint
-    if type(data) ~= "table" or not wp or not data.x or not data.y then return false end
+    if type(data) ~= "table" or not wp or not wp.x or not wp.y or not data.x or not data.y then return false end
     return data.mapId == wp.mapId and math.abs(data.x - wp.x) < 0.0005 and math.abs(data.y - wp.y) < 0.0005
 end
 
@@ -737,7 +797,7 @@ function QM:CreateWorldMapPin()
     frame.elite = frame:CreateTexture(nil, "OVERLAY")
     frame.elite:SetSize(12, 12)
     frame.elite:SetPoint("TOPLEFT", frame, "TOPLEFT", -4, 4)
-    frame.elite:SetTexture(QM.UI.Icon("mark_elite"))
+    QM.UI.SetArt(frame.elite, "mark_elite")
     frame.elite:SetVertexColor(1, 0.82, 0.25, 1)
     frame.elite:Hide()
 
@@ -745,7 +805,7 @@ function QM:CreateWorldMapPin()
     frame.rare = frame:CreateTexture(nil, "OVERLAY")
     frame.rare:SetSize(12, 12)
     frame.rare:SetPoint("TOPLEFT", frame, "TOPLEFT", -4, 4)
-    frame.rare:SetTexture(QM.UI.Icon("mark_rare"))
+    QM.UI.SetArt(frame.rare, "mark_rare")
     frame.rare:SetVertexColor(0.84, 0.88, 0.97, 1)
     frame.rare:Hide()
 
@@ -919,6 +979,10 @@ function QM:GetWorldMapPin()
 end
 
 function QM:ReleaseWorldMapPin(pin)
+    if self.focusedWorldPin == pin then
+        FocusPin(pin, false)
+        self.focusedWorldPin = nil
+    end
     GiveBack(worldMapPinPool, pin)
     pin:Hide()
     pin.pinData = nil
@@ -973,9 +1037,12 @@ function QM:PlaceMinimapPin(ref, pin, mapId, x, y, floatOnEdge)
 end
 
 function QM:ReleaseMinimapPin(pin)
+    if self.focusedMinimapPin == pin then
+        FocusPin(pin, false)
+        self.focusedMinimapPin = nil
+    end
     GiveBack(minimapPinPool, pin)
     if pin.ring then pin.ring:Hide() end
-    if pin.focusHalo then QM.UI.StopRipple(pin.focusHalo) end
     if pin.icon.SetDesaturated then pin.icon:SetDesaturated(false) end
     pin.icon:SetTexCoord(0, 1, 0, 1)
     pin:Hide()
@@ -2104,6 +2171,7 @@ function QM:UpdateWorldMapPins()
 
     -- 3.29.0: the quest under the mouse in the tracker stays lit
     if self.hoverMarks then self:LightHoverMarks("world") end
+    self:RefreshWorldFocus()
 end
 
 -- ============================================================================
@@ -2582,8 +2650,17 @@ local function ShowMedal(pin, art, ring, r, g, b, grey, size)
     layer:Show()
 end
 
+local atlasMedals = {
+    medal_ring = "atlas_ring", medal_crest = "atlas_crest",
+    medal_kill = "atlas_kill", medal_collect = "atlas_collect",
+    medal_use = "atlas_use", medal_explore = "atlas_explore",
+    medal_bang = "atlas_bang", medal_ask = "atlas_ask",
+}
 function QM:MedalArt(name)
     if self:SymbolStyle() ~= "medal" then return nil end
+    if atlasMedals[name] and self.UI and self.UI.IsAstral and self.UI.IsAstral() then
+        return self.UI.Icon(atlasMedals[name])
+    end
     return self.UI and self.UI.Icon and self.UI.Icon(name) or nil
 end
 
@@ -2658,7 +2735,7 @@ function QM:ObjectiveMarkArt(objType)
     if self:MarkStyle() == "disc" then
         name = DISC_ART[objType] or "disc_object"
     elseif self:SymbolStyle() == "medal" then
-        name = MEDAL_ART[objType] or "medal_use"
+        return self:MedalArt(MEDAL_ART[objType] or "medal_use")
     else
         name = MARK_ART[objType] or "mark_gear"
     end
@@ -3547,6 +3624,9 @@ function QM:PlaceAvailableQuestPins(currentMapId, scale, alpha, cached, from, ge
             local repeats = self:GetQuestRepeat(data.questId) ~= nil
             local bangArt = self:OwnSymbol("quest_bang")
             local medalBang = self:MedalArt("medal_bang")
+            if medalBang and repeats and not data.locked then
+                medalBang = self.UI.Icon("atlas_daily") or medalBang
+            end
             -- 3.29.0: an item starts it - a bag instead of the "!", in the look chosen
             if data.starter then
                 if medalBang then medalBang = self:MedalArt("medal_collect") or medalBang
@@ -3587,6 +3667,7 @@ function QM:PlaceAvailableQuestPins(currentMapId, scale, alpha, cached, from, ge
             table.insert(activeWorldPins, pin)
         end
     end
+    if from and self.currentWaypoint then self:RefreshWorldFocus() end
 end
 
 -- ============================================================================
@@ -4152,32 +4233,7 @@ function QM:RefreshMapMotion()
         elseif not blob.animGroup:IsPlaying() then blob.animGroup:Play() end
     end
     self:RefreshMinimapFocus()
-end
-
-function QM:RefreshMinimapFocus()
-    local wp = self.currentWaypoint
-    local target = wp and wp.questId
-    if not self.UI.AnimationsOn() or not self.UI.IsAstral() or self:SymbolStyle() == "wow" then target = nil end
-    local best
-    for _, pin in ipairs(activeMinimapPins) do
-        local data = pin.pinData
-        if target and data and data.questId == target and not data.pinType then
-            if not best or (wp.objectiveIndex and data.objectiveIndex == wp.objectiveIndex) then best = pin end
-        end
-        if pin.focusHalo then self.UI.StopRipple(pin.focusHalo) end
-    end
-    if not best then return end
-    if not best.focusHalo then
-        best.focusHalo = best:CreateTexture(nil, "BACKGROUND", nil, -1)
-        best.focusHalo:SetPoint("CENTER")
-        best.focusHalo:SetBlendMode("ADD")
-        best.focusHalo:Hide()
-    end
-    local size = best:GetWidth() * 1.15
-    best.focusHalo:SetSize(size, size)
-    best.focusHalo:SetTexture(self.UI.Icon("map_halo"))
-    best.focusHalo:SetVertexColor(self.UI.Accent())
-    self.UI.Ripple(best.focusHalo)
+    self:RefreshWorldFocus()
 end
 
 function QM:UpdateMinimapPins()
@@ -4199,7 +4255,8 @@ function QM:UpdateMinimapPins()
     -- range. Every objective, turn-in and quest giver used to, and the rim
     -- turned into a ring of icons for things nowhere near.
     local floatOnEdge = QM.db.profile.map.minimapEdge ~= false
-    local target = self.currentWaypoint and self.currentWaypoint.questId
+    local wp = self.currentWaypoint
+    local target = wp and wp.questId
 
     -- The game's own objectives chosen: QuestMaster's step aside here too
     local ownQuests = self:ShowsOwnObjectives() and self:MapQuests() or {}
@@ -4211,11 +4268,20 @@ function QM:UpdateMinimapPins()
                     if not objective.finished and dbLocations[i] then
                         local closestLoc, closestDist = nil, math.huge
 
+                        local selected = target == questId and (not wp.objectiveIndex or wp.objectiveIndex == i)
+                        -- Match the world map even for rounded waypoint coordinates.
+                        -- Fall back to the nearest spawn to the player outside that zone.
+                        local bestTarget
                         for _, loc in ipairs(dbLocations[i]) do
-                            local dist = self:GetDistanceToPoint(loc.x, loc.y, loc.mapId)
-                            if dist and dist < closestDist then
-                                closestDist = dist
-                                closestLoc = loc
+                            local delta = selected and TargetDistanceSquared(wp, loc)
+                            if delta and (not bestTarget or delta < bestTarget) then
+                                bestTarget, closestLoc = delta, loc
+                                if delta == 0 then break end
+                            elseif not bestTarget then
+                                local dist = self:GetDistanceToPoint(loc.x, loc.y, loc.mapId)
+                                if dist and dist < closestDist then
+                                    closestDist, closestLoc = dist, loc
+                                end
                             end
                         end
 
@@ -4240,7 +4306,7 @@ function QM:UpdateMinimapPins()
                             pin:SetAlpha(alpha)
 
                             self:PlaceMinimapPin("QuestMaster", pin, closestLoc.mapId, closestLoc.x, closestLoc.y,
-                                floatOnEdge and target == questId)
+                                floatOnEdge and selected)
                             table.insert(activeMinimapPins, pin)
                         end
                     end
@@ -4258,6 +4324,7 @@ function QM:UpdateMinimapPins()
                     mapId = loc.mapId,
                     title = ((QM.ShownTitle and QM:ShownTitle(questId, quest.title)) or quest.title) .. L["TURN_IN_SUFFIX"],
                     description = L["PIN_TOOLTIP_TURNIN_QUEST"],
+                    objectiveIndex = 0, pinType = "turnin",
                 }
 
                 local askArt = self:OwnSymbol("quest_ask")
@@ -4341,6 +4408,13 @@ function QM:PartyObjectiveQuests()
 end
 
 local function PartyPin(pin, size)
+    local art = QM:MedalArt("atlas_party")
+    if art then
+        size = size + 4
+        pin:SetSize(size, size)
+        ShowMedal(pin, art, QM:MedalArt("medal_ring"), 0.45, 0.7, 1, false, size)
+        return
+    end
     pin:SetSize(size, size)
     if pin.bg then
         pin.bg:SetSize(size + 4, size + 4)
@@ -4394,12 +4468,10 @@ function QM:AddPartyObjectiveMinimapPins(scale, alpha)
                 end
                 if closest and self:PlaceWithinMapFilter(closest.x, closest.y, closest.mapId) then
                     local pin = self:GetMinimapPin()
-                    pin:SetSize(MINIMAP_PIN_SIZE - 2, MINIMAP_PIN_SIZE - 2)
                     pin.pinData = {questId = questId, objectiveIndex = index, x = closest.x, y = closest.y,
                         mapId = closest.mapId, title = entry.title, description = table.concat(members, ", "),
                         pinType = "party"}
-                    pin.icon:SetTexture(ICON_OBJECTIVE_DOT)
-                    pin.icon:SetVertexColor(0.45, 0.7, 1, 1)
+                    PartyPin(pin, MINIMAP_PIN_SIZE - 2)
                     pin:SetScale(scale)
                     pin:SetAlpha((alpha or 1) * 0.85)
                     self:PlaceMinimapPin("QuestMaster", pin, closest.mapId, closest.x, closest.y, false)
@@ -4442,12 +4514,17 @@ function QM:AddAvailableQuestMinimapPins(scale, alpha, floatOnEdge)
                 level = data.level,
                 isElite = data.isElite,
                 lockReason = data.lockReason,
+                starter = data.starter,
             }
 
             -- Daily, weekly and repeatable quests: a blue "!", as the game draws them
             local repeats = self:GetQuestRepeat(data.questId) ~= nil
             local bangArt = self:OwnSymbol("quest_bang")
             local medalBang = self:MedalArt("medal_bang")
+            if medalBang and repeats and not data.locked then
+                medalBang = self.UI.Icon("atlas_daily") or medalBang
+            end
+            if data.starter and medalBang then medalBang = self:MedalArt("medal_collect") or medalBang end
             if medalBang and self:MedalArt("medal_crest") then
                 local r, g, b = 1, 0.82, 0.2
                 local lockedGrey = true

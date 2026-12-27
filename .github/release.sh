@@ -14,7 +14,13 @@ DRY_RUN="${DRY_RUN:-}"   # started by hand (Actions > Release > Run workflow): p
 # The tag has to be the version in the TOC - nothing else is uploaded
 VERSION="$(sed -n 's/^## Version:[[:space:]]*//p' "$ADDON.toc" | tr -d '\r' | head -n 1)"
 STABILITY=stable
-if [[ -n "${WAGO_BETA:-}" ]]; then
+if [[ -n "${WAGO_STABLE:-}" ]]; then
+    [[ -z "${WAGO_BETA:-}" && "$WAGO_STABLE" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$VERSION" == "$WAGO_STABLE" ]] || {
+        echo "Supply only the exact stable version from the TOC." >&2
+        exit 1
+    }
+    TAG="$VERSION"
+elif [[ -n "${WAGO_BETA:-}" ]]; then
     [[ "$WAGO_BETA" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ && "$VERSION" == "$WAGO_BETA" ]] || {
         echo "Expected the exact beta version from the TOC." >&2
         exit 1
@@ -100,7 +106,7 @@ if [[ -n "$DRY_RUN" ]]; then
     exit 0
 fi
 
-if [[ "$STABILITY" == stable ]]; then
+if [[ "$STABILITY" == stable && -z "${WAGO_STABLE:-}" ]]; then
     if gh release view "$TAG" >/dev/null 2>&1; then
         gh release upload "$TAG" "$ZIP" "$RELEASE_JSON" --clobber
     else

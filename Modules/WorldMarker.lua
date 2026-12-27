@@ -788,7 +788,7 @@ local function Content()
                 local who = QM:GetTurnInText(questId)
                 if who then detail = L["TURN_IN_TO"] .. " " .. who end
             end
-            icon = Icon("turnin") or TEX_TURNIN
+            icon = Icon("atlas_ask") or Icon("turnin") or TEX_TURNIN
         else
             local index = wp and wp.questId == questId and wp.objectiveIndex or nil
             local obj = index and index > 0 and quest.objectives and quest.objectives[index]
@@ -803,13 +803,15 @@ local function Content()
                     detail = string.format("%s  %d/%d", detail or "", obj.current, obj.required)
                 end
             end
-            icon = Icon("objective")
+            local kind = obj and QM.OBJECTIVE_KINDS and QM.OBJECTIVE_KINDS[obj.type]
+            icon = Icon("atlas_" .. (kind or "explore")) or Icon("objective")
             -- Round the objective's area: the next place of it
             if wp and wp.inArea and detail then detail = L["ARROW_IN_AREA"] .. " · " .. detail end
         end
     elseif wp then
         title = wp.description
-        icon = wp.fromGuide and (Icon("accept") or TEX_AVAILABLE) or Icon("go")
+        icon = wp.fromGuide and (Icon("atlas_bang") or Icon("accept") or TEX_AVAILABLE)
+            or Icon("atlas_explore") or Icon("go")
     elseif questId and C_QuestLog and C_QuestLog.GetTitleForQuestID then
         title = Try(C_QuestLog.GetTitleForQuestID, questId)
     end
@@ -1073,6 +1075,16 @@ function WM:Paint(complete)
     f.icon:SetVertexColor(c[1], c[2], c[3])
     f.spark:SetVertexColor(1, 0.94, 0.6)
     local lance = Icon("classic_lance")
+    if lance then
+        f.icon:SetVertexColor(1, 1, 1)
+        f.icon:SetSize(26, 26)
+        f.beamLight:SetTexture(Icon("star"))
+        f.beamLight:SetSize(15, 23)
+    else
+        f.icon:SetSize(14, 14)
+        f.beamLight:SetTexture(Icon("glow") or WHITE)
+        f.beamLight:SetSize(22, 34)
+    end
     f.edge:SetTexture(lance or Icon("navarrow"))
     if lance then
         f.edge:SetSize(32, 32)
@@ -1088,13 +1100,21 @@ function WM:Paint(complete)
     if keep then mr, mg, mb = 1, 1, 1 end
     if f.beamArt then f.beamArt:SetVertexColor(mr, mg, mb, 1) end
     if f.groundArt then f.groundArt:SetVertexColor(mr, mg, mb, 0.9) end
-    if f.pinArt then f.pinArt:SetVertexColor(mr, mg, mb, 1) end
+    if f.pinArt then
+        if lance then f.pinArt:SetVertexColor(1, 1, 1, 1)
+        else f.pinArt:SetVertexColor(mr, mg, mb, 1) end
+    end
     if f.flareArt then f.flareArt:SetVertexColor(mr, mg, mb, 0.55) end
     f.distance:SetTextColor(c[1], c[2], c[3])
     if f.eta then f.eta:SetTextColor(c[1] * 0.85 + 0.12, c[2] * 0.85 + 0.12, c[3] * 0.85 + 0.12) end
     if f.labelBg then
         local tag = QM.UI and QM.UI.Look and QM.UI.Look("markerLabel", nil)
-        local panel = QM.UI.IsAstral() and Icon("destination")
+        local panel = QM.UI.IsAstral() and Icon("classic_panel")
+        f.labelBg:SetCorner(panel and 9 or 6)
+        if QM.GetFont then
+            local font = panel and QM.GetHeaderFont and QM:GetHeaderFont() or QM:GetFont()
+            f.title:SetFont(font, 13, panel and "" or "OUTLINE")
+        end
         f.labelBg:SetTexture(panel or Icon("card"))
         if panel then f.labelBg:SetColor(1, 1, 1, 0.96)
         elseif tag then f.labelBg:SetColor(tag[1], tag[2], tag[3], tag[4])
@@ -1103,9 +1123,15 @@ function WM:Paint(complete)
     do
         -- The words on the tag: the design's ink, else as before
         local ink = QM.UI and QM.UI.Look and QM.UI.Look("markerLabelText", nil)
-        if ink and f.title then
+        if lance then
+            f.title:SetTextColor(1, 0.84, 0.40)
+            f.detail:SetTextColor(1, 0.92, 0.76)
+        elseif ink and f.title then
             f.title:SetTextColor(ink[1], ink[2], ink[3])
             if f.detail then f.detail:SetTextColor(ink[1] * 0.85, ink[2] * 0.85, ink[3] * 0.85) end
+        else
+            f.title:SetTextColor(1, 1, 1)
+            f.detail:SetTextColor(0.82, 0.82, 0.85)
         end
     end
     -- The distance's plate: the design's own where it has one (a light
@@ -1115,7 +1141,9 @@ function WM:Paint(complete)
     local def = QM.Design and QM.Design.Def and QM.Design:Def()
     local lightDesign = def and def.light and true or false
     if f.distanceBg then
-        if lightDesign and plate then f.distanceBg:SetColor(plate[1], plate[2], plate[3], plate[4])
+        f.distanceBg:SetTexture(Icon(lance and "classic_zone" or "pill"))
+        if lance then f.distanceBg:SetColor(1, 1, 1, 0.96)
+        elseif lightDesign and plate then f.distanceBg:SetColor(plate[1], plate[2], plate[3], plate[4])
         else f.distanceBg:SetColor(0, 0, 0, 0.6) end
     end
     if lightDesign then
@@ -1386,7 +1414,7 @@ function WM:UpdateMarker(dt)
             f.label:SetPoint("BOTTOM", f.head, "TOP", offset, 4)
         end
     end
-    local texture = icon or Icon("go")
+    local texture = icon or Icon("atlas_explore") or Icon("go")
     if f.iconTexture ~= texture then
         f.iconTexture = texture
         f.icon:SetTexture(texture)
@@ -1434,6 +1462,13 @@ function WM:UpdateMarker(dt)
             breathe = 0.84 + 0.16 * math.sin(f.pulse * 1.7)
         end
         f.beamArt:SetAlpha(breathe)
+        -- One slow sweep around the floating crest, using the existing
+        -- marker tick. A clamped target never leaves a stray shimmer.
+        if f.flareArt then
+            local moving = not clamped and QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() and QM.UI.AnimationsOn()
+            if moving or f.rotating then f.flareArt:SetRotation(moving and f.pulse * 0.38 or 0) end
+            f.rotating = moving
+        end
     end
     self:PaintBeamLight(f, beamUp, grounded, dt)
 

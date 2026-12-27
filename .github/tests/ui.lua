@@ -156,6 +156,9 @@ for _, name in ipairs({
     "classic_hide", "classic_frame", "classic_title", "classic_zone",
     "classic_paper", "classic_button", "classic_seal", "classic_fold",
     "horizon", "info", "knob", "launcher", "level_ring", "logo",
+    "atlas_ask", "atlas_bang", "atlas_daily", "atlas_crest", "atlas_ring", "atlas_focus",
+    "atlas_collect", "atlas_kill", "atlas_use", "atlas_explore", "atlas_party", "atlas_trail",
+    "mark_elite", "mark_rare",
     "map_halo", "mark_axe", "mark_bag", "mark_gear", "marker_beam", "marker_flare",
     "marker_ground", "marker_pin", "medal_ankh", "medal_anvil", "medal_apple", "medal_arrow",
     "medal_ask", "medal_bang", "medal_book", "medal_coin", "medal_collect", "medal_crate",
@@ -617,7 +620,7 @@ do
     profile.map = {enableMinimap = true, minimapAvailable = false}
     local pin = QM:GetMinimapPin()
     QM:PaintMiniObjective(pin, 42, "item")
-    assert(pin.icon.path:match("Astral.*medal_collect$") and pin.ring:IsShown())
+    assert(pin.icon.path:match("Astral.*atlas_collect$") and pin.ring:IsShown())
     QM:ReleaseMinimapPin(pin)
     assert(QM:GetMinimapPin() == pin and not pin.ring:IsShown())
     profile.map.symbolStyle = "drawn"
@@ -633,7 +636,7 @@ do
     profile.map.markStyle, profile.map.symbolStyle = "auto", "medal"
     function QM:MapQuests() return {[42] = {objectives = {{type="item"}, {type="kill"}}}} end
     function QM:GetQuestObjectiveLocationsFixed()
-        return {{{x=0.1,y=0.1,mapId=1}}, {{x=0.2,y=0.1,mapId=1}}}
+        return {{{x=0.1,y=0.1,mapId=1}}, {{x=0.2,y=0.1,mapId=1}, {x=0.6,y=0.1,mapId=1}}}
     end
     function QM:GetDistanceToPoint() return 100 end
     function QM:PlaceWithinMapFilter() return true end
@@ -648,8 +651,9 @@ do
         return g
     end
     profile.animations = true
-    QM.currentWaypoint = {questId = 42, objectiveIndex = 2}
+    QM.currentWaypoint = {questId = 42, objectiveIndex = 2, x = 0.601, y = 0.1, mapId = 1}
     QM:UpdateMinimapPins()
+    assert(drawn[2].pinData.x == 0.6)
     assert(#drawn == 2 and not drawn[1].focusHalo and drawn[2].focusHalo:IsShown())
     QM.currentWaypoint.objectiveIndex = 1
     QM:RefreshMinimapFocus()
@@ -660,14 +664,95 @@ do
     assert(not drawn[2].focusHalo:IsShown())
     local world = QM:GetWorldMapPin()
     assert(world.glow.path:match("Astral.*map_halo$"))
+    assert(drawn[1].focusArt:IsShown() and world.elite.path:match("mark_elite$"))
+    assert(QM:MedalArt("medal_ask"):match("atlas_ask$"))
+    -- A second location of the same objective must not leave two halos.
+    local pins
+    for i = 1, 10 do
+        local key, value = debug.getupvalue(QM.RefreshWorldFocus, i)
+        if key == "activeWorldPins" then pins = value; break end
+    end
+    local other = QM:GetWorldMapPin()
+    world.pinData = {questId=42, objectiveIndex=1, mapId=1, x=0.1, y=0.1}
+    other.pinData = {questId=42, objectiveIndex=1, mapId=1, x=0.6, y=0.1}
+    pins[1], pins[2] = world, other
+    profile.animations = true
+    QM:RefreshWorldFocus()
+    assert(other.focusArt:IsShown() and other.focusHalo:IsShown() and not world.focusArt)
+    QM.currentWaypoint.x = 0.1
+    QM:RefreshWorldFocus()
+    assert(not other.focusArt:IsShown() and world.focusArt:IsShown())
+    profile.animations = false
+    QM:RefreshMapMotion()
+    assert(world.focusArt:IsShown() and not world.focusHalo:IsShown())
+    QM.currentWaypoint.mapId = 2
+    QM:RefreshWorldFocus()
+    assert(not QM.focusedWorldPin and not world.focusArt:IsShown())
+    QM.currentWaypoint.mapId = 1
+    QM:RefreshWorldFocus()
+    wipe(pins)
+    QM:ReleaseWorldMapPin(other)
     QM:ReleaseWorldMapPin(world)
+    assert(not world.focusArt:IsShown() and not QM.focusedWorldPin)
     QM:ClearMinimapPins()
+    assert(not QM.focusedMinimapPin)
+end
+do
+    loadModule("Modules/TargetLine")
+    local tl = QM.TargetLine
+    local oldMap, oldMini, oldHbd = WorldMapFrame, Minimap, QM.HBD
+    local canvas = CreateFrame("Frame")
+    Minimap, WorldMapFrame = CreateFrame("Frame"), CreateFrame("Frame")
+    function WorldMapFrame:GetCanvas() return canvas end
+    function WorldMapFrame:GetMapID() return 1 end
+    function tl:PlayerWorld() return 50, 50, 1 end
+    function tl:TargetWorld() return 300, 50, 1 end
+    QM.HBD = {
+        GetWorldCoordinatesFromZone = function() return 100, 100, 1 end,
+        GetZoneCoordinatesFromWorld = function(_, x, y) return x / 500, y / 500 end,
+    }
+    QM.HBDPins.AddMinimapIconWorld = noop
+    local layer = tl:EnsureLayer()
+    function layer:GetScale() return 1 end
+    profile.animations = true
+    tl:UpdateMap()
+    tl:UpdateMinimap()
+    assert(tl.miniShine and tl.mapShine and tl.mapShine.path:match("atlas_trail$"))
+    local total = allocations
+    profile.animations = false
+    tl:UpdateMap()
+    tl:UpdateMinimap()
+    assert(not tl.mapShine and not tl.miniShine and allocations == total)
+    tl:ReleaseMap()
+    tl:ReleaseMinimap()
+    WorldMapFrame, Minimap, QM.HBD = oldMap, oldMini, oldHbd
+    QM.TargetLine = nil
+end
+do
+    loadModule("Modules/Coordinates")
+    local oldMap, oldAPI, oldSettings = WorldMapFrame, C_Map, profile.coordinates
+    WorldMapFrame = CreateFrame("Frame")
+    WorldMapFrame.capture = {}
+    function WorldMapFrame:IsVisible() return true end
+    C_Map = {
+        GetBestMapForUnit = function() return 1 end,
+        GetPlayerMapPosition = function() return {GetXY = function() return 0.1, 0.2 end} end,
+    }
+    profile.coordinates = {showOnMap = true}
+    QM:InitializeMapCoordinates()
+    local readout = WorldMapFrame.capture[1]
+    assert(readout.band.path:match("folio_oak$") and readout.compass:IsShown())
+    assert(readout.text:GetText():find("10.0, 20.0", 1, true))
+    C_Map.GetBestMapForUnit = noop
+    QM:UpdateMapCoordinates()
+    assert(not readout:IsShown())
+    WorldMapFrame, C_Map, profile.coordinates = oldMap, oldAPI, oldSettings
 end
 do
     loadModule("Modules/WorldMarker")
     local m = QM.WorldMarker:CreateMarker()
     assert(m.beamArt.path:match("Astral.*marker_beam$") and m.flareArt.path:match("Astral.*marker_flare$"))
-    assert(m.labelBg.path:match("Astral.*destination$"))
+    assert(m.labelBg.path:match("Astral.*classic_panel$"))
     -- A 2048 x 857 viewport with the destination at (571, 23), as on
     -- an ultrawide Classic client. The game reports no native clamp.
     local wm, nav = QM.WorldMarker, CreateFrame("Frame")
@@ -702,6 +787,13 @@ do
     wm:UpdateMarker(0.05)
     assert(m.anchor == nav and m.label:IsShown() and m.beamArt:IsShown() and not m.edge:IsShown())
     assert(m.beamH == 112 and m.sparkFrame:IsShown())
+    profile.animations = true
+    wm:UpdateMarker(0.05)
+    assert(m.icon.path:match("atlas_explore$") and m.flareArt.angle ~= 0)
+    assert(m.distanceBg.path:match("classic_zone$"))
+    profile.animations = false
+    wm:UpdateMarker(0.05)
+    assert(m.flareArt.angle == 0)
     x, y = 72, 685
     wm:UpdateMarker(0.05)
     assert(m.labelOffset > 0 and m.beamH < 100 and not m.edge:IsShown())
@@ -735,8 +827,14 @@ do
     loadModule("Modules/MinimapButton")
     QM:InitializeMinimapButton()
     assert(button.data.icon:match("Astral.*launcher$"))
+    button.scripts.OnEnter(button)
+    assert(not button.qmGlint or not button.qmGlint:IsShown())
+    profile.animations = true
+    button.scripts.OnEnter(button)
+    assert(button.qmGlint:IsShown())
+    profile.animations = false
     QM:ApplySkin("modern")
-    assert(button.data.icon == QM.UI.Icon("logo"))
+    assert(button.data.icon == QM.UI.Icon("logo") and not button.qmGlint:IsShown())
 end
 -- Render the tracker and guide together using the same profile that had
 -- its old statistics open. Track both scroll edges through relayouts.
