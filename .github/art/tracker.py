@@ -11,6 +11,27 @@ def gradient(name, colors):
         for i, c in enumerate(colors)) + '</linearGradient>'
 
 
+def place(body, x, y, w, h, vw=64, vh=64):
+    return f'<g transform="translate({x} {y}) scale({w/vw} {h/vh})">{body}</g>'
+
+def slices(body, x, y, w, h, cap, band=False, groove=False, edge=None):
+    vw, vh = (256,32 if groove else 64) if band else (128,128)
+    def cuts(span, src):
+        q = edge or (24 if groove else src/4)
+        return [(0,cap,0,q),(cap,span-2*cap,q,src-2*q),(span-cap,cap,src-q,q)]
+    rows = [(0,h,0,vh)] if band else cuts(h,vh)
+    parts = []
+    for i,a,u,c in cuts(w,vw):
+        for j,b,v,d in rows:
+            key = f"cut{x+i}_{y+j}"
+            parts.append(f'<clipPath id="{key}"><rect x="{x+i}" y="{y+j}" width="{a}" height="{b}"/></clipPath>'
+                         f'<g clip-path="url(#{key})"><g transform="translate({x+i} {y+j}) scale({a/c} {b/d}) translate({-u} {-v})">{body}</g></g>')
+    return ''.join(parts)
+
+def label(x,y,text,size=13,color="f1e7cd",serif=False,anchor="start"):
+    face = "DejaVu Serif" if serif else "DejaVu Sans"
+    return f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="{face}" font-size="{size}" fill="#{color}">{text}</text>'
+
 def build(draw, metal, crest, kinds):
     rng = Random(341)
     defs = metal + '<defs>' + ''.join([
@@ -119,27 +140,6 @@ def build(draw, metal, crest, kinds):
 
     # Static artwork proof at typical tracker proportions. The live layout,
     # fonts, translated strings and clickable controls are determined by Lua.
-    def place(body, x, y, w, h, vw=64, vh=64):
-        return f'<g transform="translate({x} {y}) scale({w/vw} {h/vh})">{body}</g>'
-
-    def slices(body, x, y, w, h, cap, band=False, groove=False):
-        vw, vh = (256,32 if groove else 64) if band else (128,128)
-        def cuts(span, src):
-            q = 24 if groove else src/4
-            return [(0,cap,0,q),(cap,span-2*cap,q,src-2*q),(span-cap,cap,src-q,q)]
-        rows = [(0,h,0,vh)] if band else cuts(h,vh)
-        parts = []
-        for i,a,u,c in cuts(w,vw):
-            for j,b,v,d in rows:
-                key = f"cut{x+i}_{y+j}"
-                parts.append(f'<clipPath id="{key}"><rect x="{x+i}" y="{y+j}" width="{a}" height="{b}"/></clipPath>'
-                             f'<g clip-path="url(#{key})"><g transform="translate({x+i} {y+j}) scale({a/c} {b/d}) translate({-u} {-v})">{body}</g></g>')
-        return ''.join(parts)
-
-    def label(x,y,text,size=13,color="f1e7cd",serif=False,anchor="start"):
-        face = "DejaVu Serif" if serif else "DejaVu Sans"
-        return f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="{face}" font-size="{size}" fill="#{color}">{text}</text>'
-
     proof = '<rect width="540" height="366" fill="#171310"/>'
     proof += slices(frame,0,0,540,366,24)
     proof += '<clipPath id="crop"><rect x="12" y="12" width="516" height="46"/></clipPath>'

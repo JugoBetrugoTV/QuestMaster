@@ -576,7 +576,7 @@ local function Pill(parent, text, onClick)
     function b:Paint(on, hover)
         local r, g, bl = Gold()
         if b.pill and QM.UI.IsAstral() then
-            b.pill:SetTexture(Icon(on and "classic_button" or "classic_zone"))
+            b.pill:SetTexture(Icon(on and "book_button" or "track_chapter"))
             b.pill:SetColor(1, 1, 1, (on or hover) and 1 or 0.78)
             b.text:SetTextColor(1, 0.86, on and 0.35 or 0.64)
             return
@@ -700,7 +700,7 @@ function Journal:Build()
     f.session.resetSession:SetPoint("LEFT", f.session.resetXP, "RIGHT", 8, 0)
     f.session:Hide()
 
-    f.search = QM.UI.InputBox(f)
+    f.search = QM.UI.InputBox(f, "book_field")
     f.search:SetSize(LIST_WIDTH - 20, 20)
     f.search:SetPoint("TOPLEFT", 22, -72)
     f.search:SetAutoFocus(false)

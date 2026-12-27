@@ -353,7 +353,7 @@ function QM:DashboardCards(content, y)
         box:SetBackdropColor(COLORS.bgDark[1], COLORS.bgDark[2], COLORS.bgDark[3], 1)
 
         if QM.UI.IsAstral() then
-            box.panel = QM.UI.NineSlice(box, QM.UI.Icon("classic_field"), 9, nil, nil, "BORDER", 1)
+            box.panel = QM.UI.NineSlice(box, QM.UI.Icon("book_field"), 9, nil, nil, "BORDER", 1)
         end
         local valText = box:CreateFontString(nil, "OVERLAY")
         valText:SetFont(QM:GetFont(), FONT_SIZES.huge, "")

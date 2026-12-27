@@ -241,15 +241,15 @@ local function CreateCard(parent, y, title, iconPath, contentHeight)
     -- capitals beside a gold tick, a line fading out to its right
     local astral = UI.IsAstral()
     if astral then
-        card.surface = UI.NineSlice(card, Icon("classic_panel"), 12)
-        card.band = UI.FolioBand(card, "folio_oak", 4, 27)
+        card.surface = UI.NineSlice(card, Icon("book_case"), 12)
+        card.band = UI.FolioBand(card, "track_chapter", 4, 27)
         card.surface:SetColor(1, 1, 1, 0.93)
     else
         Rounded(card, 8, 1, 1, 1, 0.035, 0.07)
     end
     local tick = card:CreateTexture(nil, "ARTWORK")
     if astral then
-        tick:SetTexture(Icon("folio_gem"))
+        tick:SetTexture(Icon("book_clasp"))
         tick:SetSize(17, 17)
         tick:SetPoint("LEFT", card, "TOPLEFT", 13, -17)
     else
@@ -280,7 +280,7 @@ local function CreateCard(parent, y, title, iconPath, contentHeight)
         card.fold = card:CreateTexture(nil, "BACKGROUND", nil, 2)
         card.fold:SetSize(20, 20)
         card.fold:SetPoint("CENTER", card, "TOPRIGHT", -20, -17)
-        card.fold:SetTexture(Icon("classic_fold"))
+        card.fold:SetTexture(Icon("book_box"))
     end
 
     -- Content area with fixed width
@@ -329,7 +329,7 @@ local function CreateCard(parent, y, title, iconPath, contentHeight)
         self.content:SetShown(not self.folded)
         if opening and remember and astral then
             UI.FadeIn(self.content, 0.16, 5)
-            UI.Pop(tick, 1.28)
+            UI.Pop(tick, 1.18)
         end
         Chevron()
         if remember then
@@ -347,6 +347,8 @@ local function CreateCard(parent, y, title, iconPath, contentHeight)
             for _, other in ipairs(parent.qmCards or {}) do other:SetFolded(folded, true) end
         end
         card:SetFolded(folded, true)
+        -- Even a shift-click lights only the section the player clicked.
+        if astral then UI.TrackerSpark(card, tick) end
         if RelayoutCards then RelayoutCards(parent) end
         if SettingsFrame and SettingsFrame.scrollBar then SettingsFrame.scrollBar:Refresh() end
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
@@ -590,11 +592,11 @@ local function CreateToggle(parent, y, label, desc, getValue, setValue, parentOn
         track:SetSize(22, 22)
         track.box = track:CreateTexture(nil, "BACKGROUND")
         track.box:SetAllPoints()
-        track.box:SetTexture(Icon("classic_fold"))
+        track.box:SetTexture(Icon("book_box"))
         row.check = track:CreateTexture(nil, "OVERLAY")
         row.check:SetPoint("CENTER")
         row.check:SetSize(20, 20)
-        row.check:SetTexture(Icon("classic_check"))
+        row.check:SetTexture(Icon("book_check"))
         paint = function(enabled)
             row.check:SetShown(enabled and true or false)
             local shade = hovered and 1 or 0.85
@@ -630,7 +632,16 @@ local function CreateToggle(parent, y, label, desc, getValue, setValue, parentOn
         paint(enabled)
         row.on = enabled and true or false
         if row.Dim then row.Dim() end
-        if animate then UI.Pop(row.knob or track, 1.18) end
+        if animate then
+            if astral then
+                UI.TrackerSpark(track, row.on and row.check or nil)
+                UI.Pop(row.on and row.check or track, row.on and 1.18 or 1.07)
+            else
+                UI.Pop(row.knob or track, 1.18)
+            end
+        elseif astral and track.trackerSpark and (not row.on or not UI.AnimationsOn()) then
+            UI.TrackerSpark(track, nil)
+        end
     end
 
     UpdateState(getValue())
@@ -713,18 +724,22 @@ local function CreateSlider(parent, y, label, minVal, maxVal, step, getValue, se
     local trackBg = CreateFrame("Frame", nil, row)
     trackBg:SetSize(trackWidth, 6)
     if compact then trackBg:SetPoint("TOPLEFT", trackX, -12) else trackBg:SetPoint("TOP", 0, -21) end
-    trackBg.pill = PillIn(trackBg, 6, "BACKGROUND")
     if UI.IsAstral() then
-        trackBg.pill:SetTexture(Icon("xp_trough"))
+        local rail = UI.ThreeSlice(trackBg, Icon("track_groove"), "BACKGROUND", 0, 0.09375)
+        rail:SetCapWidth(6)
+        rail.mid:SetPoint("TOPLEFT", trackBg, "TOPLEFT", 6, 1)
+        rail.mid:SetPoint("BOTTOMRIGHT", trackBg, "BOTTOMRIGHT", -6, -1)
+        trackBg.pill = rail
         trackBg.pill:SetColor(1, 1, 1, 1)
     else
+        trackBg.pill = PillIn(trackBg, 6, "BACKGROUND")
         trackBg.pill:SetColor(InkA(0.1))
     end
 
     local fill = UI.ThreeSlice(trackBg, Icon("xp_fill") or Icon("pill"), "ARTWORK")
     fill:SetCapWidth(3)
     fill:SetColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], 0.9)
-    row.fill = fill
+    row.fill, row.rail = fill, trackBg.pill
 
     -- Slider
     local slider = CreateFrame("Slider", nil, row)
@@ -748,7 +763,7 @@ local function CreateSlider(parent, y, label, minVal, maxVal, step, getValue, se
     if UI.IsAstral() then
         thumb.gem = thumb:CreateTexture(nil, "ARTWORK")
         thumb.gem:SetAllPoints()
-        thumb.gem:SetTexture(Icon("classic_thumb"))
+        thumb.gem:SetTexture(Icon("book_clasp"))
     else
         thumb.dot = Circle(thumb, thumb, 14, "ARTWORK")
         thumb.dot:SetColor(1, 1, 1, 1)
@@ -862,7 +877,7 @@ local function CreateDropdown(parent, y, label, options, getValue, setValue, par
     if compact then dropdown:SetPoint("TOPRIGHT", 0, -3) else dropdown:SetPoint("TOPLEFT", 0, -18) end
     local ddSurface, ddOutline = Rounded(dropdown, 6, 1, 1, 1, 0.06, 0.1)
     if UI.IsAstral() then
-        dropdown.field = UI.NineSlice(dropdown, Icon("classic_field"), 8, nil, nil, "BACKGROUND", 1)
+        dropdown.field = UI.NineSlice(dropdown, Icon("book_field"), 8, nil, nil, "BACKGROUND", 1)
     end
     row.dropdown = dropdown
 
@@ -915,7 +930,7 @@ local function CreateDropdown(parent, y, label, options, getValue, setValue, par
             menu:SetSize(dropdownWidth, shown * MENU_STEP + 8)
             local menuSurface, menuOutline = Rounded(menu, 6, COLORS.bgMedium[1], COLORS.bgMedium[2], COLORS.bgMedium[3], 0.98, 0.12)
             if UI.IsAstral() then
-                menuSurface:SetTexture(Icon("classic_panel"))
+                menuSurface:SetTexture(Icon("book_case"))
                 if dropdown.arrow then
                     menu:HookScript("OnHide", function() dropdown.arrow:SetRotation(-math.pi / 2) end)
                 end
@@ -1108,7 +1123,7 @@ local function CreateInput(parent, y, label, width, placeholder, getValue, setVa
     labelText:SetText(label)
     labelText:SetTextColor(COLORS.textGray[1], COLORS.textGray[2], COLORS.textGray[3])
 
-    local input = QM.UI.InputBox(parent)
+    local input = QM.UI.InputBox(parent, "book_field")
     input:SetSize(width or 80, 20)
     input:SetPoint("LEFT", labelText, "RIGHT", 8, 0)
     input:SetAutoFocus(false)
@@ -1227,7 +1242,7 @@ function QM:CreateSettingsPanel()
         header:SetPoint("TOPLEFT")
         header:SetPoint("TOPRIGHT")
         header:SetHeight(56)
-        UI.ClassicWindow(SettingsFrame, header, 56, 0.97)
+        UI.ClassicWindow(SettingsFrame, header, 56, 0.97, "book_forge")
     end
 
     local headerBg = header:CreateTexture(nil, "BACKGROUND")
@@ -1407,7 +1422,7 @@ function QM:CreateSettingsPanel()
         box:SetMaxLetters(60)
         if UI.IsAstral() then
             box.surface, box.outline = Rounded(box, 8, 1, 1, 1, 1, 0.18)
-            box.surface:SetTexture(Icon("classic_field"))
+            box.surface:SetTexture(Icon("book_field"))
         else
             box.surface, box.outline = Rounded(box, 6, 1, 1, 1, 0.07, 0.12)
         end
@@ -1510,7 +1525,7 @@ function QM:CreateSettingsPanel()
         local tab = CreateFrame("Button", nil, sidebar, "BackdropTemplate")
         tab:SetSize(SIDEBAR_WIDTH - 8, TAB_HEIGHT)
         tab:SetPoint("TOPLEFT", 4, -4 - (i-1) * TAB_STEP)
-        tab.surface = classic and UI.FolioBand(tab, "folio_tab") or Rounded(tab, 6, 1, 1, 1, 0)
+        tab.surface = classic and UI.FolioBand(tab, "book_tab") or Rounded(tab, 6, 1, 1, 1, 0)
         TabBackground(tab, 0, 0, 0, 0)
 
         -- Indicator
@@ -1519,7 +1534,7 @@ function QM:CreateSettingsPanel()
         tab.indicator:SetPoint("LEFT", 0, 0)
         tab.indicator:SetColorTexture(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], 1)
         if classic then
-            tab.indicator:SetTexture(Icon("folio_gem"))
+            tab.indicator:SetTexture(Icon("book_ribbon"))
             tab.indicator:SetWidth(11)
         end
         tab.indicator:Hide()
@@ -2035,9 +2050,10 @@ function QM:SelectTab(tabId)
             tab.indicator:Show()
             if changed and UI.IsAstral() then
                 UI.FadeIn(tab.name, 0.18, 5)
-                UI.ClassicGleam(tab)
+                UI.TrackerSpark(tab, tab.icon)
             end
         else
+            if tab.trackerSpark then UI.TrackerSpark(tab, nil) end
             TabBackground(tab, 0, 0, 0, 0)
             tab.icon:SetDesaturated(not UI.IsAstral())
             if UI.IsAstral() then tab.icon:SetVertexColor(0.85, 0.85, 0.85)
@@ -2268,7 +2284,7 @@ local function SearchPopup()
     popup:EnableMouse(true)
     popup.surface = Rounded(popup, 6, COLORS.bgDarkest[1], COLORS.bgDarkest[2], COLORS.bgDarkest[3], 0.99, 0.2)
     if UI.IsAstral() then
-        popup.surface:SetTexture(Icon("classic_panel"))
+        popup.surface:SetTexture(Icon("book_case"))
         popup.surface:SetColor(1, 1, 1, 1)
     end
     popup.rows = {}
@@ -2642,7 +2658,7 @@ function QM:ApplySections(tabId, content)
         chip.natural = math.ceil(chip.text:GetStringWidth() or 40)
         if UI.IsAstral() then
             local active = section.id == current
-            chip.pill:SetTexture(Icon(active and "folio_tab" or "folio_oak"))
+            chip.pill:SetTexture(Icon(active and "book_tab" or "track_chapter"))
             chip.pill:SetColor(1, 1, 1, active and 1 or 0.78)
             chip.text:SetTextColor(1, 0.86, active and 0.35 or 0.64)
         elseif section.id == current then
@@ -2749,7 +2765,7 @@ function QM.ShowSocialLink(entry)
         frame:SetBackdrop(QM:GetBackdrop("panel"))
         frame:SetBackdropColor(COLORS.bgDark[1], COLORS.bgDark[2], COLORS.bgDark[3], 0.98)
         frame:SetBackdropBorderColor(COLORS.border[1], COLORS.border[2], COLORS.border[3], 1)
-        if UI.IsAstral() then frame.panel = UI.NineSlice(frame, Icon("classic_panel"), 12, nil, nil, "BORDER", 1) end
+        if UI.IsAstral() then frame.panel = UI.NineSlice(frame, Icon("book_case"), 12, nil, nil, "BORDER", 1) end
         frame:SetMovable(true)
         frame:EnableMouse(true)
         frame:SetClampedToScreen(true)
@@ -2763,7 +2779,7 @@ function QM.ShowSocialLink(entry)
         frame.title:SetPoint("TOPLEFT", 16, -14)
         frame.title:SetTextColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3])
 
-        frame.edit = QM.UI.InputBox(frame)
+        frame.edit = QM.UI.InputBox(frame, "book_field")
         frame.edit:SetSize(410, 24)
         frame.edit:SetPoint("TOPLEFT", 22, -44)
         frame.edit:SetAutoFocus(false)
@@ -2833,7 +2849,7 @@ local function BuildSettingsWindow()
     frame:SetBackdrop(QM:GetBackdrop("panel"))
     frame:SetBackdropColor(COLORS.bgDark[1], COLORS.bgDark[2], COLORS.bgDark[3], 0.98)
     frame:SetBackdropBorderColor(COLORS.border[1], COLORS.border[2], COLORS.border[3], 1)
-    if UI.IsAstral() then frame.panel = UI.NineSlice(frame, Icon("classic_panel"), 12, nil, nil, "BORDER", 1) end
+    if UI.IsAstral() then frame.panel = UI.NineSlice(frame, Icon("book_case"), 12, nil, nil, "BORDER", 1) end
     frame:SetMovable(true)
     frame:EnableMouse(true)
     frame:SetClampedToScreen(true)
@@ -2861,7 +2877,7 @@ local function BuildSettingsWindow()
     scroll:SetPoint("TOPRIGHT", -26, -64)
     scroll:SetHeight(210)
     if UI.IsAstral() then
-        scroll.field = UI.NineSlice(scroll, Icon("classic_field"), 8)
+        scroll.field = UI.NineSlice(scroll, Icon("book_field"), 8)
     end
     if QM.UI and QM.UI.AttachScrollBar then
         QM.UI.AttachScrollBar(scroll, {width = 5, gap = 5, color = {COLORS.gold[1], COLORS.gold[2], COLORS.gold[3]}})

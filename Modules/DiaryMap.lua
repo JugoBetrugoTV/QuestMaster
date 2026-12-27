@@ -101,7 +101,7 @@ local function Font() return QM.GetFont and QM:GetFont() or "Fonts\\FRIZQT__.TTF
 -- ----------------------------------------------------------------- what the frame is made of
 local function PaintControl(button, over)
     if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() then
-        button.bg:SetTexture(QM.UI.Icon("classic_button"))
+        button.bg:SetTexture(QM.UI.Icon("book_button"))
         local shade = over and 1 or 0.84
         button.bg:SetVertexColor(shade, shade, shade, 1)
     else
@@ -210,7 +210,7 @@ function S:MakeDecor(m)
     if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() then
         for _, corner in ipairs({"TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT"}) do
             local fitting = deco:CreateTexture(nil, "OVERLAY", nil, 1)
-            fitting:SetTexture(QM.UI.Icon("folio_corner"))
+            fitting:SetTexture(QM.UI.Icon("book_corner"))
             fitting:SetSize(19, 19)
             fitting:SetPoint(corner)
             local u = corner:find("RIGHT") and 1 or 0

@@ -113,6 +113,13 @@ Narrow windows drop the level plates and the guide's compass watermark.
 
 ![Astral tracker artwork preview](.github/art/tracker.png)
 
+The settings window opens under a hillside forge, while the journal has
+a moonlit bridge. Selecting a diary entry or using the arrows turns the
+page. Search results update without a page turn. The animation setting
+also controls the brief reflections on tabs, clasps and checkboxes.
+
+![Settings and diary artwork preview](.github/art/books.png)
+
 With animations enabled, the XP glint follows the filled edge of the bar
 and a light travels along the route. The minimap keeps the same dots as
 you move and releases only those beyond the new destination.

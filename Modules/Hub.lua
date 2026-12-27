@@ -104,7 +104,7 @@ local function Card(frame, alpha, r, g, b)
         frame.outline = UI().NineSlice(frame, Icon("border"), 10, nil, nil, "BORDER", 0)
         frame.outline:SetColor(1, 1, 1, 0.07)
         if QM.UI.IsAstral() then
-            frame.surface:SetTexture(Icon("classic_panel"))
+            frame.surface:SetTexture(Icon("book_case"))
             frame.surface:SetColor(1, 1, 1, 0.96)
             frame.outline:Hide()
         end
@@ -396,6 +396,7 @@ function Hub:Build()
     local y = -10
     for _, section in ipairs(Hub.NAV) do
         local head = Text(list, 10, QM:SkinColor("textMuted"))
+        if classic then head:SetTextColor(0.90, 0.71, 0.43) end
         head:SetPoint("TOPLEFT", 16, y)
         head:SetText(string.upper(L[section.title] or section.title))
         y = y - 20
@@ -405,7 +406,7 @@ function Hub:Build()
             btn:SetPoint("TOPLEFT", 6, y)
             btn:SetPoint("TOPRIGHT", -6, y)
             btn.key, btn.baseIcon = item.key, item.icon
-            btn.sel = classic and QM.UI.FolioBand(btn, "folio_tab")
+            btn.sel = classic and QM.UI.FolioBand(btn, "book_tab")
                 or QM.UI.NineSlice(btn, QM.UI.ArtRef("selection"), 8, nil, nil, "BACKGROUND")
             btn.sel:SetColor(gr, gg, gb, 0.16)
             btn.sel:Hide()
@@ -479,7 +480,7 @@ function Hub:Build()
     end)
 
     -- Tools above the content (search box, faction pick, back), shown per page
-    f.searchBox = QM.UI.InputBox(f.page)
+    f.searchBox = QM.UI.InputBox(f.page, "book_field")
     f.searchBox:SetSize(220, classic and 26 or 20)
     if classic then
         f.searchBox:SetTextInsets(29, 8, 0, 0)
@@ -595,6 +596,7 @@ local function Take(f, kind, make)
 end
 
 local function Release(f)
+    if f.bookmark then f.bookmark:Hide() end
     for _, pool in pairs(f.pool) do
         for i = 1, #pool.list do pool.list[i]:Hide() end
         pool.used = 0
@@ -1633,7 +1635,7 @@ end
 local function MakeCodexNote(parent)
     local c = CreateFrame("Frame", nil, parent)
     c:SetHeight(24)
-    c.box = QM.UI.InputBox(c)
+    c.box = QM.UI.InputBox(c, "book_field")
     c.box:SetPoint("TOPLEFT", 0, 0)
     c.box:SetPoint("TOPRIGHT", 0, 0)
     c.box:SetHeight(22)
@@ -1887,6 +1889,10 @@ local function MakeDiaryRow(parent)
     end)
     row:SetScript("OnClick", function(s)
         if s.diaryKey then
+            local page = Hub.frame and Hub.frame.diaryCard
+            if page and page.listIndex and s.diaryIndex and s.diaryKey ~= page.shownKey then
+                page.direction = s.diaryIndex > page.listIndex and 1 or -1
+            end
             Hub.diarySelected = s.diaryKey
             Hub:Refresh()
         end
@@ -1915,7 +1921,7 @@ local function EditDiaryNote(diary, key)
         local panel = Card(CreateFrame("Frame", nil, modal))
         panel:SetPoint("CENTER")
         panel:SetSize(476, 268)
-        QM.UI.FolioBand(panel, "folio_oak", 5, 40)
+        QM.UI.FolioBand(panel, "track_chapter", 5, 40)
         local plume = panel:CreateTexture(nil, "ARTWORK")
         plume:SetTexture(Icon("folio_story"))
         plume:SetSize(26, 26)
@@ -1927,7 +1933,7 @@ local function EditDiaryNote(diary, key)
         local paper = CreateFrame("Frame", nil, panel)
         paper:SetPoint("TOPLEFT", 13, -51)
         paper:SetSize(450, 160)
-        QM.UI.NineSlice(paper, Icon("classic_paper"), 14)
+        modal.sheet = QM.UI.NineSlice(paper, Icon("book_paper"), 14)
         local scroll = QM.UI.ScrollFrame(paper)
         scroll:SetPoint("TOPLEFT", 14, -12)
         scroll:SetPoint("BOTTOMRIGHT", -20, 12)
@@ -2021,10 +2027,14 @@ end
 
 local function MakeDiaryCard(parent)
     local d = Card(CreateFrame("Frame", nil, parent), 0.04)
-    d.banner = d:CreateTexture(nil, "BACKGROUND", nil, 1)
-    d.banner:SetPoint("TOPLEFT", 5, -5)
-    d.banner:SetPoint("TOPRIGHT", -5, -5)
-    d.banner:SetTexture(Icon("classic_title"))
+    if QM.UI.IsAstral() then
+        d.letterhead = QM.UI.FolioBand(d, "track_chapter", 5, 48, 15)
+        d.banner = d.letterhead.mid
+    else
+        d.banner = d:CreateTexture(nil, "BACKGROUND")
+        d.banner:SetPoint("TOPLEFT", 5, -5)
+        d.banner:SetPoint("TOPRIGHT", -5, -5)
+    end
     d.rule = d:CreateTexture(nil, "ARTWORK")
     d.rule:SetPoint("TOPLEFT", d.banner, "BOTTOMLEFT", 10, 4)
     d.rule:SetPoint("TOPRIGHT", d.banner, "BOTTOMRIGHT", -10, 4)
@@ -2036,10 +2046,16 @@ local function MakeDiaryCard(parent)
         d.chapterIcon:SetSize(29, 29)
         d.chapterIcon:SetPoint("TOPLEFT", 19, -14)
         d.footer = DiaryFooter(d)
+        -- Printed under the text, outside the scrolling canvas and its map.
+        d.watermark = d:CreateTexture(nil, "BACKGROUND", nil, 1)
+        d.watermark:SetTexture(Icon("track_rose"))
+        d.watermark:SetVertexColor(1, 1, 1, 0.085)
+        d.watermark:SetPoint("BOTTOMRIGHT", -21, 43)
+        d.watermark:Hide()
         d.rule:ClearAllPoints()
         d.rule:SetPoint("CENTER", d.banner, "BOTTOM", 0, 0)
         d.rule:SetSize(128, 16)
-        d.rule:SetTexture(Icon("folio_rule"))
+        d.rule:SetTexture(Icon("book_rule"))
     end
     d.title = Text(d, 15, 1, 1, 1, "", true)
     d.title:SetPoint("TOPLEFT", 16, -14)
@@ -2105,19 +2121,31 @@ local function DiaryPage(f, chapter)
         local row = Take(f, "diaryRow", MakeDiaryRow)
         row:SetPoint("TOPLEFT", 0, y)
         row:SetWidth(listWidth)
-        row.diaryKey = item.key
+        row.diaryKey, row.diaryIndex = item.key, i
         row.text:SetText(DiaryText(item.label or "", astral))
         row.right:SetText(item.right or "")
         local selected = item.key == sel
-        row.sel:SetShown(selected)
+        row.sel:SetShown(selected and not astral)
+        -- Only one entry can be selected. Move a single plate behind it
+        -- instead of building three more textures for each of 200 rows.
+        if selected and astral then
+            if not f.bookmark then
+                f.bookmark = QM.UI.ThreeSlice(f.canvas, Icon("book_tab"), "BACKGROUND", 2, 0.125)
+                f.bookmark:SetCapWidth(12)
+            end
+            local mid = f.bookmark.mid
+            mid:ClearAllPoints()
+            mid:SetPoint("TOPLEFT", row, "TOPLEFT", 12, 0)
+            mid:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -12, 0)
+            f.bookmark:Show()
+        end
         row.pin:SetShown(astral)
         row:SetHeight(astral and 40 or 24)
         row.text:ClearAllPoints()
         row.right:ClearAllPoints()
         if astral then
             row.pin:SetSize(selected and 13 or 17, selected and 28 or 17)
-            row.pin:SetTexture(Icon(selected and "classic_ribbon" or "folio_" .. chapter))
-            row.sel:SetTexture(Icon("folio_tab"))
+            row.pin:SetTexture(Icon(selected and "book_ribbon" or "folio_" .. chapter))
             row.text:SetTextColor(1, 0.91, 0.72)
             row.text:SetPoint("TOPLEFT", 29, -5)
             row.text:SetPoint("TOPRIGHT", -8, -5)
@@ -2158,25 +2186,37 @@ local function DiaryPage(f, chapter)
     local cardW = CONTENT_W - listWidth - 18
     local left = astral and 54 or 16
     if card.footer then
+        card.listIndex = index
         card.footer:Update(list, index)
         card.chapterIcon:SetTexture(Icon("folio_" .. chapter))
     end
     local actions = card.tag:IsShown() and 236 or (card.note:IsShown() and 120 or 0)
     card.title:ClearAllPoints()
+    card.title:SetWordWrap(false)
     card.title:SetWidth(0)
-    local stacked = actions > 0 and (card.title:GetStringWidth() + actions + left + 28 > cardW or cardW < 430)
+    local titleWidth = card.title:GetStringWidth()
+    local stacked = actions > 0 and (titleWidth + actions + left + 28 > cardW or cardW < 430)
     card.title:SetPoint("TOPLEFT", left, -14)
     local room = cardW - left - 16 - ((stacked or actions == 0) and 0 or actions + 10)
+    -- Let a long chapter title use a second line. Move the controls and
+    -- the reading area together, then restore both for the next short title.
+    local extra = 0
+    if astral and card.title.SetMaxLines then
+        local wrap = titleWidth > room
+        card.title:SetWordWrap(wrap)
+        card.title:SetMaxLines(wrap and 2 or 1)
+        extra = wrap and 20 or 0
+    end
     card.title:SetWidth(room)
     card.sub:SetWidth(room)
     card.sub:SetWordWrap(false)
     card.note:ClearAllPoints()
-    card.note:SetPoint("TOPRIGHT", -16, stacked and -53 or -11)
-    local top = stacked and 94 or 62
+    card.note:SetPoint("TOPRIGHT", -16, stacked and (-53 - extra) or -11)
+    local top = (stacked and 94 or 62) + extra
     card.banner:SetHeight(top - 14)
-    card.banner:SetShown(astral)
+    if card.letterhead then card.letterhead:Show() else card.banner:Hide() end
     card.rule:SetShown(astral)
-    card.surface:SetTexture(Icon(astral and "classic_paper" or "card"))
+    card.surface:SetTexture(Icon(astral and "book_paper" or "card"))
     card.surface:SetColor(1, 1, 1, astral and 0.96 or 0.04)
     if astral then
         card.surface:SetCorner(16)
@@ -2204,6 +2244,11 @@ local function DiaryPage(f, chapter)
             if card.map.caption then card.map.caption:SetText("") end
         end
     end
+    if card.watermark then
+        local size = math.min(152, math.floor(bodyW * 0.38))
+        card.watermark:SetSize(size, size)
+        card.watermark:SetShown(sel ~= nil and not mapShown and bodyW >= 300)
+    end
     local offset = mapShown and (card.map.mapH + 48) or 0
     card.scroll:ClearAllPoints()
     card.scroll:SetPoint("TOPLEFT", card, "TOPLEFT", astral and 24 or 16, -top)
@@ -2214,19 +2259,31 @@ local function DiaryPage(f, chapter)
     card.text:SetWidth(bodyW)
     card.text:SetText(DiaryText(table.concat(paragraphs or {}, "\n\n"), astral, true))
     card.body:SetHeight(offset + (card.text:GetStringHeight() or 0) + 10)
+    local direction = card.direction
+    card.direction = nil
     if card.shownKey ~= sel or card.chapter ~= chapter then
+        local chapterChanged = card.chapter ~= chapter
         card.shownKey, card.chapter = sel, chapter
         QM.UI.SetScroll(card.scroll, 0)
         if astral then
-            QM.UI.FadeIn(card.title, 0.17, 5)
-            QM.UI.TurnPage(card, card.direction, bodyW)
-            QM.UI.FadeIn(card.body, 0.21, 6, 0.045)
-            card.direction = nil
-            QM.UI.Pop(card.chapterIcon, 1.13)
+            -- A filter can select another entry on every keystroke.
+            -- Reserve the page turn for navigation the reader initiated.
+            QM.UI.TurnPage(card, direction, bodyW)
+            if direction or chapterChanged then
+                QM.UI.FadeIn(card.title, 0.17, 5)
+                QM.UI.FadeIn(card.body, 0.21, 6 * (direction or 1), 0.045)
+                QM.UI.Pop(card.chapterIcon, 1.13)
+                QM.UI.TrackerSpark(card, card.chapterIcon)
+            else
+                QM.UI.TrackerSpark(card, nil)
+            end
             if index then f.revealDiaryRow = index - first end
-            QM.UI.AstralFlare(card, card.rule)
         end
+    elseif card.curl and card.curl:IsShown() and (card.turnWidth ~= bodyW or not QM.UI.AnimationsOn()) then
+        QM.UI.TurnPage(card, nil)
     end
+    card.turnWidth = bodyW
+    if card.trackerSpark and not QM.UI.AnimationsOn() then QM.UI.TrackerSpark(card, nil) end
     if card.scroll.bar and card.scroll.bar.Refresh then card.scroll.bar:Refresh() end
     return math.max(-y, 10)
 end
@@ -2358,7 +2415,13 @@ function Hub:Refresh()
         f.comparePick.text:SetText(L["SPLITS_COMPARE"] .. ": " .. (compare and (compare.name or "?") or L["SPLITS_COMPARE_NONE"]) .. "  v")
     end
     if f.fixedDetail then f.fixedDetail:Hide() end
-    if f.diaryCard then f.diaryCard:Hide() end
+    -- Keep the reading area mounted across refreshes. Hiding it here
+    -- interrupts page animations and loses focus on every search change.
+    if f.diaryCard and f.diaryCard:IsShown() and not (Hub.DIARY_PAGES[page] and QM.Diary) then
+        QM.UI.TurnPage(f.diaryCard, nil)
+        QM.UI.TrackerSpark(f.diaryCard, nil)
+        f.diaryCard:Hide()
+    end
     if page == "faction" and QM.Journal then
         local id = QM.Journal:CurrentFaction()
         f.factionPick.text:SetText(id and (QM.Journal:FactionName(id) .. "  v") or L["JOURNAL_NO_FACTION"])

@@ -4,6 +4,22 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.35.0] - 2026-12-27 — The Classic settings and diary
+
+- Astral brings the tracker's brass frame and steel chapter bars to all eleven settings tabs and the journal. Fifteen new textures include a hillside forge, a moonlit crossing, enamel controls, leather bindings and a parchment page.
+- Opening sections, choosing a tab and checking a box now trigger short reflections. The four diary chapters share a bookmark. Select an entry or use the page arrows to turn the page in the corresponding direction. Filtering entries does not trigger a page turn.
+- Long diary titles can use a second line. Entry actions move below the title when space is tight. Notes, map controls, search and import windows have matching artwork.
+- Your profile, notes and animation preferences are preserved. Restart WoW if any new artwork is missing.
+
+**Deutsch**
+
+- Alle elf Einstellungsreiter und das Tagebuch im Astral-Design übernehmen den Messingrahmen und die Stahlleisten des Trackers. Zu den 15 neuen Texturen gehören eine Bergschmiede, eine Brücke im Mondschein, emaillierte Schalter, Ledereinbände und Pergament.
+- Kurze Lichtreflexe begleiten das Öffnen von Abschnitten, den Reiterwechsel und das Setzen eines Häkchens. In den vier Tagebuchkapiteln folgt das Lesezeichen dem gewählten Eintrag. Klicks auf die Liste oder die Pfeile blättern in die passende Richtung. Die Suche bleibt dabei ruhig.
+- Lange Titel können eine zweite Zeile nutzen. Bei wenig Platz rutschen die Schaltflächen unter den Titel. Notizen, Kartensteuerung, Suche und Importfenster haben passende Grafiken.
+- Profile, Notizen und Animationseinstellungen bleiben erhalten. Falls neue Grafiken fehlen, beende WoW vollständig und starte es erneut.
+
+---
+
 ## [3.34.0] - 2026-12-27 — The Classic tracker
 
 - The Astral tracker has eleven new textures, from the sunset above the keep to the brass XP gauge. Dark steel zone headers carry the quest count on a red shield. The guide marks its current destination on parchment with a compass watermark.

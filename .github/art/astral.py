@@ -6,6 +6,7 @@ from random import Random
 import cairosvg
 import atlas
 import tracker
+import books
 import guild
 from PIL import Image
 
@@ -496,3 +497,4 @@ draw("pass", 1024, 128, """
 
 guild.generate(draw)
 tracker.build(draw, metal, crest, kinds)
+books.build(draw, metal, crest, art)

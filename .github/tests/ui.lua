@@ -156,6 +156,11 @@ for _, name in ipairs({
     "classic_lance", "classic_crystal", "classic_crest", "classic_counter", "classic_scroll", "classic_light",
     "classic_voice", "classic_tool", "classic_disclosure",
     "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
+    "book_forge", "book_crossing", "book_tab", "book_case", "book_field", "book_button",
+    "book_box", "book_check", "book_clasp", "book_ribbon", "book_spine", "book_rule",
+    "book_paper", "book_corner", "book_curl",
+    "track_dusk", "track_frame", "track_chapter", "track_medal", "track_level", "track_focus",
+    "track_ready", "track_rose", "track_vellum", "track_spark", "track_groove",
     "classic_hide", "classic_frame", "classic_title", "classic_zone",
     "classic_paper", "classic_button", "classic_seal", "classic_fold",
     "horizon", "info", "knob", "launcher", "level_ring", "logo",
@@ -209,22 +214,23 @@ local function read() return enabled end
 local function write(v) enabled = v end
 card.content.capture = {}
 local bottom = QM.OptionsUI.Toggle(card.content, -4, QM.L.SETTINGS, "", read, write)
-assert(bottom < -4 and card.surface.path:match("classic_panel$"))
-assert(card.band.path:match("folio_oak$"))
+assert(bottom < -4 and card.surface.path:match("book_case$"))
+assert(card.band.path:match("track_chapter$"))
 card.head.scripts.OnEnter(card.head)
 card.head.scripts.OnLeave(card.head)
 do
     local row = card.content.capture[1]
     local sound = PlaySound
     PlaySound = noop
-    assert(row.check.path:match("classic_check$") and not row.check:IsShown())
+    assert(row.track.box.path:match("book_box$"))
+    assert(row.check.path:match("book_check$") and not row.check:IsShown())
     row.Click()
     assert(enabled and row.check:IsShown())
     row.track.scripts.OnMouseUp()
     assert(not enabled and not row.check:IsShown())
     PlaySound = sound
     local _, button = QM.OptionsUI.Button(card.content, bottom, "Apply", noop)
-    assert(button.classicAction.path:match("classic_button$"))
+    assert(button.classicAction.path:match("book_button$"))
     button.scripts.OnMouseDown()
     assert(button.classicDown)
     button.scripts.OnLeave()
@@ -233,11 +239,12 @@ do
     function widget:GetValue() return self.value end
     card.content.capture = {}
     local y = QM.OptionsUI.Slider(card.content, bottom, "Size", 0, 100, 1, function() return 50 end, noop)
-    assert(card.content.capture[1].thumb.gem.path:match("classic_thumb$"))
+    assert(card.content.capture[1].rail.path:match("track_groove$"))
+    assert(card.content.capture[1].thumb.gem.path:match("book_clasp$"))
     card.content.capture = {}
     QM.OptionsUI.Dropdown(card.content, y, "Choice", {{value = false, text = "Off"}}, read, write)
     local dropdown = card.content.capture[1].dropdown
-    assert(dropdown.field.path:match("classic_field$") and dropdown.arrow.path:match("folio_turn$"))
+    assert(dropdown.field.path:match("book_field$") and dropdown.arrow.path:match("folio_turn$"))
     dropdown.scripts.OnMouseUp()
     assert(dropdown.arrow.angle > 0)
     dropdown.scripts.OnHide()
@@ -248,8 +255,8 @@ assert(not card.content:IsShown() and card.chevron[2]:IsShown())
 card:SetFolded(false)
 assert(card.content:IsShown() and not card.chevron[2]:IsShown())
 local hub = QM.Hub:Show("stats")
-assert(hub.trim.path:match("classic_frame$") and hub.surface.path:match("classic_hide$"))
-assert(hub.titleBand.path:match("classic_title$") and hub.searchBox.field.path:match("classic_field$"))
+assert(hub.trim.path:match("track_frame$") and hub.surface.path:match("classic_hide$"))
+assert(hub.titleBand.path:match("book_crossing$") and hub.searchBox.field.path:match("book_field$"))
 for _, width in ipairs({QM.Hub.MIN_W, QM.Hub.WIDTH, 1300}) do
     hub:SetWidth(width)
     QM.Hub:Show("stats")
@@ -289,6 +296,7 @@ do
         map:Show()
         return true
     end
+    function widget:SetMaxLines(n) self.lineLimit = n end
     for _, width in ipairs({780, 940, 1450}) do
         hub:SetWidth(width)
         for page, chapter in pairs(QM.Hub.DIARY_PAGES) do
@@ -296,10 +304,16 @@ do
             QM.Hub:Show(page)
             local d = hub.diaryCard
             assert(d.banner:IsShown() and d.note:IsShown() and d.title:GetWidth() >= 260)
-            assert(d.surface.path:match("classic_paper$") and d.banner.path:match("classic_title$"))
+            assert(d.watermark.path:match("track_rose$"))
+            if width == 780 then assert(d.title.lineLimit == 2 and d.banner:GetHeight() == 100) end
+            if width == 1450 then assert(d.title.lineLimit == 1 and d.watermark:IsShown() == (chapter ~= "story")) end
+            assert(hub.bookmark.path:match("book_tab$") and hub.bookmark:IsShown())
+            assert(hub.bookmark.mid.points.TOPLEFT[1] == hub.pool.diaryRow.list[1])
+            assert(hub.pool.diaryRow.list[1].pin.path:match("book_ribbon$"))
+            assert(d.surface.path:match("book_paper$") and d.letterhead.path:match("track_chapter$"))
             assert(d.text:GetText():find("|cFF65320FNote|r", 1, true))
-            assert(d.note.classicAction.path:match("classic_button$"))
-            assert(d.spine.path:match("folio_spine$") and d.rule.path:match("folio_rule$"))
+            assert(d.note.classicAction.path:match("book_button$"))
+            assert(d.spine.path:match("book_spine$") and d.rule.path:match("book_rule$"))
             assert(d.chapterIcon.path:match("folio_" .. chapter .. "$"))
             assert(hub.nav[page].icon.path == d.chapterIcon.path)
             assert(d.footer.count:GetText() == "1 / 2" and not d.footer.prev.target)
@@ -308,7 +322,7 @@ do
             assert(d.shownKey == keys[chapter].."2")
             d.footer.prev.scripts.OnClick()
             assert(d.shownKey == keys[chapter].."1")
-            assert(d.map.zoomIn.bg.path:match("classic_button$"))
+            assert(d.map.zoomIn.bg.path:match("book_button$"))
             assert(d.tag:IsShown() == (chapter == "people" or chapter == "seen"))
             assert(d.map:IsShown() == (chapter == "story"))
             if d.map:IsShown() then
@@ -332,7 +346,7 @@ do
             hub.searchBox:SetText("none")
             QM.Hub:Refresh()
             assert(not d.shownKey and not d.note:IsShown() and not d.tag:IsShown())
-            assert(not d.footer:IsShown())
+            assert(not d.footer:IsShown() and not hub.bookmark:IsShown())
         end
     end
     hub.searchBox:SetText("")
@@ -340,6 +354,7 @@ do
     local d = hub.diaryCard
     d.note.scripts.OnClick()
     local editor = hub.noteEditor
+    assert(editor.sheet.path:match("book_paper$"))
     assert(editor:IsShown() and editor.entry == "p:1")
     editor.edit:SetText("Grüße aus Sturmwind")
     hub.searchBox:SetText("second")
@@ -362,6 +377,41 @@ do
     for _ = 1, 5 do d.footer.nextPage.scripts.OnClick(); d.footer.prev.scripts.OnClick() end
     assert(allocations == total, "turning pages allocated new frames")
     QM.Hub.DIARY_ROWS = limit
+    -- Direct entry selection and the footer share a single directional
+    -- animation. Filtering and repeated selection must not replay it.
+    function widget:CreateAnimationGroup()
+        local g = CreateFrame("AnimationGroup")
+        function g:CreateAnimation(kind) return CreateFrame(kind) end
+        function g:Play() self.played = (self.played or 0) + 1 end
+        function g:Stop() if self.scripts.OnStop then self.scripts.OnStop() end end
+        return g
+    end
+    QM.Hub:Refresh()
+    profile.animations = true
+    local rows = hub.pool.diaryRow.list
+    local mark = hub.bookmark
+    rows[2].scripts.OnClick(rows[2])
+    local curl = d.curl
+    assert(curl:IsShown() and curl.points.TOP[3] > 0 and curl.motion.played == 1)
+    assert(mark == hub.bookmark and mark.mid.points.TOPLEFT[1] == rows[2])
+    rows[2].scripts.OnClick(rows[2])
+    assert(curl.motion.played == 1)
+    rows[1].scripts.OnClick(rows[1])
+    assert(curl.points.TOP[3] < 0 and curl.motion.played == 2)
+    local warmed = allocations
+    for _ = 1, 8 do d.footer.nextPage.scripts.OnClick(); d.footer.prev.scripts.OnClick() end
+    assert(allocations == warmed and curl.motion.played == 18)
+    hub.searchBox:SetText("second")
+    QM.Hub:Refresh()
+    assert(not curl:IsShown() and curl.motion.played == 18 and not d.trackerSpark:IsShown())
+    hub.searchBox:SetText("")
+    QM.Hub:Refresh()
+    d.footer.prev.scripts.OnClick()
+    assert(curl:IsShown())
+    profile.animations = false
+    QM.Hub:Refresh()
+    assert(not curl:IsShown() and not d.trackerSpark:IsShown())
+    widget.CreateAnimationGroup = nil
     QM:ApplySkin("modern")
     hub = QM.Hub.frame
     hub.searchBox:SetText("")
@@ -563,8 +613,11 @@ do
     QM.UI.TurnPage(page, 1, 340)
     local turn = page.curl.motion
     assert(page.curl:IsShown() and turn.played == 1)
+    assert(page.curl.path:match("book_curl$") and page.curl:GetWidth() == 74)
+    assert(page.curl.points.TOP[3] > 0)
     QM.UI.TurnPage(page, -1, 600)
     assert(page.curl.motion == turn and turn.played == 2)
+    assert(page.curl:GetWidth() == 124 and page.curl.points.TOP[3] < 0)
     turn.scripts.OnFinished()
     assert(not page.curl:IsShown())
     QM.UI.TurnPage(page, 1, 360)
@@ -1115,10 +1168,11 @@ do
     function widget:GetPoint() return "CENTER" end
     QM:ApplySkin("astral")
     local settings = QM:CreateSettingsPanel()
+    assert(settings.trim.path:match("track_frame$"))
     assert(settings.surface.path:match("classic_hide$"))
-    assert(settings.tabs.general.surface.path:match("folio_tab$"))
-    assert(settings.titleBand.path:match("classic_title$"))
-    assert(settings.spine.path:match("folio_spine$") and settings.searchBox.glass.path:match("folio_lens$"))
+    assert(settings.tabs.general.surface.path:match("book_tab$"))
+    assert(settings.titleBand.path:match("book_forge$"))
+    assert(settings.spine.path:match("book_spine$") and settings.searchBox.glass.path:match("folio_lens$"))
     local n = 0
     for id, tab in pairs(settings.tabs) do
         assert(tab.icon.path:match("folio_" .. id .. "$"))
@@ -1133,14 +1187,23 @@ do
     settings:SetWidth(1100)
     settings:LayoutSidebar(800)
     assert(settings.header.crest.path:match("classic_crest$"))
+    profile.animations = true
     QM:SelectTab("tracker")
+    local tab = settings.tabs.tracker
+    assert(tab.trackerSpark:IsShown() and tab.indicator.path:match("book_ribbon$"))
+    QM:SelectTab("general")
+    assert(not tab.trackerSpark:IsShown())
+    profile.animations = false
+    QM:SelectTab("tracker")
+    assert(not tab.trackerSpark:IsShown())
     assert(settings.tabs.tracker.indicator:IsShown() and not settings.tabs.general.indicator:IsShown())
     QM.Routes = QM.Routes or {}
     QM.Routes.Library = {OnChanged = noop}
     QM.Routes.Codec = {ForEditBox = function(text) return text end}
     loadModule("Modules/Routes/Options")
     local transfer = QM.Routes.ShowTransferWindow({text = "Test"})
-    assert(transfer.leather.path:match("classic_hide$") and transfer.closeButton.plate.path:match("classic_button$"))
+    assert(transfer.leather.path:match("classic_hide$") and transfer.closeButton.plate.path:match("book_button$"))
+    assert(transfer.qmTrim.path:match("track_frame$"))
     assert(transfer.edit:GetText() == "Test" and not transfer.confirmButton:IsShown())
     transfer:Hide()
     QM:ApplySkin("modern")

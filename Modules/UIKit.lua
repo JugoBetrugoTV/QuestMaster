@@ -109,6 +109,9 @@ for _, name in ipairs({
     "classic_lance", "classic_crystal", "classic_crest", "classic_counter", "classic_scroll", "classic_light",
     "classic_voice", "classic_tool", "classic_disclosure",
     "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
+    "book_forge", "book_crossing", "book_tab", "book_case", "book_field", "book_button",
+    "book_box", "book_check", "book_clasp", "book_ribbon", "book_spine", "book_rule",
+    "book_paper", "book_corner", "book_curl",
     "track_dusk", "track_frame", "track_chapter", "track_medal", "track_level", "track_focus",
     "track_ready", "track_rose", "track_vellum", "track_spark", "track_groove",
     "classic_hide", "classic_frame", "classic_title", "classic_zone",
@@ -1001,7 +1004,7 @@ function UI.TurnPage(card, direction, width)
         if curl.motion then curl.motion:Stop() end
         curl:Hide()
     end
-    if not (direction and UI.IsAstral() and UI.AnimationsOn()) then return end
+    if not (direction and width and width > 64 and UI.IsAstral() and UI.AnimationsOn()) then return end
     if not curl then
         local overlay = CreateFrame("Frame", nil, card)
         overlay:SetAllPoints(card.scroll)
@@ -1009,8 +1012,7 @@ function UI.TurnPage(card, direction, width)
         overlay:EnableMouse(false)
         curl = overlay:CreateTexture(nil, "OVERLAY")
         card.curl = curl
-        curl:SetTexture(UI.Icon("folio_curl"))
-        curl:SetWidth(90)
+        curl:SetTexture(UI.Icon("book_curl"))
         curl:Hide()
         curl.motion = Group(curl, "turn", function(g)
             curl.move = Move(g, 1, 0, 0.32, 1)
@@ -1022,7 +1024,11 @@ function UI.TurnPage(card, direction, width)
         end)
     end
     if not (curl.motion and curl.move) then return end
-    local travel = math.max(0, width - 90) * direction
+    -- A narrower reflection on small pages. Keep the two ends of the
+    -- sweep inside the reading area even when the window was resized.
+    local breadth = math.max(48, math.min(124, math.floor(width * 0.22)))
+    curl:SetWidth(breadth)
+    local travel = (width - breadth) * direction
     curl:ClearAllPoints()
     curl:SetPoint("TOP", card.scroll, "TOP", travel / 2, 0)
     curl:SetPoint("BOTTOM", card.scroll, "BOTTOM", travel / 2, 0)
@@ -1500,7 +1506,8 @@ end
 
 -- Keep the end studs round even on the widest settings cards.
 function UI.FolioBand(parent, name, inset, height, capWidth)
-    local band = UI.ThreeSlice(parent, UI.Icon(name), "BACKGROUND", 2, 0.125)
+    local share = name == "track_chapter" and 0.25 or 0.125
+    local band = UI.ThreeSlice(parent, UI.Icon(name), "BACKGROUND", 2, share)
     local cap = capWidth or 12
     local x = cap + (inset or 0)
     band.mid:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -(inset or 0))
@@ -1516,7 +1523,7 @@ end
 
 function UI.FolioSpine(parent, side, offset, width)
     local spine = parent:CreateTexture(nil, "BORDER", nil, 2)
-    spine:SetTexture(UI.Icon("folio_spine"))
+    spine:SetTexture(UI.Icon("book_spine"))
     spine:SetWidth(width)
     spine:SetPoint("TOP", parent, "TOP" .. side, offset, -4)
     spine:SetPoint("BOTTOM", parent, "BOTTOM" .. side, offset, 4)
@@ -1526,16 +1533,17 @@ end
 -- Common furniture for the settings window and both journal layouts.
 -- Their constructors run again on a skin change. The opacity controller
 -- continues to own the background, independently of the brass trim.
-function UI.ClassicWindow(frame, header, height, opacity)
+function UI.ClassicWindow(frame, header, height, opacity, panorama)
     if not UI.IsAstral() then return end
     frame.surface:SetCorner(16)
     UI.WindowSurface(frame.surface, 1, 1, 1, opacity, nil, "classic_hide")
-    frame.trim = UI.WindowTrim(frame, 16)
-    local band = UI.ThreeSlice(header, UI.Icon("classic_title"), "BACKGROUND", 3)
-    band.mid:SetPoint("TOPLEFT", header, "TOPLEFT", 28, -10)
-    band.mid:SetPoint("TOPRIGHT", header, "TOPRIGHT", -28, -10)
-    band.mid:SetHeight(height - 10)
-    band:SetCapWidth(18)
+    frame.trim = UI.NineSlice(frame, UI.ArtRef("track_frame"), 20, nil, nil, "BORDER", 4)
+    -- Artwork is dark behind the title, character name and window tools.
+    local band = header:CreateTexture(nil, "BACKGROUND", nil, 3)
+    band:SetPoint("TOPLEFT", header, "TOPLEFT", 10, -10)
+    band:SetPoint("TOPRIGHT", header, "TOPRIGHT", -10, -10)
+    band:SetHeight(height - 10)
+    UI.SetArt(band, panorama or "book_crossing")
     frame.titleBand = band
 end
 
@@ -1543,7 +1551,7 @@ end
 -- used for close buttons, confirmation actions and journal tools.
 function UI.ClassicAction(button, label)
     if not UI.IsAstral() then return end
-    local plate = UI.ThreeSlice(button, UI.Icon("classic_button"), "BACKGROUND", 2)
+    local plate = UI.ThreeSlice(button, UI.Icon("book_button"), "BACKGROUND", 2)
     local cap = math.min(10, math.floor(button:GetHeight() / 2))
     plate.mid:SetPoint("TOPLEFT", button, "TOPLEFT", cap, 0)
     plate.mid:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -cap, 0)
@@ -1567,7 +1575,7 @@ end
 
 -- A one-line text field: what the template did for it, a font first of all
 -- (an edit box without one throws an error at its first text)
-function UI.InputBox(parent)
+function UI.InputBox(parent, fieldArt)
     local box = CreateFrame("EditBox", nil, parent)
     box:SetFont(QM:GetFont(), 11, "")
     box:SetTextColor(0.92, 0.92, 0.94)
@@ -1575,7 +1583,7 @@ function UI.InputBox(parent)
     box:SetAutoFocus(false)
     box:SetHeight(20)
     local surface, outline = Rounded(box, 0, 0, 0, 0.35, 0.22)
-    box.field = UI.NineSlice(box, UI.ArtRef("classic_field"), 7, nil, nil, "BACKGROUND", 2)
+    box.field = UI.NineSlice(box, UI.ArtRef(fieldArt or "classic_field"), 7, nil, nil, "BACKGROUND", 2)
     if UI.IsAstral() then
         box:SetTextColor(1, 0.93, 0.76)
     end

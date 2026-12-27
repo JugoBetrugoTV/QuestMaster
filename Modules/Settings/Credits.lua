@@ -107,7 +107,7 @@ function QM:CreateCreditsTab(content)
     hero:SetSize(width, 130)
     local back = Plate(hero, 10, 1, 1, 1, 0.035, 0.08)
     if UI.IsAstral() then
-        back:SetTexture(UI.Icon("classic_panel"))
+        back:SetTexture(UI.Icon("book_case"))
         back:SetColor(1, 1, 1, 1)
     end
 
