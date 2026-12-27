@@ -107,6 +107,12 @@ The addon automatically detects your game client language and displays in your l
 
 ## Astral skin
 
+The tracker marks the navigation target in gold and other quests ready
+for turn-in with a green border. The quest total for each zone sits on its shield.
+Narrow windows drop the level plates and the guide's compass watermark.
+
+![Astral tracker artwork preview](.github/art/tracker.png)
+
 With animations enabled, the XP glint follows the filled edge of the bar
 and a light travels along the route. The minimap keeps the same dots as
 you move and releases only those beyond the new destination.

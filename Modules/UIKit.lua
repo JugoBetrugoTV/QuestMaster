@@ -109,6 +109,8 @@ for _, name in ipairs({
     "classic_lance", "classic_crystal", "classic_crest", "classic_counter", "classic_scroll", "classic_light",
     "classic_voice", "classic_tool", "classic_disclosure",
     "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
+    "track_dusk", "track_frame", "track_chapter", "track_medal", "track_level", "track_focus",
+    "track_ready", "track_rose", "track_vellum", "track_spark", "track_groove",
     "classic_hide", "classic_frame", "classic_title", "classic_zone",
     "classic_paper", "classic_button", "classic_seal", "classic_fold",
     "horizon", "info", "knob", "launcher", "level_ring", "logo",
@@ -156,7 +158,7 @@ function QM.UI.Horizon(parent, height, opacity)
 end
 
 local astralLook = {
-    headerExtra = 5, titleExtra = 0, emblemSize = 26, brandHex = "FFDB73",
+    headerExtra = 8, titleExtra = 1, emblemSize = 28, brandHex = "FFE1A0",
     headerFill = false, frameInset = 10, textShadow = true,
     headerRest = {1, 0.84, 0.53}, headerAccent = {1, 0.97, 0.72}, headerRule = {0, 0, 0, 0},
     infoRule = {0.91, 0.66, 0.28, 0.42}, sectionExtra = 3,
@@ -909,6 +911,43 @@ local function Move(ag, x, y, duration, order, delay)
     if delay and t.SetStartDelay then t:SetStartDelay(delay) end
     if t.SetSmoothing then t:SetSmoothing("OUT") end
     return t
+end
+
+-- A single travelling reflection on the crest, shield or parchment seal.
+-- The owner is a pooled frame. Passing no anchor cancels a previous event.
+function UI.TrackerSpark(owner, anchor)
+    local spark = owner.trackerSpark
+    if spark then
+        local group = spark.qmMotion.tracker
+        if group then group:Stop() end
+        spark:Hide()
+    end
+    if not (anchor and UI.IsAstral() and UI.AnimationsOn()) then return end
+    if not spark then
+        spark = owner:CreateTexture(nil, "OVERLAY", nil, 5)
+        owner.trackerSpark = spark
+        spark:SetTexture(UI.Icon("track_spark"))
+        spark:SetBlendMode("ADD")
+        spark:SetSize(22, 11)
+        spark:Hide()
+    end
+    local motion = Group(spark, "tracker", function(g)
+        Alpha(g, 0, 0.96, 0.14, 1)
+        Scale(g, 0.2, 1.15, 0.14, 1)
+        Move(g, 5, 2, 0.14, 1)
+        Alpha(g, 0.96, 0, 0.34, 2)
+        Scale(g, 1.15, 0.4, 0.34, 2)
+        Move(g, 9, -3, 0.34, 2)
+        local function hide() spark:Hide() end
+        g:SetScript("OnFinished", hide)
+        g:SetScript("OnStop", hide)
+    end)
+    if motion then
+        spark:ClearAllPoints()
+        spark:SetPoint("CENTER", anchor, "TOP", -7, -2)
+        spark:Show()
+        motion:Play()
+    end
 end
 
 -- A short reflection along the upper lip of a wide brass button.

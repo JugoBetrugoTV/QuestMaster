@@ -2166,6 +2166,13 @@ local function BuildTrackerBlock(parent)
     block.hero:Hide()
     block.heroSlice = QM.UI.NineSlice(block, QM.UI.ArtRef("destination"), 5, nil, nil, "BACKGROUND", 1, block.hero)
     block.heroSlice:Hide()
+    -- Print the compass under the destination text. It never needs a frame
+    -- of its own or any mouse handling.
+    block.rose = block:CreateTexture(nil, "BACKGROUND", nil, 2)
+    QM.UI.SetArt(block.rose, "track_rose")
+    block.rose:SetVertexColor(1, 1, 1, 0.14)
+    block.rose:SetPoint("CENTER", block.hero, "CENTER")
+    block.rose:Hide()
     block.rollers = {}
     for _, side in ipairs({"LEFT", "RIGHT"}) do
         local roller = block:CreateTexture(nil, "BACKGROUND", nil, 2)
@@ -2956,7 +2963,8 @@ function Guide:RenderInTracker(parent, yOffset)
     -- first draw (a login is not news) and not while the stop stays the same.
     local first = lines[1]
     local stopKey = first and (first.kind .. ":" .. tostring(first.index or "") .. ":" .. tostring(first.title or first.text))
-    if stopKey and block.lastStopKey and block.lastStopKey ~= stopKey and QM.UI and QM.UI.FadeIn then
+    local changedStop = stopKey and block.lastStopKey and block.lastStopKey ~= stopKey
+    if changedStop and QM.UI and QM.UI.FadeIn then
         local k = 0
         for n, line in ipairs(lines) do
             if line.kind == "stop" or line.kind == "action" or line.kind == "zone" or line.kind == "hub" then
@@ -2967,15 +2975,23 @@ function Guide:RenderInTracker(parent, yOffset)
             end
         end
     end
-    if not heroTop or not QM.UI.IsAstral() or not QM.UI.AnimationsOn() then
-        QM.UI.AstralFlare(block, nil)
-    elseif stopKey and block.lastStopKey and block.lastStopKey ~= stopKey then
-        QM.UI.AstralFlare(block, block.track)
+    if not paper or not heroTop or not heroBottom or not QM.UI.AnimationsOn() then
+        QM.UI.TrackerSpark(block, nil)
+    elseif changedStop then
+        local row = block.rows[1]
+        QM.UI.TrackerSpark(block, row and row.icon:IsShown() and row.icon or nil)
     end
     block.lastStopKey = stopKey
 
     for _, roller in ipairs(block.rollers) do
         roller:SetShown(paper and heroTop ~= nil and heroBottom ~= nil or false)
+    end
+    local showRose = paper and heroTop and heroBottom and width >= 300
+    block.rose:SetShown(not not showRose)
+    if showRose then
+        local size = math.min(76, heroBottom - heroTop - 4)
+        block.rose:SetSize(size, size)
+        if changedStop then QM.UI.FadeIn(block.rose, 0.36, 6) end
     end
     if heroTop and heroBottom then
         block.hero:ClearAllPoints()
@@ -2983,7 +2999,7 @@ function Guide:RenderInTracker(parent, yOffset)
         block.hero:SetPoint("TOPRIGHT", block, "TOPRIGHT", -4, -(heroTop - 2))
         block.hero:SetHeight(heroBottom - heroTop + 4)
         block.hero:Show()
-        local path = paper and Icon("classic_paper") or QM.UI.Art("destination")
+        local path = paper and Icon("track_vellum") or QM.UI.Art("destination")
         if block.heroSlice.path ~= path then block.heroSlice:SetTexture(path) end
         local corner = paper and 14 or 5
         if block.heroSlice.corner ~= corner then block.heroSlice:SetCorner(corner) end

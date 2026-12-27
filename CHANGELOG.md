@@ -4,6 +4,22 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.34.0] - 2026-12-27 — The Classic tracker
+
+- The Astral tracker has eleven new textures, from the sunset above the keep to the brass XP gauge. Dark steel zone headers carry the quest count on a red shield. The guide marks its current destination on parchment with a compass watermark.
+- A gold frame identifies the navigation target and a green frame marks other quests ready to turn in. Changing targets now moves the selection stripe even when the list stays open.
+- Brief glints accompany a rising quest count, a new guide stop and a zone toggle. They respect the animation switch. Narrow windows leave more room for text. Minimal mode and other skins remain available.
+- Restart WoW after installing if the new artwork is missing.
+
+**Deutsch**
+
+- Elf neue Texturen für den Astral-Tracker reichen vom Sonnenuntergang über der Burg bis zur EP-Leiste aus Messing. Auf den dunklen Gebietsleisten zeigt ein roter Schild die Questanzahl. Das aktuelle Guide-Ziel steht auf Pergament mit einer Windrose als Wasserzeichen.
+- Ein goldener Rahmen markiert das Navigationsziel, ein grüner die übrigen abgabebereiten Quests. Beim Zielwechsel wandert der Auswahlstreifen jetzt auch dann mit, wenn die Liste geöffnet bleibt.
+- Kurze Lichtreflexe begleiten einen steigenden Questzähler, den nächsten Guide-Stopp und das Auf- und Zuklappen von Gebieten. Sie lassen sich über die Animationseinstellung abschalten. Schmale Fenster lassen mehr Platz für Text. Minimalmodus und andere Skins bleiben verfügbar.
+- Falls die neuen Grafiken fehlen, beende WoW vollständig und starte es erneut.
+
+---
+
 ## [3.33.0] - 2026-12-27 — Classic detail and smoother navigation
 
 - The Astral tracker, journal and settings share new leather, folded brass, ruby inlays and parchment. The compass, minimap button, quest markers and waypoint have sharper highlights.

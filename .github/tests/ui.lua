@@ -936,22 +936,32 @@ do
     local height = guide:RenderInTracker(parent, 0)
     local block = guide.trackerBlock
     assert(block.rollers[1]:IsShown() and block.rollers[2].path:match("classic_scroll$"))
-    assert(height < 165 and block.heroSlice.path:match("Astral.*classic_paper$"))
+    assert(height < 165 and block.heroSlice.path:match("Astral.*track_vellum$"))
     assert(block.rows[1].icon.path:match("classic_seal$") and block.heroSlice.shown)
     assert(block.actions.buttons[1].art.path:match("classic_button$"))
     assert(block.actions.buttons[2].art.path:match("classic_tool$"))
     assert(block.actions.buttons[1]:GetHeight() <= 26)
+    assert(block.rose:IsShown() and block.rose.path:match("track_rose$"))
+    assert(not block.trackerSpark)
+    profile.animations = true
     local probe = block.measure
     destination = string.rep("Aufseher Thelwater ", 5)
     guide:RenderInTracker(parent, 0)
     assert(block.actions.frame.points.TOP and not block.actions.frame.points.RIGHT)
+    local spark = block.trackerSpark
+    assert(spark and spark:IsShown() and spark.path:match("track_spark$"))
+    spark.qmMotion.tracker.scripts.OnFinished()
+    guide:RenderInTracker(parent, 0)
+    assert(not spark:IsShown())
     destination = "Aufseher Thelwater"
     guide:RenderInTracker(parent, 0)
     assert(probe == block.measure and block.actions.frame.points.RIGHT)
+    assert(block.trackerSpark == spark and spark:IsShown())
+    profile.animations = false
     assert(block.chevron.box:IsShown() and not block.chevron.b:IsShown())
     profile.tracker.windowStyle = "minimal"
     guide:RenderInTracker(parent, 0)
-    assert(not block.rollers[1]:IsShown())
+    assert(not block.rollers[1]:IsShown() and not spark:IsShown() and not block.rose:IsShown())
     assert(not block.heroSlice.shown and not block.rows[1].icon.path:find("classic_seal"))
     profile.tracker.windowStyle = nil
     guide:RenderInTracker(parent, 0)
@@ -966,7 +976,7 @@ do
     parent:SetWidth(200)
     block.preview.scripts.OnClick(block.preview)
     assert(not block.rows[4]:IsShown() and block.actions.frame.points.TOP)
-    assert(block.actions.frame:GetWidth() < 190)
+    assert(block.actions.frame:GetWidth() < 190 and not block.rose:IsShown())
     parent:SetWidth(560)
     guide:RenderInTracker(parent, 0)
     assert(block.actions.frame.points.RIGHT and block.rows[1].points.TOPRIGHT[1] < -80)
@@ -992,12 +1002,16 @@ do
     assert(inMenu(QM.L.RAIL_TURNIN))
     QM:UpdateTrackerLayout(180)
     assert(f.header.icon.path:match("classic_seal$"))
+    local sky = f.header.dusk
+    assert(sky:IsShown() and sky.path:match("track_dusk$") and sky.opacity < 0.5)
+    local cropped = sky.share
     assert(inMenu(QM.L.RAIL_VIEW) and f.header.moreBtn:IsShown())
     QM:UpdateTrackerLayout(560)
     assert(f.header.icon.path:match("classic_crest$"))
+    assert(f.header.dusk == sky and sky.share > cropped and sky.opacity == 1)
     assert(f.header.sortBtn:IsShown() and not inMenu(QM.L.RAIL_VIEW))
-    assert(info.docked and not info.detailsVisible and info.barFill:GetHeight() == 4)
-    assert(info.xpTrough:IsShown() and info.xpTrough.path:match("xp_trough$"))
+    assert(info.docked and not info.detailsVisible and info.barFill:GetHeight() == 6)
+    assert(info.xpTrough:IsShown() and info.xpTrough.path:match("track_groove$"))
     assert(info.barTicks[9]:IsShown())
     profile.tracker.windowStyle = "minimal"
     QM:UpdateInfoBar()
@@ -1045,14 +1059,36 @@ do
     assert(#rows == 2 and rows[2].card.progress.short)
     local card = rows[1].card
     assert(card.tracked and card.strip:IsShown() and not card.outline.shown)
-    assert(f.frameArt.shown and f.frameArt.path:match("classic_frame$"))
-    assert(f.surface.path:match("classic_hide$") and f.header.bandArt.path:match("classic_title$"))
+    assert(f.frameArt.shown and f.frameArt.path:match("track_frame$"))
+    assert(card.surface.path:match("track_focus$"))
+    assert(f.surface.path:match("classic_hide$") and f.header.dusk:IsShown())
     assert(rows[1].rowIcon.path:match("classic_talk$"))
-    assert(rows[1].levelText:GetText() == "[14]" and not rows[1].kindDisc:IsShown())
+    assert(rows[1].levelText:GetText() == "14" and rows[1].status.path:match("track_level$") and not rows[1].kindDisc:IsShown())
     assert(card.rule:IsShown() and rows[2].collapseBtn.chevron.arrow:IsShown())
     assert(rows[2].collapseBtn.chevron.collapsed and not rows[1].collapseBtn.chevron.collapsed)
     assert(rows[1].status:GetWidth() == rows[2].status:GetWidth())
     assert(rows[2].count:GetText() == "2/15")
+    -- Retarget without rebuilding the list. The old row must lose its strip.
+    local accordion, fold, signature = profile.tracker.accordion, profile.tracker.foldOthers, f.textSignature
+    profile.tracker.accordion, profile.tracker.foldOthers, f.textSignature = false, false, nil
+    QM.currentWaypoint = {questId = 43}
+    QM:RefreshTrackerHighlight()
+    assert(not card.strip:IsShown() and not card.surface.path:match("track_focus$"))
+    assert(rows[2].card.strip:IsShown() and rows[2].card.surface.path:match("track_focus$"))
+    QM.currentWaypoint = {questId = 42}
+    QM:RefreshTrackerHighlight()
+    profile.tracker.accordion, profile.tracker.foldOthers, f.textSignature = accordion, fold, signature
+    other.isComplete = true
+    QM:UpdateTracker()
+    assert(rows[2].card.surface.path:match("track_ready$") and not rows[2].card.progress:IsShown())
+    other.isComplete = nil
+    QM:UpdateTracker()
+    assert(not rows[2].card.surface.path:match("track_ready$"))
+    profile.tracker.windowStyle = "minimal"
+    QM:UpdateTracker()
+    assert(not f.header.dusk:IsShown() and not card.surface.path:match("track_focus$"))
+    assert(rows[1].levelText:GetText() == "[14]")
+    profile.tracker.windowStyle = nil
     profile.tracker.showBorder = false
     QM:UpdateTracker()
     assert(not f.frameArt.shown)
@@ -1068,7 +1104,7 @@ do
     assert(not block.rollers[2]:IsShown())
     assert(block.heroSlice.shown and card.surface.path == QM.UI.Art("quest_panel"))
     assert(not block.chevron.box:IsShown() and block.chevron.b:IsShown())
-    assert(not f.frameArt.shown and rows[1].levelText:GetText() == "14")
+    assert(not f.frameArt.shown and not f.header.dusk:IsShown() and rows[1].levelText:GetText() == "14")
     assert(not card.rule:IsShown() and not rows[1].collapseBtn.chevron.arrow:IsShown())
     assert(rows[2].collapseBtn.chevron.b:IsShown())
     assert(block.actions.buttons[1].art.path == QM.UI.Icon("pill"))
