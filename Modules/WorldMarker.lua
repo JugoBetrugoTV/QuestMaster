@@ -153,6 +153,13 @@ function WM:SuperTrackQuest(questId)
     return true
 end
 
+-- Map refreshes can also announce a tracked quest. With auto-selection off,
+-- keep the Journal choice until the player replaces or clears it in QuestMaster.
+local function KeepJournalGiver(wp)
+    local auto = QM.db and QM.db.profile and QM.db.profile.auto
+    return wp and wp.source == "journalGiver" and QM.manualWaypoint and auto and auto.waypoint == false
+end
+
 -- The game's super-tracked quest changed. When the player did that (in the
 -- Blizzard tracker or on the map), QuestMaster follows.
 function WM:OnSuperTrackingChanged()
@@ -175,7 +182,7 @@ function WM:OnSuperTrackingChanged()
     local questId = SuperTrackedQuest()
     if not questId or not (QM.activeQuests and QM.activeQuests[questId]) then return end
     local wp = QM.currentWaypoint
-    if wp and wp.questId == questId then return end
+    if wp and (wp.questId == questId or KeepJournalGiver(wp)) then return end
     self.following = true
     if QM.SetWaypointForQuest then QM:SetWaypointForQuest(questId) end
     self.following = false
@@ -420,7 +427,7 @@ function WM:OnWaypointSet()
     end
     -- This map takes no waypoint of ours (an instance, say): the game's
     -- navigation for the quest is better than nothing
-    if inLog then self:SuperTrackQuest(questId) end
+    if inLog and wp.source ~= "journalGiver" then self:SuperTrackQuest(questId) end
 end
 
 -- Is the game navigating to the point QuestMaster put down? true / false,
@@ -461,7 +468,7 @@ local KEEP_INTERVAL = 0.5
 -- quest is not in the log yet: the game has no navigation for that.
 function WM:WantsGameNavigation(wp)
     wp = wp or QM.currentWaypoint
-    if not wp or wp.inArea then return false end
+    if not wp or wp.inArea or wp.source == "journalGiver" then return false end
     local questId = wp.questId
     if not (questId and questId > 0 and QM.activeQuests and QM.activeQuests[questId]) then return false end
     -- the game showed no navigation for this quest (CheckNavigation)
@@ -550,7 +557,7 @@ function WM:KeepOwnTarget()
     if self:NavigatesToOurPoint() ~= false then return false end
 
     local tracked = SuperTrackedQuest()
-    if tracked and tracked ~= wp.questId then return false end
+    if tracked and tracked ~= wp.questId and not KeepJournalGiver(wp) then return false end
     if not tracked and C_SuperTrack and C_SuperTrack.IsSuperTrackingAnything
         and Try(C_SuperTrack.IsSuperTrackingAnything)
         and not Try(C_SuperTrack.IsSuperTrackingUserWaypoint) then
@@ -780,6 +787,9 @@ local function Content()
     local quest = questId and QM.activeQuests and QM.activeQuests[questId]
 
     local title, detail, icon
+    if wp and wp.source == "journalGiver" then
+        return wp.description, nil, Icon("atlas_bang") or Icon("accept") or TEX_AVAILABLE
+    end
     if quest then
         title = quest.title
         if quest.isComplete then
@@ -1307,7 +1317,7 @@ function WM:UpdateMarker(dt)
 
     local title, detail, icon = Content()
     local wp = MarkerWaypoint()
-    local quest = wp and wp.questId and QM.activeQuests and QM.activeQuests[wp.questId]
+    local quest = wp and wp.source ~= "journalGiver" and wp.questId and QM.activeQuests and QM.activeQuests[wp.questId]
     local complete = quest and quest.isComplete or false
     if complete ~= f.complete then
         f.complete = complete

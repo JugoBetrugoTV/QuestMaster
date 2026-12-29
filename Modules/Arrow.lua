@@ -154,6 +154,7 @@ end
 -- gives one on this continent (looked at again every STEP_AGAIN seconds, not every frame).
 local STEP_AGAIN = 1.5
 function QM:GameStepToward(waypoint, instance)
+    if waypoint and waypoint.source == "journalGiver" then return nil end
     if not (waypoint and waypoint.questId and C_QuestLog and C_QuestLog.GetNextWaypoint and HBD) then return nil end
     local now = GetTime and GetTime() or 0
     local cache = self.gameStep
@@ -418,9 +419,9 @@ function QM:InitializeArrow()
     -- Apply saved settings
     QM:UpdateArrowSettings()
 
-    -- Initial waypoint selection
+    -- Initial selection follows the same preference as a map or zone refresh.
     C_Timer.After(2, function()
-        QM:AutoSelectBestWaypoint(true)
+        QM:UpdateArrowTarget()
     end)
 end
 
@@ -1183,6 +1184,8 @@ end
 function QM:ManualWaypointHolds()
     local wp = self.currentWaypoint
     if not (self.manualWaypoint and wp) then return false end
+    -- A giver is a place, even for an abandoned quest or one already handed in.
+    if wp.source == "journalGiver" then return true end
     local questId = wp.questId
     if not questId or questId == 0 or wp.isManual then return true end
     -- The step of a route being played: its accept step has a quest that is
@@ -1231,7 +1234,7 @@ function QM:AutoSelectBestWaypoint(force)
     if self.waypointCleared then return end
 
     -- IMPORTANT: If auto-waypoint is disabled in settings and not forced, do nothing
-    if not QM.db.profile.auto.waypoint and not force then return end
+    if QM.db.profile.auto.waypoint == false and not force then return end
 
     -- CRITICAL: ALWAYS respect manually set waypoints
     -- Only clear manual waypoint if the quest no longer exists (abandoned/completed)
@@ -1658,7 +1661,7 @@ function QM:UpdateArrow()
 end
 
 function QM:UpdateArrowTarget()
-    self:AutoSelectBestWaypoint(true)
+    self:AutoSelectBestWaypoint()
 end
 
 function QM:SelectBestWaypoint()

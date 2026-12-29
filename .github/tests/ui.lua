@@ -1365,4 +1365,5 @@ do
     assert(not dialog.frameRing.path:match("guild_portrait$"))
     assert(not toast.qmCase.path and not places.banner.path)
 end
+dofile(".github/tests/journal_waypoint.lua")
 print("UI regression checks passed")

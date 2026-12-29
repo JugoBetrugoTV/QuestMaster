@@ -444,7 +444,7 @@ function Journal:PointAtGiver(questId)
     local locs = QM.DB and QM.DB.GetQuestStartLocations and QM.DB:GetQuestStartLocations(questId)
     local loc = locs and locs[1]
     if not loc then return false end
-    return QM:SetWaypoint(questId, 0, loc.x, loc.y, loc.mapId, TitleOf(questId), true)
+    return QM:SetWaypoint(questId, 0, loc.x, loc.y, loc.mapId, TitleOf(questId), true, "journalGiver")
 end
 
 -- ============================================================================

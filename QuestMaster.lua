@@ -1826,6 +1826,7 @@ function QM:SaveWaypoint()
                 y = self.currentWaypoint.y,
                 mapId = self.currentWaypoint.mapId,
                 description = self.currentWaypoint.description,
+                source = self.currentWaypoint.source,
             }
         else
             self.db.char.savedWaypoint = nil
@@ -1853,7 +1854,7 @@ function QM:RestoreWaypoint()
                 saved.y,
                 saved.mapId,
                 saved.description,
-                true  -- isManual = true
+                true, saved.source
             )
             if success then
                 print(L["MSG_PREFIX"] .. " " .. L["MSG_WAYPOINT_RESTORED"])
@@ -4127,7 +4128,7 @@ function QM:IsQuestTracked(questId)
     return self.trackedQuestIds[questId] or false
 end
 
-function QM:SetWaypoint(questId, objectiveIndex, x, y, mapId, description, isManual)
+function QM:SetWaypoint(questId, objectiveIndex, x, y, mapId, description, isManual, source)
     -- Validate coordinates
     if not x or not y or not mapId then
         return false
@@ -4169,6 +4170,8 @@ function QM:SetWaypoint(questId, objectiveIndex, x, y, mapId, description, isMan
         y = y,
         mapId = mapId,
         description = description or L["QUEST_OBJECTIVE"],
+        -- Set before the arrow and map hooks see it. Index zero alone also means turn-in.
+        source = isManual and source or nil,
     }
 
     -- Mark as manual waypoint if user clicked on map/tracker
@@ -6120,6 +6123,8 @@ function QM:NavigateAfterQuestEvent()
         if guide.InvalidateScan then guide:InvalidateScan() end
         if self.InvalidateAvailableQuestCache then self:InvalidateAvailableQuestCache() end
         guide:Rebuild(true)
+        -- A Journal destination may have been chosen while this refresh was queued.
+        if self.manualWaypoint and self.currentWaypoint and self.currentWaypoint.source == "journalGiver" then return end
         if guide.TargetStep and guide:TargetStep() and guide.SetWaypointToCurrent then
             self.manualWaypoint = false
             guide:SetWaypointToCurrent(true, false)

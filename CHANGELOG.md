@@ -4,6 +4,18 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.35.1] - 2026-12-29 — Journal navigation
+
+- With automatic arrow selection off, opening and closing the world map should keep the quest giver selected in the Journal. A map refresh or a tracked quest reported by WoW could previously send the arrow to a nearby objective. Thanks to alteredigor for the WoW Forever gamepad report.
+- The arrow remembers the giver when you reload. If you selected one in an older version, select it once again after updating.
+
+**Deutsch**
+
+- Bei ausgeschalteter automatischer Zielwahl bleibt der Pfeil beim Questgeber aus dem Tagebuch. Bisher konnte er beim Öffnen und Schließen der Weltkarte zu einer nahen Aufgabe wechseln. Danke an alteredigor für den Hinweis zur Gamepad-UI in WoW Forever.
+- Der Pfeil merkt sich den Questgeber auch nach einem Neuladen der Oberfläche. Falls du ihn in einer älteren Version gewählt hast, wähle ihn nach dem Update einmal neu aus.
+
+---
+
 ## [3.35.0] - 2026-12-27 — The Classic settings and diary
 
 - Astral brings the tracker's brass frame and steel chapter bars to all eleven settings tabs and the journal. Fifteen new textures include a hillside forge, a moonlit crossing, enamel controls, leather bindings and a parchment page.
