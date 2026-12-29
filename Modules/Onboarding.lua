@@ -55,12 +55,18 @@ local TOUR_VERSION = 6
 -- Each update: rewrite the page's texts
 -- (T3_NEWS_*), thank every other addon or project whose findings it uses,
 -- and set the new id.
-Tour.NEWS_ID = "3.30.0"
+Tour.NEWS_ID = "3.35.1"
 
 -- The changes of this version, for the news page: {kind, text key}. "new" is
 -- a green plus, "fix" an orange star. Renewed with every update, like the
 -- page's tiles (the texts are CL_<n> in the locale files).
 Tour.CHANGES = {
+    {"fix", "CL_337"},
+    {"new", "CL_336"},
+    {"fix", "CL_335"},
+    {"new", "CL_334"},
+    {"fix", "CL_333"},
+    {"new", "CL_332"},
     {"new", "CL_331"},
     {"new", "CL_328"},
     {"new", "CL_329"},
@@ -940,6 +946,14 @@ local function PillButton(parent, primary, onClick)
     b.text:SetPoint("CENTER")
     local function Paint(hover)
         local r, g, bl = Gold()
+        if b.pill and QM.UI.IsAstral() then
+            b.pill:SetTexture(Icon((primary or b.selected) and "classic_button" or "classic_tool"))
+            local light = hover and 1 or 0.87
+            b.pill:SetColor(light, light, light, 1)
+            b.text:SetTextColor(1, hover and 0.95 or 0.85, 0.49)
+            return
+        end
+        if b.pill then b.pill:SetTexture(Icon("pill")) end
         if primary then
             if b.pill then b.pill:SetColor(r, g, bl, hover and 1 or 0.9) end
             b.text:SetTextColor(0.08, 0.07, 0.04)
@@ -962,7 +976,7 @@ local function PillButton(parent, primary, onClick)
     end
     b.Paint = Paint
     Paint(false)
-    b:SetScript("OnEnter", function() Paint(true) end)
+    b:SetScript("OnEnter", function() Paint(true); QM.UI.ClassicGleam(b) end)
     b:SetScript("OnLeave", function() Paint(false) end)
     b:SetScript("OnClick", onClick)
     return b
@@ -979,6 +993,9 @@ local function Tile(f, n)
         tile.outline = UI().NineSlice(tile, Icon("border"), 8, nil, nil, "BORDER", 0)
         tile.outline:SetColor(1, 1, 1, 0.06)
     end
+    local inlay = QM.UI.NineSlice(tile, QM.UI.ArtRef("classic_panel"), 9, nil, nil, "BACKGROUND", 1)
+    inlay:SetAlpha(0.65)
+    tile:HookScript("OnEnter", function(s) QM.UI.GuildFlash(s, s.ring) end)
     tile.ring = tile:CreateTexture(nil, "ARTWORK")
     tile.ring:SetTexture(Icon("ring"))
     tile.ring:SetSize(30, 30)
@@ -1055,6 +1072,9 @@ function Tour:Build()
     f.wash:SetPoint("TOPLEFT", 2, -2)
     f.wash:SetPoint("TOPRIGHT", -2, -2)
     f.wash:SetHeight(HEADER)
+    QM.UI.WindowTrim(f, 14)
+    QM.UI.Horizon(f, HEADER - 4, 0.42)
+    QM.UI.GuildBand(f, 29, 5)
 
     -- The progress line along the top edge
     f.track = f:CreateTexture(nil, "ARTWORK")
@@ -1081,7 +1101,7 @@ function Tour:Build()
     f.logo = f:CreateTexture(nil, "ARTWORK")
     f.logo:SetSize(18, 18)
     f.logo:SetPoint("TOPLEFT", PAD - 4, -14)
-    f.logo:SetTexture(Icon("logo"))
+    QM.UI.SetArt(f.logo, "logo")
     f.brand = FontString(f, 12)
     f.brand:SetPoint("LEFT", f.logo, "RIGHT", 7, 0)
     f.version = FontString(f, 10, 0.5, 0.51, 0.56)
@@ -1581,6 +1601,7 @@ function Tour:BuildContents(f)
     panel:SetFrameLevel(f:GetFrameLevel() + 40)
     if panel.EnableMouse then panel:EnableMouse(true) end
     if UI() and UI().NineSlice then
+        QM.UI.WindowTrim(panel, 10)
         panel.surface = UI().NineSlice(panel, Icon("card"), 8, nil, nil, "BACKGROUND", 0)
         local r, g, b = 0.035, 0.038, 0.048
         if QM.SkinColor then r, g, b = QM:SkinColor("bgDarkest") end
@@ -1656,6 +1677,18 @@ function Tour:ToggleContents()
     return true
 end
 
+local chapterArt = {
+    welcome = "guild_shield", tracker = "folio_tracker", looks = "folio_appearance",
+    infobar = "folio_stats", journal = "folio_journal", guide = "folio_guide",
+    routes = "guild_road", discovery = "folio_seen", voices = "guild_voice",
+    arrow = "classic_lance", map = "folio_map", marks = "atlas_explore",
+    tooltips = "folio_lens", mentor = "folio_people", auto = "folio_auto",
+    group = "atlas_party", stats = "guild_hour", achievements = "guild_laurel",
+    dialogue = "classic_talk", stories = "folio_story", diary = "guild_quill",
+    journey = "guild_wing", keys = "folio_advanced", profiles = "folio_general",
+    news = "folio_days", done = "classic_done",
+}
+
 function Tour:Render()
     local f = self.frame
     local page = Tour.PAGES[self.index or 1]
@@ -1681,9 +1714,18 @@ function Tour:Render()
     end
 
     -- The hero
-    f.icon:SetTexture(Icon(page.icon))
-    if page.icon == "logo" then f.icon:SetVertexColor(1, 1, 1) else f.icon:SetVertexColor(r, g, b) end
+    local chapter = QM.UI.IsAstral() and chapterArt[page.id]
+    local size = chapter and 52 or 28
+    f.icon:SetSize(size, size)
+    f.icon:SetTexture(Icon(chapter or page.icon))
+    if chapter or page.icon == "logo" then f.icon:SetVertexColor(1, 1, 1) else f.icon:SetVertexColor(r, g, b) end
+    f.ring:SetShown(not chapter)
     f.ring:SetVertexColor(r, g, b, 0.55)
+    if f.lastPage ~= page.id then
+        f.lastPage = page.id
+        if chapter then QM.UI.FadeIn(f.icon, 0.18, 5) end
+        QM.UI.GuildFlash(f.hero, f.icon)
+    end
     f.glow:SetVertexColor(r, g, b, 0.4)
     local step = string.format("%d / %d", self.index, count)
     if self.newsOnly then step = "" end
@@ -2218,6 +2260,7 @@ function Tips:Build()
     f:EnableMouse(true)
 
     if UI() and UI().NineSlice then
+        QM.UI.GuildCase(f, 11)
         f.surface = UI().NineSlice(f, Icon("card"), 8, nil, nil, "BACKGROUND", 0)
         local r, g, b = 0.035, 0.038, 0.048
         if QM.SkinColor then r, g, b = QM:SkinColor("bgDarkest") end
@@ -2234,7 +2277,7 @@ function Tips:Build()
 
     -- The pointer: the arrow of the icon set, turned towards what the tip is about
     f.pointer = f:CreateTexture(nil, "ARTWORK")
-    f.pointer:SetTexture(Icon("navarrow"))
+    f.pointer:SetTexture(Icon("classic_lance") or Icon("navarrow"))
     f.pointer:SetSize(14, 14)
 
     f.icon = f:CreateTexture(nil, "ARTWORK")
@@ -2288,8 +2331,10 @@ function Tips:Show(id, anchor, now)
     TipStore().tips[id] = true
     local f = self:Build()
     local r, g, b = Gold()
-    f.icon:SetTexture(Icon(spec.icon))
-    f.icon:SetVertexColor(r, g, b)
+    local art = QM.UI.IsAstral() and chapterArt[id]
+    f.icon:SetTexture(Icon(art or spec.icon))
+    if art then f.icon:SetVertexColor(1, 1, 1) else f.icon:SetVertexColor(r, g, b) end
+    QM.UI.GuildFlash(f, f.icon)
     f.text:SetText(L[spec.text])
     f.ok.text:SetText(L["TIP_GOT_IT"])
     f.ok:Paint(false)

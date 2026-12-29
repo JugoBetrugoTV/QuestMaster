@@ -45,6 +45,8 @@ function QM:InitializeCredits()
     -- Header
     local header = CreateFrame("Frame", nil, CreditsFrame, "BackdropTemplate")
     header:SetHeight(36)
+    QM.UI.WindowTrim(CreditsFrame, 12)
+    QM.UI.GuildBand(header, 32, 0)
     header:SetPoint("TOPLEFT", CreditsFrame, "TOPLEFT", 4, -4)
     header:SetPoint("TOPRIGHT", CreditsFrame, "TOPRIGHT", -4, -4)
     header:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8"})
@@ -118,7 +120,11 @@ function QM:InitializeCredits()
     local icon = content:CreateTexture(nil, "ARTWORK")
     icon:SetSize(52, 52)
     icon:SetPoint("TOP", 0, y - 9)
-    icon:SetTexture(QM.UI.Icon("logo"))
+    icon:SetTexture(QM.UI.Icon("guild_shield") or QM.UI.Icon("logo"))
+    CreditsFrame:HookScript("OnShow", function()
+        icon:SetTexture(QM.UI.Icon("guild_shield") or QM.UI.Icon("logo"))
+        QM.UI.GuildFlash(content, icon)
+    end)
     y = y - 65
 
     -- Addon name

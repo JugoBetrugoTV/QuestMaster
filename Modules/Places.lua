@@ -333,6 +333,9 @@ function P:MakePanel()
     local f = CreateFrame("Frame", "QuestMasterPlacesPanel", _G.WorldMapFrame, _G.BackdropTemplateMixin and "BackdropTemplate" or nil)
     f:SetSize(self.PANEL_W, 420)
     f:SetFrameStrata("HIGH")
+    QM.UI.WindowTrim(f, 10)
+    f.banner = QM.UI.GuildBand(f, 27)
+    f.badge = QM.UI.GuildBadge(f, "guild_road", 25, 9, 5)
     if f.SetBackdrop then
         f:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1})
         f:SetBackdropColor(0.07, 0.06, 0.05, 0.94)
@@ -432,6 +435,9 @@ function P:Style(f)
         art.middle:SetPoint("BOTTOMRIGHT", art.bottom, "TOPRIGHT")
         self.art = art
     end
+    f.qmTrim:SetShown(not scroll)
+    f.banner:SetShown(not scroll)
+    f.badge:SetShown(not scroll)
     if art then for _, part in pairs(art) do part:SetShown(scroll) end end
     if f.SetBackdropColor then
         f:SetBackdropColor(0.07, 0.06, 0.05, scroll and 0 or 0.94)
@@ -450,12 +456,13 @@ function P:Style(f)
 
     -- where things go
     f.title:ClearAllPoints()
-    f.title:SetPoint("TOPLEFT", look.left, -look.top)
+    local indent = not scroll and QM.UI.IsAstral() and 27 or 0
+    f.title:SetPoint("TOPLEFT", look.left + indent, -look.top)
     f.title:SetPoint("RIGHT", -(look.right + 18), 0)
     f.close:ClearAllPoints()
     f.close:SetPoint("TOPRIGHT", -(look.right - 8), -(look.top - 8))
     f.play:ClearAllPoints()
-    f.play:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -8)
+    f.play:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", -indent, -8)
     f.back:ClearAllPoints()
     f.back:SetPoint("LEFT", f.play, "RIGHT", 8, 0)
     f.scroll:ClearAllPoints()
@@ -510,7 +517,11 @@ function P:PaintAreas(mapId)
             b:SetPoint("BOTTOMLEFT", look.left, 112 + look.bottom - i * 19)
             b.label = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
             if self:IsScroll() then b.label:SetTextColor(0.20, 0.12, 0.05) end
-            b.label:SetPoint("LEFT")
+            b.label:SetPoint("LEFT", 5, 0)
+            local lit = b:CreateTexture(nil, "HIGHLIGHT")
+            QM.UI.SetArt(lit, "folio_tab")
+            lit:SetAlpha(0.38)
+            lit:SetAllPoints()
             b.label:SetJustifyH("LEFT")
             b:SetScript("OnClick", function(btn) if btn.key then P:ShowStory(P.shownMap, btn.key) end end)
             f.areaButtons[i] = b

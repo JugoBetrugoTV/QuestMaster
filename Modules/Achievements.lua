@@ -621,7 +621,7 @@ local function ToastFrame()
     if not (CreateFrame and UIParent) then return nil end
     local f = CreateFrame("Button", "QuestMasterAchievementToast", UIParent, "BackdropTemplate")
     f:SetSize(320, 62)
-    f:SetPoint("TOP", UIParent, "TOP", 0, -140)
+    f:SetClampedToScreen(true)
     f:SetFrameStrata("HIGH")
     if f.SetBackdrop then
         f:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8",
@@ -636,6 +636,7 @@ local function ToastFrame()
     f.icon = f:CreateTexture(nil, "ARTWORK")
     f.icon:SetSize(40, 40)
     f.icon:SetPoint("LEFT", 11, 0)
+    QM.UI.GuildCase(f, 14)
     f.icon:SetTexture(A.ICON)
     local font = (QM.GetFont and QM:GetFont()) or "Fonts\\FRIZQT__.TTF"
     f.title = f:CreateFontString(nil, "OVERLAY")
@@ -661,6 +662,7 @@ local function ToastFrame()
         end
         if QM.Journal then QM.Journal:Toggle("achievements") end
     end)
+    QM.UI.Notice(f, 140)
     f:Hide()
     A.toast = f
     return f
@@ -687,7 +689,9 @@ function A:NextToast()
     f.name:SetText(def.name)
     f.points:SetText(tostring(def.points))
     f.achievementId = def.id
+    f.icon:SetTexture(QM.UI.Icon("guild_laurel") or A.ICON)
     f:Show()
+    QM.UI.GuildFlash(f, f.icon)
     if C_Timer and C_Timer.After then
         C_Timer.After(A.TOAST_SECONDS, function() A:NextToast() end)
     end

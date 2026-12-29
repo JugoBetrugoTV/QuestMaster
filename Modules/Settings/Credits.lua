@@ -105,7 +105,11 @@ function QM:CreateCreditsTab(content)
     local ar, ag, ab = UI.Accent()
     local hero = CreateFrame("Frame", nil, content)
     hero:SetSize(width, 130)
-    Plate(hero, 10, 1, 1, 1, 0.035, 0.08)
+    local back = Plate(hero, 10, 1, 1, 1, 0.035, 0.08)
+    if UI.IsAstral() then
+        back:SetTexture(UI.Icon("book_case"))
+        back:SetColor(1, 1, 1, 1)
+    end
 
     -- the theme's colour as a wash from the top, and a glow behind the logo
     local wash = hero:CreateTexture(nil, "BACKGROUND", nil, 2)
@@ -116,9 +120,9 @@ function QM:CreateCreditsTab(content)
     wash:SetVertexColor(ar, ag, ab, 0.12)
 
     local logo = hero:CreateTexture(nil, "ARTWORK")
-    logo:SetSize(72, 72)
+    logo:SetSize(72, UI.IsAstral() and 36 or 72)
     logo:SetPoint("TOPLEFT", 22, -22)
-    logo:SetTexture(UI.Icon("logo"))
+    logo:SetTexture(UI.Icon(UI.IsAstral() and "classic_crest" or "logo"))
     local glow = hero:CreateTexture(nil, "BACKGROUND", nil, 3)
     glow:SetTexture(UI.Icon("glow"))
     glow:SetSize(150, 150)
@@ -127,7 +131,7 @@ function QM:CreateCreditsTab(content)
 
     local name = Text(hero, 26, 1, 1, 1, true)
     name:SetPoint("TOPLEFT", logo, "TOPRIGHT", 20, -2)
-    name:SetText(UI.AccentCode() .. "Quest|r|cFFFFFFFFMaster|r")
+    name:SetText(UI.IsAstral() and "|cFFFFD154QuestMaster|r" or UI.AccentCode() .. "Quest|r|cFFFFFFFFMaster|r")
 
     -- the version, as a small plate in the theme's colour; the edition beside it.
     -- The version is the TOC's own, never a fixed text (it said 1.3 for a long time)
@@ -220,6 +224,7 @@ function QM:CreateCreditsTab(content)
                 if QM.ShowSocialLink then QM.ShowSocialLink(link.entry) end
                 PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
             end)
+            UI.ClassicAction(button, label)
         end
         return (row + 1) * 36 - 6
     end

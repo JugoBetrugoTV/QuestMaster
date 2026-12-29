@@ -60,19 +60,26 @@ function B:MakePulse()
     f:SetAllPoints(UIParent)
     f:SetFrameStrata("FULLSCREEN_DIALOG")
     f:EnableMouse(false)
-    local function Edge(a, b, horizontal)
+    local function Edge(a, b, horizontal, reverse)
         local t = f:CreateTexture(nil, "BACKGROUND")
         t:SetTexture("Interface\\Buttons\\WHITE8x8")
         t:SetVertexColor(0.9, 0.05, 0.05, 1)
+        local outer, inner = reverse and 1 or 0, reverse and 0 or 1
+        if horizontal then t:SetTexCoord(0, 1, outer, inner)
+        else t:SetTexCoord(0, outer, 1, outer, 0, inner, 1, inner) end
         t:SetPoint(a)
         t:SetPoint(b)
         if horizontal then t:SetHeight(36) else t:SetWidth(36) end
         return t
     end
-    f.edges = {Edge("TOPLEFT", "TOPRIGHT", true), Edge("BOTTOMLEFT", "BOTTOMRIGHT", true),
-        Edge("TOPLEFT", "BOTTOMLEFT"), Edge("TOPRIGHT", "BOTTOMRIGHT")}
+    f.edges = {Edge("TOPLEFT", "TOPRIGHT", true), Edge("BOTTOMLEFT", "BOTTOMRIGHT", true, true),
+        Edge("TOPLEFT", "BOTTOMLEFT"), Edge("TOPRIGHT", "BOTTOMRIGHT", false, true)}
     f.phase = 0
     f:SetScript("OnUpdate", function(frame, elapsed)
+        if not QM.UI.AnimationsOn() then
+            if frame.phase ~= 0 then frame.phase = 0; frame:SetAlpha(0.50) end
+            return
+        end
         frame.phase = (frame.phase + (elapsed or 0) * 4) % (2 * math.pi)
         frame:SetAlpha(0.25 + 0.3 * (1 + math.sin(frame.phase)) / 2)
     end)
@@ -85,7 +92,12 @@ function B:Warn()
     if self.warned then return false end
     self.warned = true
     local p = self:MakePulse()
-    if p then p:Show() end
+    if p then
+        local art = QM.UI.Icon("guild_warning") or "Interface\\Buttons\\WHITE8x8"
+        for _, edge in ipairs(p.edges) do edge:SetTexture(art) end
+        p:SetAlpha(0.50)
+        p:Show()
+    end
     if _G.PlaySound then pcall(_G.PlaySound, _G.SOUNDKIT and _G.SOUNDKIT.RAID_WARNING or 8959, "Master") end
     if _G.FlashClientIcon then pcall(_G.FlashClientIcon) end
     return true

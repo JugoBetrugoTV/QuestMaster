@@ -105,6 +105,55 @@ The addon automatically detects your game client language and displays in your l
 
 ---
 
+## Astral skin
+
+The tracker marks the navigation target in gold and other quests ready
+for turn-in with a green border. The quest total for each zone sits on its shield.
+Narrow windows drop the level plates and the guide's compass watermark.
+
+![Astral tracker artwork preview](.github/art/tracker.png)
+
+The settings window opens under a hillside forge, while the journal has
+a moonlit bridge. Selecting a diary entry or using the arrows turns the
+page. Search results update without a page turn. The animation setting
+also controls the brief reflections on tabs, clasps and checkboxes.
+
+![Settings and diary artwork preview](.github/art/books.png)
+
+With animations enabled, the XP glint follows the filled edge of the bar
+and a light travels along the route. The minimap keeps the same dots as
+you move and releases only those beyond the new destination.
+
+Astral (Classic / Forever) uses dark leather, brass edges and parchment.
+The tracker marks the current destination on a separate sheet. Gold arrows
+expand quests, square controls fold zones, and the speaker plays a quest's
+voice-over when available. The XP bar has ten divisions and turns blue while
+rested. Seven coloured symbols identify quest types. The gem on the forged
+arrow turns green when you face the destination. At screen edges, a smaller
+arrow and distance replace the waypoint beam to leave room for action bars.
+
+The map and minimap use matching medallions. Red and blue exclamation marks
+distinguish new and repeatable quests. A gold question mark on green marks
+a turn-in. The active objective has four gold pointers. They stay in place
+when you disable the moving glint on the route and the waypoint effects.
+
+Open `/qm tour` for the illustrated tour. The reward slots, voice player,
+route tools and quest notes use the same brass fittings as the tracker.
+Flight times, nearby quests, achievements, rare enemies and dungeon notices
+stack when they appear together. Drag a rare enemy or dungeon notice to
+keep its position for the rest of the session. With animations off, the
+low-breath warning remains visible as a steady red edge.
+
+To switch, open `/qm` → **Appearance**, select the first design (the base skin)
+and choose **Astral** or **Modern** in the skin list. The arrow's Classic style
+keeps its own artwork. Use `/reload` to refresh any windows that were already open.
+
+The settings sidebar and search results use the same eleven category icons.
+In the diary, the arrows at the foot of the page follow the current search.
+Select **Note** to write on the parchment, then **Save** to keep your changes
+or press Escape to discard the edit. Disabling animations also stops page
+turns and highlights.
+
 ## Settings
 
 Type `/qm` and enter one or more words in the search field. You can use English

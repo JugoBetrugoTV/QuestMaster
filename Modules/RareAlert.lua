@@ -207,8 +207,8 @@ end
 function R:MakeCard()
     if self.card or not CreateFrame then return self.card end
     local f = CreateFrame("Frame", "QuestMasterRareCard", UIParent, _G.BackdropTemplateMixin and "BackdropTemplate" or nil)
-    f:SetSize(280, 92)
-    f:SetPoint("TOP", UIParent, "TOP", 0, -140)
+    f:SetSize(314, 106)
+    f:SetClampedToScreen(true)
     f:SetFrameStrata("HIGH")
     f:EnableMouse(true)
     f:SetMovable(true)
@@ -218,6 +218,7 @@ function R:MakeCard()
         frame:StopMovingOrSizing()
         if QM.NotUserPlaced then QM.NotUserPlaced(frame) end
     end)
+    QM.UI.GuildCase(f, 14)
     if f.SetBackdrop then
         f:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1})
         f:SetBackdropColor(0.06, 0.05, 0.03, 0.94)
@@ -225,16 +226,18 @@ function R:MakeCard()
     end
     f.icon = f:CreateTexture(nil, "ARTWORK")
     f.icon:SetSize(40, 40)
-    f.icon:SetPoint("LEFT", 10, 6)
+    f.icon:SetPoint("TOPLEFT", 12, -14)
     f.icon:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
     f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     f.title:SetPoint("TOPLEFT", f.icon, "TOPRIGHT", 10, -1)
     f.title:SetPoint("RIGHT", -26, 0)
     f.title:SetJustifyH("LEFT")
+    f.title:SetWordWrap(false)
     f.facts = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     f.facts:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -3)
     f.facts:SetPoint("RIGHT", -10, 0)
     f.facts:SetJustifyH("LEFT")
+    if f.facts.SetMaxLines then f.facts:SetMaxLines(2) end
     -- QuestMaster's own controls (Modules\UIKit.lua), not the game's templates
     local UI = QM.UI
     f.close = (UI and UI.CloseButton) and UI.CloseButton(f) or CreateFrame("Button", nil, f)
@@ -253,6 +256,7 @@ function R:MakeCard()
         frame.left = (frame.left or 0) - (elapsed or 0)
         if frame.left <= 0 then R:HideCard() end
     end)
+    QM.UI.Notice(f, 140, true)
     f:Hide()
     self.card = f
     return f
@@ -262,12 +266,14 @@ function R:ShowCard(s)
     local f = self:MakeCard()
     if not f then return false end
     self.shown = s
+    f.icon:SetTexture(QM.UI.Icon("guild_hunt") or "Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
     f.title:SetText(s.name)
     local far = self:DistanceText(s)
     f.facts:SetText(self:Facts(s) .. (far and ("  \194\183  " .. far) or ""))
     if s.x and s.mapId then f.way:Enable() else f.way:Disable() end
     f.left = self.SHOW_SECONDS
     f:Show()
+    QM.UI.GuildFlash(f, f.icon)
     return true
 end
 

@@ -171,8 +171,13 @@ Rails.IN_HEADER = {journal = true, turnin = true, view = true}
 function Rails:MenuItems()
     local items = {{text = L["HEADER_MORE"], isTitle = true}}
     local UIKit = UI()
+    local header = UIKit and UIKit.IsAstral() and QM.TrackerFrame and QM.TrackerFrame.header
     for _, tool in ipairs(self:Tools()) do
-        if not Rails.IN_HEADER[tool.id] then
+        local hidden = header and
+            ((tool.id == "turnin" and not header.turnInBtn:IsShown())
+            or (tool.id == "journal" and not header.journalBtn:IsShown())
+            or (tool.id == "view" and not header.sortBtn:IsShown()))
+        if hidden or not Rails.IN_HEADER[tool.id] then
             local run = tool.run
             items[#items + 1] = {text = L[tool.label] or tool.label,
                 iconPath = UIKit and UIKit.Art and UIKit.Art(tool.icon) or nil,
@@ -280,6 +285,7 @@ local function MakeRail(parent, side)
     rail:SetSize(MIN_W, 40)
     rail:SetClampedToScreen(true)
     if UI() and UI().NineSlice and UI().Icon and UI().Icon("card") then
+        UI().WindowTrim(rail, 9)
         rail.card = UI().NineSlice(rail, UI().Icon("card"), 10, nil, nil, "BACKGROUND", 0)
         if UI().Icon("border") then
             rail.outline = UI().NineSlice(rail, UI().Icon("border"), 10, nil, nil, "BORDER", 0)
@@ -345,6 +351,7 @@ end
 
 local function Paint(rail)
     local r, g, b = Surface()
+    if rail.qmTrim then rail.qmTrim:SetShown(not Minimal()) end
     local alpha = Minimal() and 0 or math.max(0.55, math.min(1, tonumber(Settings().alpha) or 0.9))
     if rail.card then
         if rail.card.SetColor then rail.card:SetColor(r, g, b, alpha)

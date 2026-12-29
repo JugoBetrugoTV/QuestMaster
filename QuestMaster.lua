@@ -78,9 +78,25 @@ local L = QM.L
 -- could not be read on it. Its key stays "classic" so saved profiles keep
 -- their choice; it is the warm espresso one now.
 
-QM.SKIN_ORDER = {"modern", "classic", "midnight", "graphite", "emerald", "crimson"}
+QM.DEFAULT_SKIN = "astral"
+QM.SKIN_ORDER = {"astral", "modern", "classic", "midnight", "graphite", "emerald", "crimson"}
 
 QM.SKINS = {
+    astral = {
+        bgDarkest = {0.082, 0.063, 0.051},
+        bgDark = {0.130, 0.090, 0.060},
+        bgMedium = {0.190, 0.130, 0.080},
+        bgLight = {0.260, 0.180, 0.100},
+        bgCard = {0.162, 0.120, 0.095},
+        border = {0.580, 0.390, 0.200},
+        borderLight = {0.820, 0.620, 0.350},
+        textWhite = {1, 0.930, 0.780},
+        textGray = {0.880, 0.790, 0.640},
+        textMuted = {0.750, 0.650, 0.510},
+        sidebarBg = {0.090, 0.055, 0.030},
+        sidebarHover = {0.260, 0.160, 0.080},
+        sidebarActive = {0.420, 0.240, 0.090},
+    },
     modern = {
         bgDarkest = {0.037, 0.048, 0.074},
         bgDark    = {0.055, 0.070, 0.102},
@@ -181,6 +197,7 @@ QM.SKINS = {
 -- What is not a colour: how strong the hairline around a window is (1 is
 -- the normal one; 0 none)
 QM.SKIN_LOOK = {
+    astral = {outline = 1.65},
     classic = {outline = 0},
 }
 
@@ -220,7 +237,7 @@ function QM:GetBackdrop(kind)
 end
 
 local function ActiveSkin()
-    return QM.SKINS[QM.activeSkin or "modern"] or QM.SKINS.modern
+    return QM.SKINS[QM.activeSkin or QM.DEFAULT_SKIN] or QM.SKINS.modern
 end
 
 -- A colour of the active skin: r, g, b
@@ -231,7 +248,7 @@ end
 
 -- A window's hairline for the active skin: the alpha it would have, scaled
 function QM:SkinOutline(alpha)
-    local look = QM.SKIN_LOOK[QM.activeSkin or "modern"]
+    local look = QM.SKIN_LOOK[QM.activeSkin or QM.DEFAULT_SKIN]
     local scale = look and look.outline or 1
     return (alpha or 0.1) * scale
 end
@@ -261,7 +278,7 @@ function QM:AutoModifierHeld()
 end
 
 function QM:ApplySkin(name)
-    if not QM.SKINS[name or ""] then name = "modern" end
+    if not QM.SKINS[name or ""] then name = QM.DEFAULT_SKIN end
     local skin = QM.SKINS[name]
     for _, palette in ipairs(QM.palettes) do
         for key, colour in pairs(skin) do
@@ -273,6 +290,7 @@ function QM:ApplySkin(name)
         end
     end
     QM.activeSkin = name
+    if QM.UI and QM.UI.RefreshArt then QM.UI.RefreshArt() end
     -- A design, if one is on, re-colours its windows on top of the skin
     if QM.Design and QM.Design.ReapplyPalettes then QM.Design:ReapplyPalettes() end
     -- 2.66.0: the windows that draw their colours once
@@ -305,8 +323,7 @@ local defaults = {
         -- the addon is actually written and tested in. Pick any locale code
         -- here or in Options -> General. See QM.SUPPORTED_LOCALES.
         language = "enUS",
-        -- Surface style: "modern" (dark neutral) or "classic" (warm Blizzard-like)
-        skin = "modern",
+        skin = QM.DEFAULT_SKIN,
         -- One look for every window (Modules\Design.lua, 3.5.0). 3.7.0: no default again - the dark
         -- look QuestMaster always had; the parchment (the cartographer's design) and the others a choice
         -- How much of the windows' background shows (settings, journal, hub): no default -
@@ -1382,6 +1399,20 @@ QM.version = GetAddonVersion()
 -- Addon Initialization
 -- ============================================================================
 
+-- Opt all existing profiles into the Astral beta before building any frames.
+-- A single account flag lets later skin choices and profile imports survive reloads.
+function QM.ApplyAstralBeta(db, version)
+    if not (version or ""):match("^3%.31%.0%-beta%.%d+$") then return end
+    if not db.global or db.global.astralBetaApplied then return end
+    for _, profile in pairs(db.profiles) do
+        if type(profile) == "table" then
+            profile.skin = "astral"
+            profile.design = "none" -- illustrated designs override the base skin
+        end
+    end
+    db.global.astralBetaApplied = true
+end
+
 function addon:OnInitialize()
     -- Before the database exists: has this account ever saved anything of ours? The saved
     -- variable is nil until the first logout, and AceDB makes it below.
@@ -1407,6 +1438,8 @@ function addon:OnInitialize()
         QM.ApplyStarterProfile(self.db.profile)
         self.db.global.starterProfile = true
     end
+
+    QM.ApplyAstralBeta(self.db, QM.version)
 
     -- "Enable QuestMaster" is no longer a setting (the game's addon list
     -- switches an addon off). Whoever had switched it off would otherwise
@@ -1793,6 +1826,7 @@ function QM:SaveWaypoint()
                 y = self.currentWaypoint.y,
                 mapId = self.currentWaypoint.mapId,
                 description = self.currentWaypoint.description,
+                source = self.currentWaypoint.source,
             }
         else
             self.db.char.savedWaypoint = nil
@@ -1820,7 +1854,7 @@ function QM:RestoreWaypoint()
                 saved.y,
                 saved.mapId,
                 saved.description,
-                true  -- isManual = true
+                true, saved.source
             )
             if success then
                 print(L["MSG_PREFIX"] .. " " .. L["MSG_WAYPOINT_RESTORED"])
@@ -4094,7 +4128,7 @@ function QM:IsQuestTracked(questId)
     return self.trackedQuestIds[questId] or false
 end
 
-function QM:SetWaypoint(questId, objectiveIndex, x, y, mapId, description, isManual)
+function QM:SetWaypoint(questId, objectiveIndex, x, y, mapId, description, isManual, source)
     -- Validate coordinates
     if not x or not y or not mapId then
         return false
@@ -4136,6 +4170,8 @@ function QM:SetWaypoint(questId, objectiveIndex, x, y, mapId, description, isMan
         y = y,
         mapId = mapId,
         description = description or L["QUEST_OBJECTIVE"],
+        -- Set before the arrow and map hooks see it. Index zero alone also means turn-in.
+        source = isManual and source or nil,
     }
 
     -- Mark as manual waypoint if user clicked on map/tracker
@@ -6087,6 +6123,8 @@ function QM:NavigateAfterQuestEvent()
         if guide.InvalidateScan then guide:InvalidateScan() end
         if self.InvalidateAvailableQuestCache then self:InvalidateAvailableQuestCache() end
         guide:Rebuild(true)
+        -- A Journal destination may have been chosen while this refresh was queued.
+        if self.manualWaypoint and self.currentWaypoint and self.currentWaypoint.source == "journalGiver" then return end
         if guide.TargetStep and guide:TargetStep() and guide.SetWaypointToCurrent then
             self.manualWaypoint = false
             guide:SetWaypointToCurrent(true, false)
@@ -6184,7 +6222,10 @@ end
 function QM:ShowQuestNoteDialog(questId, questTitle)
     if not self.noteDialog then
         local dialog = CreateFrame("Frame", "QMNoteDialog", UIParent, "BackdropTemplate")
-        dialog:SetSize(350, 180)
+        dialog:SetSize(378, 216)
+        QM.UI.GuildCase(dialog, 15)
+        QM.UI.GuildBand(dialog, 30)
+        QM.UI.GuildBadge(dialog, "guild_quill", 30, 12, 4)
         dialog:SetPoint("CENTER")
         dialog:SetFrameStrata("DIALOG")
         dialog:SetMovable(true)
@@ -6212,14 +6253,16 @@ function QM:ShowQuestNoteDialog(questId, questTitle)
         -- Quest name display
         dialog.questName = dialog:CreateFontString(nil, "OVERLAY")
         dialog.questName:SetFont(QM:GetFont(), 10, "")
-        dialog.questName:SetPoint("TOP", 0, -35)
+        dialog.questName:SetPoint("TOP", 0, -41)
+        dialog.questName:SetWordWrap(false)
         dialog.questName:SetWidth(320)
         dialog.questName:SetTextColor(Themed(1, 0.82, 0))
 
         -- Edit box container
         local editContainer = CreateFrame("Frame", nil, dialog, "BackdropTemplate")
-        editContainer:SetSize(320, 70)
-        editContainer:SetPoint("TOP", 0, -55)
+        editContainer:SetSize(348, 100)
+        QM.UI.NineSlice(editContainer, QM.UI.ArtRef("classic_field"), 9, nil, nil, "BACKGROUND", 2)
+        editContainer:SetPoint("TOP", 0, -62)
         editContainer:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8"})
         do
             local r, g, b = QM:SkinColor("bgDarkest")
@@ -6236,7 +6279,7 @@ function QM:ShowQuestNoteDialog(questId, questTitle)
         editBox:SetMultiLine(true)
         editBox:SetAutoFocus(false)
         editBox:SetFont(QM:GetFont(), 12, "")
-        editBox:SetWidth(285)
+        editBox:SetWidth(312)
         editBox:SetMaxLetters(GetMaxNoteLength())  -- Limit input based on settings
         editBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
         scrollFrame:SetScrollChild(editBox)
@@ -6245,7 +6288,8 @@ function QM:ShowQuestNoteDialog(questId, questTitle)
         -- Save button
         local saveBtn = QM.UI.PlainButton(dialog)
         saveBtn:SetSize(80, 24)
-        saveBtn:SetPoint("BOTTOMRIGHT", -80, 12)
+        saveBtn:SetPoint("BOTTOMRIGHT", -15, 13)
+        QM.UI.NineSlice(saveBtn, QM.UI.ArtRef("classic_button"), 8, nil, nil, "BACKGROUND", 2)
         saveBtn:SetText(L["SAVE"])
         saveBtn:SetScript("OnClick", function()
             QM:SetQuestNote(dialog.questId, dialog.editBox:GetText())
@@ -6257,7 +6301,7 @@ function QM:ShowQuestNoteDialog(questId, questTitle)
         -- Delete button
         local deleteBtn = QM.UI.PlainButton(dialog)
         deleteBtn:SetSize(80, 24)
-        deleteBtn:SetPoint("BOTTOMLEFT", 80, 12)
+        deleteBtn:SetPoint("BOTTOMLEFT", 15, 13)
         deleteBtn:SetText(L["DELETE"])
         deleteBtn:SetScript("OnClick", function()
             QM:SetQuestNote(dialog.questId, nil)
@@ -6272,7 +6316,7 @@ function QM:ShowQuestNoteDialog(questId, questTitle)
     -- Setup dialog for this quest
     self.noteDialog.questId = questId
     self.noteDialog.questTitle = questTitle
-    self.noteDialog.title:SetText(AccentCode() .. "Quest Note|r")
+    self.noteDialog.title:SetText(AccentCode() .. L[self:HasQuestNote(questId) and "EDIT_NOTE" or "ADD_NOTE"] .. "|r")
     self.noteDialog.questName:SetText(questTitle or L["UNKNOWN_QUEST"])
     self.noteDialog.editBox:SetText(self:GetQuestNote(questId) or "")
     self.noteDialog:Show()

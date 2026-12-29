@@ -84,7 +84,9 @@ local function MakeButton(parent, width, height, text, onClick)
     button.label:SetJustifyH("LEFT")
     button.label:SetWordWrap(false)
     button.label:SetText(text or "")
+    local plate = QM.UI.NineSlice(button, QM.UI.ArtRef("classic_zone"), 7, nil, nil, "BACKGROUND", 2)
     function button:Paint(selected, hover)
+        plate:SetAlpha(selected and 1 or hover and 0.72 or 0.32)
         if selected then
             self:SetBackdropColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], 0.16)
             self:SetBackdropBorderColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3], 0.7)
@@ -111,6 +113,7 @@ local function Build()
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("HIGH")
     if QM.GetBackdrop then frame:SetBackdrop(QM:GetBackdrop("panel")) end
+    QM.UI.WindowTrim(frame)
     frame:SetBackdropColor(COLORS.bgDark[1], COLORS.bgDark[2], COLORS.bgDark[3], 0.98)
     frame:SetBackdropBorderColor(COLORS.border[1], COLORS.border[2], COLORS.border[3], 1)
     frame:SetMovable(true)
@@ -125,7 +128,9 @@ local function Build()
 
     frame.title = frame:CreateFontString(nil, "OVERLAY")
     frame.title:SetFont(QM:GetHeaderFont(), FONT_SIZES.large, "")
-    frame.title:SetPoint("TOPLEFT", PAD + 2, -PAD)
+    QM.UI.GuildBand(frame, 27, 4)
+    QM.UI.GuildBadge(frame, "guild_quill", 25, 10, 5)
+    frame.title:SetPoint("TOPLEFT", 41, -11)
     frame.title:SetTextColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3])
 
     local close = QM.UI.CloseButton(frame)
@@ -209,6 +214,11 @@ function HowTo:Draw()
         button:Paint(button.selected, button.hover)
     end
     frame.heading:SetText(self:ChapterTitle(current))
+    if frame.lastChapter ~= current and QM.UI.IsAstral() then
+        QM.UI.FadeIn(frame.content, 0.18, 5)
+        QM.UI.ClassicGleam(frame.buttons[current])
+    end
+    frame.lastChapter = current
     frame.body:SetText(self:ChapterText(current))
     local height = (frame.heading:GetStringHeight() or 20) + 10 + (frame.body:GetStringHeight() or 0) + 20
     frame.content:SetHeight(math.max(height, 40))

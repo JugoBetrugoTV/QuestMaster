@@ -218,6 +218,7 @@ local function ListRow(parent, y, label, sublabel, actions)
     for i, action in ipairs(actions) do
         local button = CreateFrame("Button", nil, row, "BackdropTemplate")
         button:SetSize(Width(action), 18)
+        QM.UI.NineSlice(button, QM.UI.ArtRef("classic_tool"), 6, nil, nil, "BACKGROUND", 2)
         local offset = 0
         for j = i + 1, #actions do offset = offset + Width(actions[j]) + 4 end
         button:SetPoint("TOPRIGHT", -offset, -2)
@@ -246,6 +247,13 @@ local function ListRow(parent, y, label, sublabel, actions)
             GameTooltip:Hide()
         end)
         button:SetScript("OnClick", action.onClick)
+        if QM.UI.IsAstral() then
+            local band = QM.UI.FolioBand(button, action.danger and "book_tab" or "track_chapter", 0, nil, 6)
+            button.text:SetTextColor(1, action.danger and 0.79 or 0.91, action.danger and 0.65 or 0.56)
+            band:SetColor(0.88, 0.88, 0.88, 1)
+            button:HookScript("OnEnter", function() band:SetColor(1, 1, 1, 1) end)
+            button:HookScript("OnLeave", function() band:SetColor(0.88, 0.88, 0.88, 1) end)
+        end
     end
 
     return y - (sublabel and 32 or 22)
@@ -317,6 +325,8 @@ local function BuildTransferWindow()
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("DIALOG")
     frame:SetBackdrop(QM:GetBackdrop("panel"))
+    frame.qmTrim = QM.UI.NineSlice(frame, QM.UI.ArtRef("track_frame"), 18, nil, nil, "BORDER", 4)
+    frame.leather = QM.UI.NineSlice(frame, QM.UI.ArtRef("classic_hide"), 16, nil, nil, "BACKGROUND", 2)
     frame:SetBackdropColor(COLORS.bgDark[1], COLORS.bgDark[2], COLORS.bgDark[3], 0.98)
     frame:SetBackdropBorderColor(COLORS.border[1], COLORS.border[2], COLORS.border[3], 1)
     frame:SetMovable(true)
@@ -329,7 +339,9 @@ local function BuildTransferWindow()
 
     frame.title = frame:CreateFontString(nil, "OVERLAY")
     frame.title:SetFont(QM:GetHeaderFont(), FONT_SIZES.title, "")
-    frame.title:SetPoint("TOPLEFT", 14, -12)
+    QM.UI.GuildBand(frame, 27, 4)
+    QM.UI.GuildBadge(frame, "guild_satchel", 25, 10, 5)
+    frame.title:SetPoint("TOPLEFT", 41, -11)
     frame.title:SetTextColor(COLORS.gold[1], COLORS.gold[2], COLORS.gold[3])
 
     frame.hint = frame:CreateFontString(nil, "OVERLAY")
@@ -343,6 +355,7 @@ local function BuildTransferWindow()
     scroll:SetPoint("TOPLEFT", 14, -52)
     scroll:SetPoint("TOPRIGHT", -32, -52)
     scroll:SetHeight(170)
+    scroll.field = QM.UI.NineSlice(scroll, QM.UI.ArtRef("book_field"), 9, nil, nil, "BACKGROUND", 1)
 
     local edit = CreateFrame("EditBox", nil, scroll)
     edit:SetMultiLine(true)
@@ -351,6 +364,7 @@ local function BuildTransferWindow()
     edit:SetWidth(540)
     -- Comfortably above the codec's own byte limit, which is the real bound.
     edit:SetMaxLetters(0)
+    edit:SetTextInsets(8, 8, 6, 6)
     edit:SetScript("OnEscapePressed", function() frame:Hide() end)
     scroll:SetScrollChild(edit)
     frame.edit = edit
@@ -395,6 +409,8 @@ local function BuildTransferWindow()
             self:SetBackdropBorderColor(COLORS.border[1], COLORS.border[2], COLORS.border[3], 1)
         end)
         button:SetScript("OnClick", onClick)
+        button.plate = QM.UI.NineSlice(button, QM.UI.ArtRef("book_button"), 8, nil, nil, "BORDER", 2)
+        button:HookScript("OnEnter", function() QM.UI.ClassicGleam(button) end)
         return button
     end
 
@@ -454,6 +470,7 @@ local function ShowTransferWindow(opts)
     frame.carryButton:Hide()
 
     frame:Show()
+    if QM.UI.IsAstral() then QM.UI.FadeIn(frame, 0.16, 5) end
     frame.edit:SetFocus()
     if opts.selectAll then frame.edit:HighlightText() end
 

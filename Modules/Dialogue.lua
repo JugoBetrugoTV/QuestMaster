@@ -641,6 +641,11 @@ local SCROLL_SYMBOL = {gossip_available = "quest_new", gossip_complete = "quest_
     gossip_incomplete = "quest_open", gossip_repeatable_available = "quest_repeat"}
 function D:SymbolArt(option)
     local name = D.QuestSymbol(option)
+    if QM.UI.IsAstral() then
+        if name == "gossip_complete" then return Icon("atlas_ask") end
+        if name == "gossip_available" then return Icon("atlas_bang") end
+        if name == "gossip_repeatable_available" then return Icon("atlas_daily") end
+    end
     if self:Look() == "scroll" and SCROLL_SYMBOL[name] then return ART .. SCROLL_SYMBOL[name] end
     return Icon(name)
 end
@@ -728,6 +733,9 @@ function D:MakeFrame()
         f.surface:SetColorTexture(r, g, b, 0.95)
     end
     f.dark[#f.dark + 1] = f.surface
+    f.dark[#f.dark + 1] = QM.UI.WindowTrim(f, 14)
+    f.dark[#f.dark + 1] = UI.Horizon(f, 80, 0.38)
+    f.dark[#f.dark + 1] = UI.GuildBand(f, 64, 6)
     local ar, ag, ab = Accent()
     f.ring = f:CreateTexture(nil, "OVERLAY")
     if Icon("medal_ring") then
@@ -889,7 +897,7 @@ function D:Layout(f, force, kind)
     local book = kind == "book"
     -- (the design too: two dark designs differ in their surface)
     local design = QM.Design and QM.Design.Active and QM.Design:Active() or "none"
-    local key = name .. (book and ":book" or "") .. ":" .. tostring(design)
+    local key = name .. (book and ":book" or "") .. ":" .. tostring(design) .. ":" .. tostring(QM.activeSkin)
     if f.layout == key and not force then return end
     f.layout = key
     local look = self.LOOKS[name]
@@ -898,6 +906,15 @@ function D:Layout(f, force, kind)
     f:SetSize(W, H)
 
     for _, part in ipairs(f.dark) do part:SetShown(not scroll) end
+    local rim = Icon("guild_portrait")
+    if rim then
+        f.ring:SetTexture(rim)
+        f.ring:SetVertexColor(1, 1, 1)
+    else
+        f.ring:SetTexture(Icon("medal_ring"))
+        f.ring:SetVertexColor(Accent())
+    end
+    f.frameRing:SetTexture(rim or ART .. "portrait")
     -- the dark design's own surface (leather, night, charred wood)
     if not scroll and f.surface and f.surface.SetColor then
         local sr, sg, sb = D.Surface()
@@ -923,7 +940,7 @@ function D:Layout(f, force, kind)
     if scroll then
         f.portrait:SetSize(54, 54)
         f.portrait:SetPoint("TOPLEFT", 54, -56)
-        f.frameRing:ClearAllPoints(); f.frameRing:SetSize(80, 80); f.frameRing:SetPoint("CENTER", f.portrait)
+        f.frameRing:ClearAllPoints(); f.frameRing:SetSize(rim and 64 or 80, rim and 64 or 80); f.frameRing:SetPoint("CENTER", f.portrait)
         f.seal:ClearAllPoints(); f.seal:SetSize(64, 64); f.seal:SetPoint("CENTER", f.portrait)
         f.plate:ClearAllPoints(); f.plate:SetSize(244, 61)
         f.plate:SetPoint("TOPLEFT", f.portrait, "TOPRIGHT", 14, 4)
@@ -1064,6 +1081,7 @@ end
 local function OptionRow(parent)
     local row = CreateFrame("Button", nil, parent)
     row:SetHeight(26)
+    row:HookScript("OnEnter", function() QM.UI.GuildFlash(row, row.icon) end)
     row.lit = row:CreateTexture(nil, "HIGHLIGHT")
     row.lit:SetAllPoints()
     -- 3.2.0: where a controller's cursor is
@@ -1108,9 +1126,16 @@ function D:Option(n, y, option)
         row.focus:SetTexture(ART .. "highlight")
         row.focus:SetVertexColor(1, 0.85, 0.55, 1)
     else
-        row.lit:SetColorTexture(1, 1, 1, 0.06)
+        if QM.UI.IsAstral() then
+            row.lit:SetTexture(Icon("folio_tab"))
+            row.lit:SetVertexColor(1, 0.87, 0.60, 0.7)
+        else
+            row.lit:SetColorTexture(1, 1, 1, 0.06)
+            row.lit:SetVertexColor(1, 1, 1, 1)
+        end
         local ar, ag, ab = Accent()
         row.focus:SetColorTexture(ar, ag, ab, 0.16)
+        row.focus:SetVertexColor(1, 1, 1, 1)
     end
     row.focus:SetShown(self.cursor == n)
     row.key:SetText(n <= 9 and tostring(n) or "")
@@ -1220,6 +1245,20 @@ function D:Items(start, y, list, choose)
             b.icon:SetSize(34, 34)
             b.icon:SetPoint("LEFT", 3, 0)
         end
+        if QM.UI.IsAstral() and not (scroll and picked) then
+            b.slot:ClearAllPoints()
+            b.slot:SetTexture(Icon("guild_slot"))
+            b.slot:SetSize(scroll and 35 or 38, scroll and 35 or 38)
+            if scroll then
+                -- The parchment layout anchors the icon to its slot.
+                b.slot:SetPoint("LEFT", 19, 0)
+            else
+                b.slot:SetPoint("CENTER", b.icon, "CENTER")
+            end
+            b.slot:Show()
+        end
+        if picked and not b.wasPicked then QM.UI.GuildFlash(b, b.icon) end
+        b.wasPicked = picked
         b.icon:SetTexture(item.texture)
         b.count:SetText((item.count or 1) > 1 and tostring(item.count) or "")
         b.name:SetText(item.name)
@@ -1348,7 +1387,8 @@ function D:Render(page, keepText)
             hasPortrait = pcall(SetPortraitTexture, f.portrait, page.kind == "gossip" and "npc" or "questnpc")
         end
     end
-    if not hasPortrait then f.portrait:SetTexture(Icon("logo")) end
+    if not hasPortrait then f.portrait:SetTexture(Icon("guild_shield") or Icon("logo")) end
+    if not keepText then QM.UI.GuildFlash(f, f.seal:IsShown() and f.seal or f.portrait) end
     local hasVoice, playing = self:VoiceState(page)
     if hasVoice then
         f.voice.icon:SetTexture(Icon(playing and "stop" or "play"))

@@ -269,6 +269,7 @@ function QM:CreateGuideTab(content)
         restore:SetScript("OnLeave", function(self)
             self:SetBackdropBorderColor(COLORS.border[1], COLORS.border[2], COLORS.border[3], 1)
         end)
+        QM.UI.ClassicAction(restore, restore.text)
         restore:SetScript("OnClick", function()
             if QM.Guide then
                 QM.Guide:Restore(entry.questId)

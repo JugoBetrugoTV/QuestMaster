@@ -35,7 +35,7 @@ local BASE = {
 
 -- ----------------------------------------------------------------------------
 -- Read-only defaults. Palette copies these before applying a skin.
-for key, color in pairs(QM.SKINS.modern) do BASE[key] = color end
+for key, color in pairs(QM.SKINS[QM.DEFAULT_SKIN]) do BASE[key] = color end
 
 -- QuestMaster's own icons
 -- ----------------------------------------------------------------------------
@@ -64,6 +64,7 @@ QM.UI.ICON_NAMES = {
     -- The marks of a quest objective on the world map: an axe (kill), a bag
     -- (collect), a gear (the rest); white with a dark outline, tinted per quest
     "mark_axe", "mark_bag", "mark_gear",
+    "disc_slay", "disc_loot", "disc_object",
     -- On those marks: a crown for an elite creature, a sparkle for a rare one (2.61.0)
     "mark_elite", "mark_rare",
     -- Controls of QuestMaster's own instead of the game's (2.62.0)
@@ -88,14 +89,96 @@ QM.UI.ICON_NAMES = {
 QM.UI.ICONS = {}
 for _, name in ipairs(QM.UI.ICON_NAMES) do QM.UI.ICONS[name] = ICON_DIR .. name end
 
--- The path of an icon by name (nil for an unknown name)
+-- Astral is the base skin. An explicitly selected illustrated design owns
+-- its own silhouette, symbols and tracker spacing.
+local astralDir = "Interface\\AddOns\\QuestMaster\\Media\\Astral\\"
+local astralArt = {}
+for _, name in ipairs({
+    "accept", "arrival", "badge_collect", "badge_kill", "badge_use", "bearing",
+    "bookmark", "border", "brush", "card", "chapter_rule", "close",
+    "control", "days", "destination", "dial", "done", "flag",
+    "flare", "focus_off", "focus_on", "folio", "go", "grip",
+    "classic_kill", "classic_collect", "classic_use", "classic_explore", "classic_talk", "classic_escort", "classic_done",
+    "folio_general", "folio_appearance", "folio_voice", "folio_tracker", "folio_guide", "folio_routes",
+    "folio_auto", "folio_map", "folio_journal", "folio_stats", "folio_advanced", "folio_lens",
+    "folio_story", "folio_days", "folio_people", "folio_seen", "folio_turn", "folio_gem",
+    "folio_tab", "folio_oak", "folio_rule", "folio_spine", "folio_corner", "folio_curl",
+    "guild_laurel", "guild_crypt", "guild_hunt", "guild_quill", "guild_shield", "guild_wing",
+    "guild_hour", "guild_voice", "guild_road", "guild_satchel", "guild_portrait",
+    "guild_slot", "guild_case", "guild_band", "guild_spark", "guild_warning",
+    "classic_lance", "classic_crystal", "classic_crest", "classic_counter", "classic_scroll", "classic_light",
+    "classic_voice", "classic_tool", "classic_disclosure",
+    "classic_panel", "classic_field", "classic_thumb", "classic_check", "classic_ribbon",
+    "book_forge", "book_crossing", "book_tab", "book_case", "book_field", "book_button",
+    "book_box", "book_check", "book_clasp", "book_ribbon", "book_spine", "book_rule",
+    "book_paper", "book_corner", "book_curl",
+    "track_dusk", "track_frame", "track_chapter", "track_medal", "track_level", "track_focus",
+    "track_ready", "track_rose", "track_vellum", "track_spark", "track_groove",
+    "classic_hide", "classic_frame", "classic_title", "classic_zone",
+    "classic_paper", "classic_button", "classic_seal", "classic_fold",
+    "horizon", "info", "knob", "launcher", "level_ring", "logo",
+    "atlas_ask", "atlas_bang", "atlas_daily", "atlas_crest", "atlas_ring", "atlas_focus",
+    "atlas_collect", "atlas_kill", "atlas_use", "atlas_explore", "atlas_party", "atlas_trail",
+    "mark_elite", "mark_rare",
+    "map_halo", "mark_axe", "mark_bag", "mark_gear", "marker_beam", "marker_flare",
+    "marker_ground", "marker_pin", "medal_ankh", "medal_anvil", "medal_apple", "medal_arrow",
+    "medal_ask", "medal_bang", "medal_book", "medal_coin", "medal_collect", "medal_crate",
+    "medal_crest", "medal_door", "medal_envelope", "medal_explore", "medal_flask", "medal_gavel",
+    "medal_horseshoe", "medal_kill", "medal_mug", "medal_ring", "medal_stone", "medal_sword",
+    "medal_use", "medal_wing", "minus", "navarrow", "navigate", "note",
+    "party", "pass", "pill", "play", "plus", "quest_area", "quest_ask",
+    "quest_bang", "quest_panel", "quests", "rebuild", "rested", "search",
+    "section_band", "seen", "selection", "settings", "skip", "sort",
+    "star", "starmap", "story", "svc_book", "switch_track", "time",
+    "turnin", "type_talk", "undo", "window_bg", "window_frame", "xp",
+    "xp_fill", "xp_trough", "zone",
+}) do
+    astralArt[name] = astralDir .. name
+end
+astralArt.card_solid = astralArt.card
+astralArt.emblem = astralArt.logo
+
+function QM.UI.IsAstral()
+    if (QM.activeSkin or QM.DEFAULT_SKIN) ~= "astral" then return false end
+    return not (QM.Design and QM.Design.Active and QM.Design:Active())
+end
+
 function QM.UI.Icon(name)
+    if astralArt[name] and QM.UI.IsAstral() then return astralArt[name] end
     return QM.UI.ICONS[name]
 end
 
+-- A single non-interactive panorama. Bind to both edges so resizing
+-- never leaves exposed seams. Keep a quiet area behind labels.
+function QM.UI.Horizon(parent, height, opacity)
+    local sky = parent:CreateTexture(nil, "BACKGROUND", nil, 3)
+    QM.UI.SetArt(sky, "horizon")
+    sky:SetPoint("TOPLEFT", 4, -4)
+    sky:SetPoint("TOPRIGHT", -4, -4)
+    sky:SetHeight(height)
+    sky:SetAlpha(opacity or 0.55)
+    return sky
+end
+
+local astralLook = {
+    headerExtra = 8, titleExtra = 1, emblemSize = 28, brandHex = "FFE1A0",
+    headerFill = false, frameInset = 10, textShadow = true,
+    headerRest = {1, 0.84, 0.53}, headerAccent = {1, 0.97, 0.72}, headerRule = {0, 0, 0, 0},
+    infoRule = {0.91, 0.66, 0.28, 0.42}, sectionExtra = 3,
+    sectionTick = false, sectionName = {1, 0.80, 0.31}, sectionLine = {0.91, 0.65, 0.31, 0.38},
+    sectionHover = {1, 0.95, 0.70}, accentHex = "FFD100",
+    cardTint = {1, 0.64, 0.17}, cardBase = 0, cardLift = 0.085,
+    cardTrackedBase = 0.13, cardTrackedLift = 0.065,
+    titleColor = {1, 0.88, 0.54}, titleComplete = {0.54, 0.96, 0.41},
+    cardPad = 4, rowGap = 2, guideCardAlpha = 0,
+    outline = {1, 1, 1, 0}, shadowAlpha = 0.75,
+    markerPin = 42, markerPinOpen = 4, markerBeam = {30, 112}, markerGround = {72, 36}, markerFlare = 78,
+    markerLabel = {0.11, 0.07, 0.04, 0.94}, markerLabelText = {1, 0.92, 0.73},
+}
+
 -- An icon inside a line of text, tinted: |T...|t with its colour
 function QM.UI.InlineIcon(name, size, r, g, b)
-    local path = QM.UI.ICONS[name]
+    local path = QM.UI.Icon(name)
     if not path then return "" end
     size = size or 12
     return string.format("|T%s:%d:%d:0:0:64:64:0:64:0:64:%d:%d:%d|t", path, size, size,
@@ -108,7 +191,11 @@ end
 -- dashboard, tour - keep following the skin and the colour theme.
 function QM.UI.Palette(themed, extras)
     local palette = {}
-    for key, c in pairs(BASE) do palette[key] = {c[1], c[2], c[3]} end
+    local skin = QM.SKINS[QM.activeSkin or QM.DEFAULT_SKIN]
+    for key, base in pairs(BASE) do
+        local c = skin[key] or base
+        palette[key] = {c[1], c[2], c[3]}
+    end
     for key, c in pairs(extras or {}) do palette[key] = {c[1], c[2], c[3]} end
     if QM.RegisterPalette then QM:RegisterPalette(palette, themed) end
     return palette
@@ -137,11 +224,14 @@ end
 -- A named picture: the active design's file when it has one, else
 -- QuestMaster's own. New slots a design alone has (window_bg, emblem, ...)
 -- answer nil without a design.
+local panelArt = {quest_panel = true, destination = true, folio = true, selection = true, control = true}
 function UI.Art(name)
+    if panelArt[name] and not UI.IsAstral() then name = "card" end
     local design = QM.Design
     local path = design and design.AssetPath and design:AssetPath(name) or nil
     if path then return path end
-    if UI.ICONS[name] then return UI.ICONS[name] end
+    local icon = UI.Icon(name)
+    if icon then return icon end
     -- the drawings of the kinds of quest: the cartographer's, for everyone
     return design and design.SharedPath and design.SharedPath(name) or nil
 end
@@ -177,6 +267,7 @@ end
 function UI.Look(key, default)
     local design = QM.Design
     local look = design and design.ActiveLook and design:ActiveLook()
+    if not look and UI.IsAstral() then look = astralLook end
     if look and look[key] ~= nil then return look[key] end
     return default
 end
@@ -292,7 +383,7 @@ local function PaintWindow(object, c)
     if type(r) == "table" then r, g, b = r[1], r[2], r[3] end
     local art = c[6]
     if art and object.SetTexture then
-        local path = UI.ICONS[UI.WindowAlphaChoice() and (art .. "_solid") or art] or UI.ICONS[art]
+        local path = UI.Icon(UI.WindowAlphaChoice() and (art .. "_solid") or art) or UI.Icon(art)
         if path and object.qmWindowArt ~= path then
             object:SetTexture(path)
             object.qmWindowArt = path
@@ -595,6 +686,54 @@ end
 --            16 of 64 pixels; a 64x32 pill: 0.25 and 0.5)
 --   rect     the region whose corners it fills (default: parent) - a hidden
 --            texture placed anywhere inside the parent
+-- The pooled tracker rows and both books repaint these frequently. Keep
+-- the state on the slice and share methods across all instances. A repeated
+-- paint needs neither a new colour table nor 3/9 calls into the client.
+local Slice = {}
+Slice.__index = Slice
+
+function Slice:SetTexture(path)
+    if self.path == path then return end
+    for _, tex in ipairs(self.parts) do tex:SetTexture(path) end
+    self.path = path
+end
+
+function Slice:SetColor(r, g, b, a)
+    local c = self.color
+    a = a or 1
+    if c and c[1] == r and c[2] == g and c[3] == b and c[4] == a then return end
+    for _, tex in ipairs(self.parts) do tex:SetVertexColor(r, g, b, a) end
+    if not c then c = {}; self.color = c end
+    c[1], c[2], c[3], c[4] = r, g, b, a
+end
+
+function Slice:SetShown(on)
+    on = not not on
+    if self.shown == on then return end
+    for _, tex in ipairs(self.parts) do tex:SetShown(on) end
+    self.shown = on
+end
+function Slice:Show() self:SetShown(true) end
+function Slice:Hide() self:SetShown(false) end
+function Slice:IsShown() return self.shown end
+function Slice:SetAlpha(a)
+    if a == self.alpha then return end
+    for _, tex in ipairs(self.parts) do tex:SetAlpha(a) end
+    self.alpha = a
+end
+
+local Nine = setmetatable({}, Slice)
+Nine.__index = Nine
+function Nine:SetCorner(px)
+    if self.corner == px then return end
+    local p = self.parts
+    p[1]:SetSize(px, px)
+    p[3]:SetSize(px, px)
+    p[7]:SetSize(px, px)
+    p[9]:SetSize(px, px)
+    self.corner = px
+end
+
 function UI.NineSlice(parent, path, corner, tx, ty, layer, sublevel, rect)
     -- A reference (UI.ArtRef): follows the design
     local artName
@@ -602,7 +741,7 @@ function UI.NineSlice(parent, path, corner, tx, ty, layer, sublevel, rect)
         artName = path.art
         path = UI.Art(artName)
     end
-    local slice = {parts = {}, corner = corner or 8, shown = true, path = path}
+    local slice = setmetatable({parts = {}, shown = true, path = path}, Nine)
     rect = rect or parent
     tx, ty = tx or 0.25, ty or 0.25
     local coords = {
@@ -627,33 +766,45 @@ function UI.NineSlice(parent, path, corner, tx, ty, layer, sublevel, rect)
     p[6]:SetPoint("TOPLEFT", p[3], "BOTTOMLEFT");  p[6]:SetPoint("BOTTOMRIGHT", p[9], "TOPRIGHT")
     p[5]:SetPoint("TOPLEFT", p[1], "BOTTOMRIGHT"); p[5]:SetPoint("BOTTOMRIGHT", p[9], "TOPLEFT")
 
-    function slice:SetCorner(px)
-        self.corner = px
-        for _, i in ipairs({1, 3, 7, 9}) do self.parts[i]:SetSize(px, px) end
-    end
-    -- Another picture, cut the same way
-    function slice:SetTexture(newPath)
-        self.path = newPath
-        for _, tex in ipairs(self.parts) do tex:SetTexture(newPath) end
-    end
-    function slice:SetColor(r, g, b, a)
-        self.color = {r, g, b, a or 1}
-        for _, tex in ipairs(self.parts) do tex:SetVertexColor(r, g, b, a or 1) end
-    end
-    function slice:SetShown(shown)
-        self.shown = shown and true or false
-        for _, tex in ipairs(self.parts) do tex:SetShown(self.shown) end
-    end
-    function slice:Show() self:SetShown(true) end
-    function slice:Hide() self:SetShown(false) end
-    function slice:IsShown() return self.shown end
-    function slice:SetAlpha(a)
-        self.alpha = a
-        for _, tex in ipairs(self.parts) do tex:SetAlpha(a) end
-    end
-    slice:SetCorner(slice.corner)
+    slice:SetCorner(corner or 8)
     if artName then UI.RegisterArt(slice, artName) end
     return slice
+end
+
+local Three = setmetatable({}, Slice)
+Three.__index = Three
+
+-- A pill `width` wide and `height` high, its right end at `x` from the
+-- right edge of `anchor` (the usual place: a chip at the end of a row)
+function Three:PlaceRight(anchor, x, width, height)
+    -- A row with a secure item button makes its window protected in a fight: nothing
+    -- under it is moved or resized then (ADDON_ACTION_BLOCKED "SetWidth"); the pill is
+    -- put right with the next drawing after the fight
+    if InCombatLockdown and InCombatLockdown() and anchor and anchor.IsProtected and anchor:IsProtected() then
+        return
+    end
+    local cap = height / 2
+    self.mid:ClearAllPoints()
+    self.mid:SetPoint("RIGHT", anchor, "RIGHT", -(x + cap), 0)
+    self.mid:SetSize(math.max(0, width - height), height)
+    self.left:SetWidth(cap)
+    self.right:SetWidth(cap)
+    self.width, self.height = width, height
+end
+function Three:SetCapWidth(w)
+    self.left:SetWidth(w)
+    self.right:SetWidth(w)
+end
+-- One row of an atlas of `rows` equal rows, one under the other (the four
+-- states of a tab or a button): row 1 is the top one
+function Three:SetRow(row, rows)
+    if self.row == row and self.rows == rows then return end
+    local cap = self.cap
+    local v0, v1 = (row - 1) / rows, row / rows
+    self.row, self.rows = row, rows
+    self.left:SetTexCoord(0, cap, v0, v1)
+    self.mid:SetTexCoord(cap, 1 - cap, v0, v1)
+    self.right:SetTexCoord(1 - cap, 1, v0, v1)
 end
 
 -- Three-slice: a pill from the 64x32 pill texture - round caps, a stretched
@@ -668,8 +819,8 @@ function UI.ThreeSlice(owner, path, layer, sublevel, capShare)
         artName = path.art
         path = UI.Art(artName)
     end
-    local slice = {shown = true, path = path}
     local cap = capShare or 0.25
+    local slice = setmetatable({shown = true, path = path, cap = cap}, Three)
     local function Part(l, r)
         local tex = owner:CreateTexture(nil, layer or "BACKGROUND", nil, sublevel or 0)
         tex:SetTexture(path)
@@ -683,51 +834,6 @@ function UI.ThreeSlice(owner, path, layer, sublevel, capShare)
     slice.right:SetPoint("TOPLEFT", slice.mid, "TOPRIGHT")
     slice.right:SetPoint("BOTTOMLEFT", slice.mid, "BOTTOMRIGHT")
 
-    -- A pill `width` wide and `height` high, its right end at `x` from the
-    -- right edge of `anchor` (the usual place: a chip at the end of a row)
-    function slice:PlaceRight(anchor, x, width, height)
-        -- A row with a secure item button makes its window protected in a fight: nothing
-        -- under it is moved or resized then (ADDON_ACTION_BLOCKED "SetWidth"); the pill is
-        -- put right with the next drawing after the fight
-        if InCombatLockdown and InCombatLockdown() and anchor and anchor.IsProtected and anchor:IsProtected() then
-            return
-        end
-        local cap = height / 2
-        self.mid:ClearAllPoints()
-        self.mid:SetPoint("RIGHT", anchor, "RIGHT", -(x + cap), 0)
-        self.mid:SetSize(math.max(0, width - height), height)
-        self.left:SetWidth(cap)
-        self.right:SetWidth(cap)
-        self.width, self.height = width, height
-    end
-    function slice:SetCapWidth(w)
-        self.left:SetWidth(w)
-        self.right:SetWidth(w)
-    end
-    -- One row of an atlas of `rows` equal rows, one under the other (the four
-    -- states of a tab or a button): row 1 is the top one
-    function slice:SetRow(row, rows)
-        local v0, v1 = (row - 1) / rows, row / rows
-        self.row, self.rows = row, rows
-        self.left:SetTexCoord(0, cap, v0, v1)
-        self.mid:SetTexCoord(cap, 1 - cap, v0, v1)
-        self.right:SetTexCoord(1 - cap, 1, v0, v1)
-    end
-    function slice:SetTexture(newPath)
-        self.path = newPath
-        for _, tex in ipairs(self.parts) do tex:SetTexture(newPath) end
-    end
-    function slice:SetColor(r, g, b, a)
-        self.color = {r, g, b, a or 1}
-        for _, tex in ipairs(self.parts) do tex:SetVertexColor(r, g, b, a or 1) end
-    end
-    function slice:SetShown(shown)
-        self.shown = shown and true or false
-        for _, tex in ipairs(self.parts) do tex:SetShown(self.shown) end
-    end
-    function slice:Show() self:SetShown(true) end
-    function slice:Hide() self:SetShown(false) end
-    function slice:IsShown() return self.shown end
     if artName then UI.RegisterArt(slice, artName) end
     return slice
 end
@@ -743,6 +849,15 @@ end
 function UI.AnimationsOn()
     local profile = QM.db and QM.db.profile
     return not (profile and profile.animations == false)
+end
+
+-- Both compasses use the short turn through north. Snap the last fraction
+-- of a pixel so the smoothing tail does not keep rotating a stationary arrow.
+function UI.BearingStep(current, target, elapsed, speed)
+    if not current or current == target or not UI.AnimationsOn() then return target end
+    local delta = (target - current + math.pi) % (2 * math.pi) - math.pi
+    if math.abs(delta) < 0.0005 then return target end
+    return current + delta * (1 - math.exp(-elapsed * speed))
 end
 
 -- One group per region and purpose, built once and replayed
@@ -799,6 +914,178 @@ local function Move(ag, x, y, duration, order, delay)
     if delay and t.SetStartDelay then t:SetStartDelay(delay) end
     if t.SetSmoothing then t:SetSmoothing("OUT") end
     return t
+end
+
+-- A single travelling reflection on the crest, shield or parchment seal.
+-- The owner is a pooled frame. Passing no anchor cancels a previous event.
+function UI.TrackerSpark(owner, anchor)
+    local spark = owner.trackerSpark
+    if spark then
+        local group = spark.qmMotion.tracker
+        if group then group:Stop() end
+        spark:Hide()
+    end
+    if not (anchor and UI.IsAstral() and UI.AnimationsOn()) then return end
+    if not spark then
+        spark = owner:CreateTexture(nil, "OVERLAY", nil, 5)
+        owner.trackerSpark = spark
+        spark:SetTexture(UI.Icon("track_spark"))
+        spark:SetBlendMode("ADD")
+        spark:SetSize(22, 11)
+        spark:Hide()
+    end
+    local motion = Group(spark, "tracker", function(g)
+        Alpha(g, 0, 0.96, 0.14, 1)
+        Scale(g, 0.2, 1.15, 0.14, 1)
+        Move(g, 5, 2, 0.14, 1)
+        Alpha(g, 0.96, 0, 0.34, 2)
+        Scale(g, 1.15, 0.4, 0.34, 2)
+        Move(g, 9, -3, 0.34, 2)
+        local function hide() spark:Hide() end
+        g:SetScript("OnFinished", hide)
+        g:SetScript("OnStop", hide)
+    end)
+    if motion then
+        spark:ClearAllPoints()
+        spark:SetPoint("CENTER", anchor, "TOP", -7, -2)
+        spark:Show()
+        motion:Play()
+    end
+end
+
+-- A short reflection along the upper lip of a wide brass button.
+function UI.ClassicGleam(button)
+    local light = button.classicLight
+    if not (UI.IsAstral() and UI.AnimationsOn() and button:GetWidth() >= 80) then
+        if light then
+            local motion = light.qmMotion.gleam
+            if motion then motion:Stop() end
+            light:Hide()
+        end
+        return
+    end
+    if not light then
+        light = button:CreateTexture(nil, "OVERLAY", nil, 4)
+        button.classicLight = light
+        light:SetTexture(UI.Icon("classic_light"))
+        light:SetBlendMode("ADD")
+        light:SetSize(36, 9)
+        light:Hide()
+    end
+    local motion = Group(light, "gleam", function(g)
+        Alpha(g, 0, 0.85, 0.12, 1)
+        light.sweepIn = Move(g, 16, 0, 0.12, 1)
+        Alpha(g, 0.85, 0, 0.29, 2)
+        light.sweepOut = Move(g, 24, 0, 0.29, 2)
+        local function hide() light:Hide() end
+        g:SetScript("OnFinished", hide)
+        g:SetScript("OnStop", hide)
+    end)
+    if motion then
+        motion:Stop()
+        local travel = math.min(180, button:GetWidth() - 36)
+        if light.travel ~= travel then
+            light.travel = travel
+            light:ClearAllPoints()
+            light:SetPoint("CENTER", button, "TOP", -travel / 2, -3)
+            if light.sweepIn then light.sweepIn:SetOffset(travel * 0.4, 0) end
+            if light.sweepOut then light.sweepOut:SetOffset(travel * 0.6, 0) end
+        end
+        light:Show()
+        motion:Play()
+    end
+end
+
+-- Move a translucent paper highlight over the reading area. Its travel
+-- changes on resize, but the texture and animation are shared by both directions.
+function UI.TurnPage(card, direction, width)
+    local curl = card.curl
+    if curl then
+        if curl.motion then curl.motion:Stop() end
+        curl:Hide()
+    end
+    if not (direction and width and width > 64 and UI.IsAstral() and UI.AnimationsOn()) then return end
+    if not curl then
+        local overlay = CreateFrame("Frame", nil, card)
+        overlay:SetAllPoints(card.scroll)
+        overlay:SetFrameLevel(card:GetFrameLevel() + 16)
+        overlay:EnableMouse(false)
+        curl = overlay:CreateTexture(nil, "OVERLAY")
+        card.curl = curl
+        curl:SetTexture(UI.Icon("book_curl"))
+        curl:Hide()
+        curl.motion = Group(curl, "turn", function(g)
+            curl.move = Move(g, 1, 0, 0.32, 1)
+            Alpha(g, 0, 0.8, 0.09, 1)
+            Alpha(g, 0.8, 0, 0.17, 1, 0.15)
+            local function hide() curl:Hide() end
+            g:SetScript("OnFinished", hide)
+            g:SetScript("OnStop", hide)
+        end)
+    end
+    if not (curl.motion and curl.move) then return end
+    -- A narrower reflection on small pages. Keep the two ends of the
+    -- sweep inside the reading area even when the window was resized.
+    local breadth = math.max(48, math.min(124, math.floor(width * 0.22)))
+    curl:SetWidth(breadth)
+    local travel = (width - breadth) * direction
+    curl:ClearAllPoints()
+    curl:SetPoint("TOP", card.scroll, "TOP", travel / 2, 0)
+    curl:SetPoint("BOTTOM", card.scroll, "BOTTOM", travel / 2, 0)
+    if direction > 0 then curl:SetTexCoord(0, 1, 0, 1) else curl:SetTexCoord(1, 0, 0, 1) end
+    curl.move:SetOffset(-travel, 0)
+    curl:Show()
+    curl.motion:Play()
+end
+
+-- Move only the knob. Its anchor already reflects the saved value, so a
+-- cancelled animation or a second click always lands on the correct side.
+function UI.SlideSwitch(knob, distance)
+    if knob.switchMotion then knob.switchMotion:Stop() end
+    if not UI.AnimationsOn() then return end
+    local motion = Group(knob, "switch:" .. distance, function(g)
+        Move(g, -distance, 0, 0.001, 1)
+        Move(g, distance, 0, 0.15, 2)
+    end)
+    knob.switchMotion = motion
+    if motion then motion:Play() end
+end
+
+-- A single expanding glint. Animate only the decorative texture so the
+-- tracker never moves a hit target or a protected frame. Reuse it on redraw.
+function UI.AstralFlare(owner, anchor, offset)
+    local light = owner.astralLight
+    if not (anchor and UI.IsAstral() and UI.AnimationsOn()) then
+        if light then
+            local group = light.qmMotion.flare
+            if group then group:Stop() end
+            light:Hide()
+        end
+        return
+    end
+    if not light then
+        light = owner:CreateTexture(nil, "OVERLAY", nil, 4)
+        owner.astralLight = light
+        light:SetTexture(UI.Icon("flare"))
+        light:SetBlendMode("ADD")
+        light:SetSize(96, 12)
+        light:Hide()
+    end
+    local group = Group(light, "flare", function(g)
+        Alpha(g, 0, 0.88, 0.10, 1)
+        Scale(g, 0.32, 1, 0.10, 1)
+        Alpha(g, 0.88, 0, 0.36, 2)
+        Scale(g, 1, 1.4, 0.36, 2)
+        local function hide() light:Hide() end
+        g:SetScript("OnFinished", hide)
+        g:SetScript("OnStop", hide)
+    end)
+    if not group then return end
+    group:Stop()
+    light:ClearAllPoints()
+    light:SetPoint("CENTER", anchor, "CENTER", offset or 0, 0)
+    light:Show()
+    group:Play()
 end
 
 -- Fade in, optionally sliding in from `slide` pixels to the right; `delay`
@@ -868,6 +1155,8 @@ function UI.Ripple(region)
         UI.StopRipple(region)
         return
     end
+    local running = region.qmMotion and region.qmMotion.ripple
+    if running and running:IsPlaying() and region:IsShown() then return end
     local ag = Group(region, "ripple", function(g)
         Scale(g, 0.6, 2.2, 1.4, 1)
         Alpha(g, 0.7, 0, 1.4, 1)
@@ -883,7 +1172,7 @@ end
 function UI.StopRipple(region)
     local ag = region and region.qmMotion and region.qmMotion.ripple
     if ag and ag:IsPlaying() then ag:Stop() end
-    if region and region.Hide then region:Hide() end
+    if region and region.Hide and region:IsShown() then region:Hide() end
 end
 
 -- A sparkle: flashes up big and fades - a quest just finished
@@ -900,6 +1189,122 @@ function UI.Burst(region)
         ag:Stop()
         ag:Play()
     end
+end
+
+-- Only the reflection moves. Buttons and secure item slots stay put.
+-- Reuse the same texture and motion for successive entries in a queue.
+function UI.GuildFlash(owner, anchor)
+    local spark = owner.qmSpark
+    if spark then
+        local motion = spark.qmMotion.reflection
+        if motion then motion:Stop() end
+        spark:Hide()
+    end
+    if not (anchor and UI.IsAstral() and UI.AnimationsOn()) then return end
+    if not spark then
+        spark = owner:CreateTexture(nil, "OVERLAY", nil, 6)
+        owner.qmSpark = spark
+        UI.SetArt(spark, "guild_spark")
+        spark:SetBlendMode("ADD")
+        spark:Hide()
+    end
+    local motion = Group(spark, "reflection", function(g)
+        Alpha(g, 0, 0.96, 0.16, 1)
+        Scale(g, 0.2, 1.15, 0.16, 1)
+        Move(g, 5, 2, 0.16, 1)
+        Alpha(g, 0.96, 0, 0.34, 2)
+        Move(g, 11, -2, 0.34, 2)
+        local function Hide() spark:Hide() end
+        g:SetScript("OnFinished", Hide)
+        g:SetScript("OnStop", Hide)
+    end)
+    if motion then
+        local size = math.min(22, anchor:GetWidth() * 0.66)
+        spark:SetSize(size, size)
+        spark:ClearAllPoints()
+        spark:SetPoint("CENTER", anchor, "TOP", -8, -4)
+        spark:Show()
+        motion:Play()
+    end
+end
+
+-- Five short-lived notices share the top of the screen. Keep their solo
+-- positions, append newcomers below visible notices, and close gaps on hide.
+-- Dragging a window takes it out of automatic positioning for this session.
+local notices = {}
+local function ArrangeNotices()
+    local nextTop = 0
+    for _, frame in ipairs(notices) do
+        local y = math.max(frame.qmNoticeTop, nextTop)
+        if frame.qmNoticeY ~= y then
+            frame.qmNoticeY = y
+            frame:ClearAllPoints()
+            frame:SetPoint("TOP", UIParent, "TOP", 0, -y)
+        end
+        nextTop = y + frame:GetHeight() + 8
+    end
+end
+
+function UI.Notice(frame, top, draggable)
+    frame.qmNoticeTop = top
+    frame:SetPoint("TOP", UIParent, "TOP", 0, -top)
+    local function Remove()
+        for i, current in ipairs(notices) do
+            if current == frame then
+                table.remove(notices, i)
+                ArrangeNotices()
+                break
+            end
+        end
+    end
+    frame:HookScript("OnShow", function()
+        if frame.qmNoticeTop then
+            notices[#notices + 1] = frame
+            ArrangeNotices()
+        end
+    end)
+    frame:HookScript("OnHide", Remove)
+    if draggable then
+        frame:HookScript("OnDragStart", function()
+            frame.qmNoticeTop = nil
+            Remove()
+        end)
+        frame:HookScript("OnSizeChanged", function()
+            if frame.qmNoticeTop and frame:IsShown() then ArrangeNotices() end
+        end)
+    end
+end
+
+-- Keep the original backing for other skins. ArtRef also handles a skin
+-- change while a reusable window is hidden. No new frame or mouse region.
+function UI.GuildCase(owner, corner)
+    if not owner.qmCase then
+        owner.qmCase = UI.NineSlice(owner, UI.ArtRef("guild_case"), corner or 11, nil, nil, "BACKGROUND", 1)
+    end
+    return owner.qmCase
+end
+
+function UI.GuildBand(owner, height, inset)
+    local band = UI.ThreeSlice(owner, UI.ArtRef("guild_band"), "BACKGROUND", 4, 0.125)
+    local cap = math.floor(height / 2)
+    local margin = (inset or 4) + cap
+    band.mid:SetPoint("TOPLEFT", owner, "TOPLEFT", margin, -(inset or 4))
+    band.mid:SetPoint("TOPRIGHT", owner, "TOPRIGHT", -margin, -(inset or 4))
+    band.mid:SetHeight(height)
+    band:SetCapWidth(cap)
+    return band
+end
+
+function UI.GuildBadge(owner, name, size, left, top)
+    local badge = owner:CreateTexture(nil, "ARTWORK", nil, 3)
+    UI.SetArt(badge, name)
+    badge:SetSize(size, size)
+    if top then badge:SetPoint("TOPLEFT", left, -top)
+    else badge:SetPoint("LEFT", left, 0) end
+    owner:HookScript("OnShow", function()
+        if badge:IsShown() then UI.GuildFlash(owner, badge) end
+    end)
+    return badge
 end
 
 -- The tint of a symbol the design drew in colour: none (white); the colour
@@ -1042,14 +1447,19 @@ end
 -- game shows by itself: a caller's own OnEnter cannot take it away.
 function UI.PlainButton(parent)
     local btn = CreateFrame("Button", nil, parent)
-    Rounded(btn, 1, 1, 1, 0.085, 0.17)
+    if UI.IsAstral() then
+        Rounded(btn, 0.36, 0.16, 0.08, 0.30, 0.22)
+    else
+        Rounded(btn, 1, 1, 1, 0.085, 0.17)
+    end
+    btn.tool = UI.NineSlice(btn, UI.ArtRef("classic_tool"), 7, nil, nil, "BACKGROUND", 1)
     local lit = UI.NineSlice(btn, UI.Icon("card"), 6, nil, nil, "HIGHLIGHT", 0)
     local function Highlight()
         local r, g, b = UI.Accent()
         lit:SetColor(r, g, b, 0.24)
     end
     Highlight()
-    btn:HookScript("OnEnter", Highlight)
+    btn:HookScript("OnEnter", function() Highlight(); UI.ClassicGleam(btn) end)
     local words = btn:CreateFontString(nil, "OVERLAY")
     words:SetFont(QM:GetFont(), 11, "")
     words:SetTextColor(0.92, 0.92, 0.94)
@@ -1069,7 +1479,13 @@ function UI.CloseButton(parent)
     cross:SetSize(12, 12)
     cross:SetPoint("CENTER")
     cross:SetTexture(UI.Icon("close"))
-    cross:SetVertexColor(0.72, 0.72, 0.76)
+    btn.plate = UI.NineSlice(btn, UI.ArtRef("classic_tool"), 7, nil, nil, "BACKGROUND", 1)
+    local function Tint()
+        if UI.IsAstral() then cross:SetVertexColor(1, 0.84, 0.48)
+        else cross:SetVertexColor(0.72, 0.72, 0.76) end
+    end
+    Tint()
+    btn:HookScript("OnShow", Tint)
     local lit = btn:CreateTexture(nil, "HIGHLIGHT")
     lit:SetSize(12, 12)
     lit:SetPoint("CENTER")
@@ -1078,9 +1494,88 @@ function UI.CloseButton(parent)
     return btn
 end
 
+-- A skin-aware edge for persistent frames. ArtRef clears its texture
+-- when Modern or an illustrated design replaces Astral, keeping the
+-- original backdrop and its opacity controls underneath.
+function UI.WindowTrim(frame, corner)
+    if not frame.qmTrim then
+        frame.qmTrim = UI.NineSlice(frame, UI.ArtRef("classic_frame"), corner or 12, nil, nil, "BORDER", 4)
+    end
+    return frame.qmTrim
+end
+
+-- Keep the end studs round even on the widest settings cards.
+function UI.FolioBand(parent, name, inset, height, capWidth)
+    local share = name == "track_chapter" and 0.25 or 0.125
+    local band = UI.ThreeSlice(parent, UI.Icon(name), "BACKGROUND", 2, share)
+    local cap = capWidth or 12
+    local x = cap + (inset or 0)
+    band.mid:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -(inset or 0))
+    if height then
+        band.mid:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -x, -(inset or 0))
+        band.mid:SetHeight(height)
+    else
+        band.mid:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -x, inset or 0)
+    end
+    band:SetCapWidth(cap)
+    return band
+end
+
+function UI.FolioSpine(parent, side, offset, width)
+    local spine = parent:CreateTexture(nil, "BORDER", nil, 2)
+    spine:SetTexture(UI.Icon("book_spine"))
+    spine:SetWidth(width)
+    spine:SetPoint("TOP", parent, "TOP" .. side, offset, -4)
+    spine:SetPoint("BOTTOM", parent, "BOTTOM" .. side, offset, 4)
+    return spine
+end
+
+-- Common furniture for the settings window and both journal layouts.
+-- Their constructors run again on a skin change. The opacity controller
+-- continues to own the background, independently of the brass trim.
+function UI.ClassicWindow(frame, header, height, opacity, panorama)
+    if not UI.IsAstral() then return end
+    frame.surface:SetCorner(16)
+    UI.WindowSurface(frame.surface, 1, 1, 1, opacity, nil, "classic_hide")
+    frame.trim = UI.NineSlice(frame, UI.ArtRef("track_frame"), 20, nil, nil, "BORDER", 4)
+    -- Artwork is dark behind the title, character name and window tools.
+    local band = header:CreateTexture(nil, "BACKGROUND", nil, 3)
+    band:SetPoint("TOPLEFT", header, "TOPLEFT", 10, -10)
+    band:SetPoint("TOPRIGHT", header, "TOPRIGHT", -10, -10)
+    band:SetHeight(height - 10)
+    UI.SetArt(band, panorama or "book_crossing")
+    frame.titleBand = band
+end
+
+-- Fit the red bevel without stretching its ends. The same slice is
+-- used for close buttons, confirmation actions and journal tools.
+function UI.ClassicAction(button, label)
+    if not UI.IsAstral() then return end
+    local plate = UI.ThreeSlice(button, UI.Icon("book_button"), "BACKGROUND", 2)
+    local cap = math.min(10, math.floor(button:GetHeight() / 2))
+    plate.mid:SetPoint("TOPLEFT", button, "TOPLEFT", cap, 0)
+    plate.mid:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -cap, 0)
+    plate:SetCapWidth(cap)
+    button.classicAction = plate
+    local function Paint()
+        local shade = button.classicDown and 0.65 or button.classicOver and 1 or 0.88
+        plate:SetColor(shade, shade, shade, 1)
+        if label then label:SetTextColor(1, button.classicOver and 0.97 or 0.86, 0.40) end
+    end
+    button:HookScript("OnEnter", function()
+        button.classicOver = true
+        Paint()
+        UI.ClassicGleam(button)
+    end)
+    button:HookScript("OnLeave", function() button.classicOver, button.classicDown = nil, nil; Paint() end)
+    button:HookScript("OnMouseDown", function() button.classicDown = true; Paint() end)
+    button:HookScript("OnMouseUp", function() button.classicDown = nil; Paint() end)
+    Paint()
+end
+
 -- A one-line text field: what the template did for it, a font first of all
 -- (an edit box without one throws an error at its first text)
-function UI.InputBox(parent)
+function UI.InputBox(parent, fieldArt)
     local box = CreateFrame("EditBox", nil, parent)
     box:SetFont(QM:GetFont(), 11, "")
     box:SetTextColor(0.92, 0.92, 0.94)
@@ -1088,6 +1583,10 @@ function UI.InputBox(parent)
     box:SetAutoFocus(false)
     box:SetHeight(20)
     local surface, outline = Rounded(box, 0, 0, 0, 0.35, 0.22)
+    box.field = UI.NineSlice(box, UI.ArtRef(fieldArt or "classic_field"), 7, nil, nil, "BACKGROUND", 2)
+    if UI.IsAstral() then
+        box:SetTextColor(1, 0.93, 0.76)
+    end
     -- Hooks survive callers replacing the text selection scripts.
     box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
     box:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)

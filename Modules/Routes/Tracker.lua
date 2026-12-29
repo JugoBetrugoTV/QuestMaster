@@ -263,6 +263,7 @@ local function BuildBlock(parent)
 
     local block = CreateFrame("Frame", "QuestMasterRouteBlock", parent)
     block:SetHeight(BLOCK_HEADER_HEIGHT)
+    QM.UI.GuildBand(block, BLOCK_HEADER_HEIGHT, 0)
 
     block.divider = block:CreateTexture(nil, "ARTWORK")
     block.divider:SetHeight(1)
@@ -302,6 +303,10 @@ local function BuildBlock(parent)
 
         -- The status marker gets its own column, so every row's text starts
         -- at the same x whatever the marker and whatever the font.
+        row.current = row:CreateTexture(nil, "BACKGROUND")
+        row.current:SetAllPoints()
+        QM.UI.SetArt(row.current, "folio_tab")
+        row.current:SetAlpha(0.55)
         row.glyph = row:CreateFontString(nil, "OVERLAY")
         row.glyph:SetPoint("LEFT", GLYPH_X, 0)
         row.glyph:SetWidth(TEXT_X - GLYPH_X)
@@ -509,6 +514,10 @@ function Tracker:Render(parent, yOffset)
             row.glyph:SetText(glyph)
             row.glyph:SetTextColor(glyphColour[1], glyphColour[2], glyphColour[3])
             row.glyph:Show()
+            row.current:SetShown(isCurrent)
+            if isCurrent and row.stepIndex ~= entry.index and QM.UI.IsAstral() then
+                QM.UI.FadeIn(row.current, 0.22, 4)
+            end
 
             row.text:SetFont(font, rowFont, TextFlags())
             row.text:SetText((QM.UI and QM.UI.ToneText or function(t) return t end)(RowText(entry)))
@@ -528,6 +537,7 @@ function Tracker:Render(parent, yOffset)
         row:SetPoint("TOPLEFT", 2, -used)
         row:SetPoint("TOPRIGHT", -4, -used)
         row.glyph:Hide()
+        row.current:Hide()
         row.text:SetFont(font, small, TextFlags())
         row.text:SetText(Engine:IsFinished() and L["ROUTE_DONE"] or L["ROUTE_NO_STEPS"])
         row.text:SetTextColor(DESIGN.textGray[1], DESIGN.textGray[2], DESIGN.textGray[3])

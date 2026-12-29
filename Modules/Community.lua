@@ -119,6 +119,14 @@ local function PillButton(parent, primary, onClick)
     b.text:SetPoint("CENTER")
     local function Paint(hover)
         local r, g, bl = Gold()
+        if b.pill and QM.UI.IsAstral() then
+            b.pill:SetTexture(Icon((primary or b.selected) and "classic_button" or "classic_tool"))
+            local light = hover and 1 or 0.87
+            b.pill:SetColor(light, light, light, 1)
+            b.text:SetTextColor(1, hover and 0.95 or 0.85, 0.49)
+            return
+        end
+        if b.pill then b.pill:SetTexture(Icon("pill")) end
         if primary then
             if b.pill then b.pill:SetColor(r, g, bl, hover and 1 or 0.9) end
             b.text:SetTextColor(0.08, 0.07, 0.04)
@@ -133,7 +141,7 @@ local function PillButton(parent, primary, onClick)
     end
     b.Paint = Paint
     Paint(false)
-    b:SetScript("OnEnter", function() Paint(true) end)
+    b:SetScript("OnEnter", function() Paint(true); QM.UI.ClassicGleam(b) end)
     b:SetScript("OnLeave", function() Paint(false) end)
     b:SetScript("OnClick", onClick)
     return b
@@ -150,6 +158,9 @@ local function BuildTile(f, spec)
         tile.outline = UI().NineSlice(tile, Icon("border"), 8, nil, nil, "BORDER", 0)
         tile.outline:SetColor(1, 1, 1, 0.07)
     end
+    local inlay = QM.UI.NineSlice(tile, QM.UI.ArtRef("classic_panel"), 9, nil, nil, "BACKGROUND", 1)
+    inlay:SetAlpha(0.65)
+    tile:HookScript("OnEnter", function(s) QM.UI.GuildFlash(s, s.ring) end)
     tile.ring = tile:CreateTexture(nil, "ARTWORK")
     tile.ring:SetTexture(Icon("ring"))
     tile.ring:SetSize(26, 26)
@@ -285,6 +296,8 @@ function Community:BuildVoiceLinks()
     w:SetScript("OnDragStart", function(s) s:StartMoving() end)
     w:SetScript("OnDragStop", function(s) s:StopMovingOrSizing(); if QM.NotUserPlaced then QM.NotUserPlaced(s) end end)
     if UI() and UI().NineSlice then
+        QM.UI.WindowTrim(w)
+        QM.UI.GuildBand(w, 27, 5)
         w.surface = UI().NineSlice(w, Icon("card"), 12, nil, nil, "BACKGROUND", 0)
         local r, g, b = 0.035, 0.038, 0.048
         if QM.SkinColor then r, g, b = QM:SkinColor("bgDarkest") end
@@ -376,6 +389,9 @@ function Community:Build()
     f.wash:SetPoint("TOPLEFT", 2, -2)
     f.wash:SetPoint("TOPRIGHT", -2, -2)
     f.wash:SetHeight(HEADER)
+    QM.UI.WindowTrim(f, 14)
+    QM.UI.Horizon(f, HEADER - 4, 0.42)
+    QM.UI.GuildBand(f, 29, 5)
     f.line = f:CreateTexture(nil, "ARTWORK")
     f.line:SetHeight(2)
     f.line:SetPoint("TOPLEFT", 14, -1)
@@ -385,7 +401,7 @@ function Community:Build()
     f.logo = f:CreateTexture(nil, "ARTWORK")
     f.logo:SetSize(18, 18)
     f.logo:SetPoint("TOPLEFT", PAD - 4, -14)
-    f.logo:SetTexture(Icon("logo"))
+    QM.UI.SetArt(f.logo, "logo")
     f.brand = FontString(f, 12)
     f.brand:SetPoint("LEFT", f.logo, "RIGHT", 7, 0)
     f.brand:SetText("QuestMaster")
@@ -430,6 +446,7 @@ function Community:Build()
     f.heroIcon:SetSize(20, 20)
     f.heroIcon:SetPoint("CENTER", f.ring, "CENTER")
     f.heroIcon:SetTexture(Icon("spark"))
+    f:HookScript("OnShow", function() QM.UI.GuildFlash(f.hero, f.heroIcon) end)
     f.chapter = FontString(f.hero, 9)
     f.chapter:SetPoint("TOPLEFT", f.ring, "TOPRIGHT", 12, -2)
     f.title = FontString(f.hero, 14)
@@ -591,7 +608,17 @@ function Community:Render()
     if f.outline then f.outline:SetColor(r, g, b, 0.32) end
     f.glow:SetVertexColor(r, g, b, 0.55)
     f.ring:SetVertexColor(r, g, b, 1)
-    f.heroIcon:SetVertexColor(r, g, b)
+    if QM.UI.IsAstral() then
+        f.ring:Hide()
+        f.heroIcon:SetSize(39, 39)
+        f.heroIcon:SetTexture(Icon("guild_shield"))
+        f.heroIcon:SetVertexColor(1, 1, 1)
+    else
+        f.ring:Show()
+        f.heroIcon:SetSize(20, 20)
+        f.heroIcon:SetTexture(Icon("spark"))
+        f.heroIcon:SetVertexColor(r, g, b)
+    end
     f.chapter:SetText(L["COMMUNITY_CHAPTER"])
     f.chapter:SetTextColor(r, g, b)
     f.title:SetText(L["COMMUNITY_TITLE"])

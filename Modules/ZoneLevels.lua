@@ -147,8 +147,13 @@ function Z:Layer()
     return self.layer
 end
 
+local function HideLabel(label)
+    label:Hide()
+    if label.plate then label.plate:Hide() end
+end
+
 function Z:HideLabels()
-    for _, label in ipairs(self.labels) do label:Hide() end
+    for _, label in ipairs(self.labels) do HideLabel(label) end
 end
 
 function Z:Draw()
@@ -178,9 +183,18 @@ function Z:Draw()
         label:SetTextColor(c.r or 1, c.g or 0.82, c.b or 0)
         label:ClearAllPoints()
         label:SetPoint("CENTER", layer, "TOPLEFT", p.x * width, -p.y * height)
+        if QM.UI.IsAstral() and not label.plate then
+            local plate = QM.UI.ThreeSlice(layer, QM.UI.ArtRef("classic_zone"), "BACKGROUND", 1)
+            plate.mid:SetPoint("TOPLEFT", label, "TOPLEFT", 0, 5)
+            plate.mid:SetPoint("BOTTOMRIGHT", label, "BOTTOMRIGHT", 0, -5)
+            plate:SetCapWidth(9)
+            plate:SetColor(1, 1, 1, 0.87)
+            label.plate = plate
+        end
+        if label.plate then label.plate:Show() end
         label:Show()
     end
-    for i = #places + 1, #self.labels do self.labels[i]:Hide() end
+    for i = #places + 1, #self.labels do HideLabel(self.labels[i]) end
     return #places
 end
 

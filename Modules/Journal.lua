@@ -35,6 +35,7 @@ local ROW_HEIGHT = 18
 local function UI() return QM.UI end
 local function Icon(name) return QM.UI and QM.UI.Icon and QM.UI.Icon(name) or nil end
 local function Gold()
+    if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() then return 1, 0.82, 0.32 end
     local accent = QM.currentTheme and QM.currentTheme.accent
     if accent then return accent[1], accent[2], accent[3] end
     return 1, 0.82, 0
@@ -443,7 +444,7 @@ function Journal:PointAtGiver(questId)
     local locs = QM.DB and QM.DB.GetQuestStartLocations and QM.DB:GetQuestStartLocations(questId)
     local loc = locs and locs[1]
     if not loc then return false end
-    return QM:SetWaypoint(questId, 0, loc.x, loc.y, loc.mapId, TitleOf(questId), true)
+    return QM:SetWaypoint(questId, 0, loc.x, loc.y, loc.mapId, TitleOf(questId), true, "journalGiver")
 end
 
 -- ============================================================================
@@ -574,6 +575,12 @@ local function Pill(parent, text, onClick)
     b.text:SetText(text)
     function b:Paint(on, hover)
         local r, g, bl = Gold()
+        if b.pill and QM.UI.IsAstral() then
+            b.pill:SetTexture(Icon(on and "book_button" or "track_chapter"))
+            b.pill:SetColor(1, 1, 1, (on or hover) and 1 or 0.78)
+            b.text:SetTextColor(1, 0.86, on and 0.35 or 0.64)
+            return
+        end
         if b.pill then
             if on then b.pill:SetColor(r, g, bl, 0.9) else b.pill:SetColor(1, 1, 1, hover and 0.14 or 0.07) end
         end
@@ -622,24 +629,27 @@ function Journal:Build()
         f.outline:SetColor(1, 1, 1, QM.SkinOutline and QM:SkinOutline(0.1) or 0.1)
     end
 
+    local classic = QM.UI.IsAstral()
+    QM.UI.ClassicWindow(f, f, 40, 0.97)
     f.logo = f:CreateTexture(nil, "ARTWORK")
     f.logo:SetSize(20, 20)
     f.logo:SetPoint("TOPLEFT", 14, -12)
-    f.logo:SetTexture(Icon("logo"))
+    f.logo:SetTexture(Icon(classic and "classic_seal" or "logo"))
     f.title = FontString(f, 13)
     f.title:SetPoint("LEFT", f.logo, "RIGHT", 8, 0)
 
     f.close = CreateFrame("Button", nil, f)
     f.close:SetSize(22, 22)
-    f.close:SetPoint("TOPRIGHT", -10, -10)
+    f.close:SetPoint("TOPRIGHT", classic and -16 or -10, classic and -14 or -10)
     for n = 1, 2 do
         local bar = f.close:CreateTexture(nil, "ARTWORK")
         bar:SetSize(11, 1.6)
         bar:SetPoint("CENTER")
-        bar:SetColorTexture(0.6, 0.6, 0.64, 1)
+        if classic then bar:SetColorTexture(1, 0.85, 0.43) else bar:SetColorTexture(0.6, 0.6, 0.64, 1) end
         bar:SetRotation(math.rad(n == 1 and 45 or -45))
     end
     f.close:SetScript("OnClick", function() f:Hide() end)
+    QM.UI.ClassicAction(f.close)
 
     -- The pages (QuestMaster's achievements since 2.24.0: six in the width of five)
     f.tabs = {}
@@ -690,7 +700,7 @@ function Journal:Build()
     f.session.resetSession:SetPoint("LEFT", f.session.resetXP, "RIGHT", 8, 0)
     f.session:Hide()
 
-    f.search = QM.UI.InputBox(f)
+    f.search = QM.UI.InputBox(f, "book_field")
     f.search:SetSize(LIST_WIDTH - 20, 20)
     f.search:SetPoint("TOPLEFT", 22, -72)
     f.search:SetAutoFocus(false)

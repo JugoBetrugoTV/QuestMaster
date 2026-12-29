@@ -90,11 +90,14 @@ function Cleanup:Build()
     local font = QM.GetFont and QM:GetFont() or "Fonts\\FRIZQT__.TTF"
     f.title = f:CreateFontString(nil, "OVERLAY")
     f.title:SetFont(font, 14, "")
-    f.title:SetPoint("TOPLEFT", 12, -10)
+    QM.UI.GuildCase(f, 13)
+    QM.UI.GuildBand(f, 24)
+    QM.UI.GuildBadge(f, "guild_satchel", 24, 10, 4)
+    f.title:SetPoint("TOPLEFT", 39, -10)
     f.title:SetText(L["CLEANUP_TITLE"])
     f.sub = f:CreateFontString(nil, "OVERLAY")
     f.sub:SetFont(font, 11, "")
-    f.sub:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -4)
+    f.sub:SetPoint("TOPLEFT", 12, -34)
     f.sub:SetWidth(356)
     f.sub:SetJustifyH("LEFT")
     f.close = (UI and UI.CloseButton) and UI.CloseButton(f) or CreateFrame("Button", nil, f)
@@ -105,9 +108,11 @@ function Cleanup:Build()
     for i = 1, self.ROWS do
         local row = CreateFrame("Frame", nil, f)
         row:SetSize(356, 22)
+        row.trim = QM.UI.NineSlice(row, QM.UI.ArtRef("classic_zone"), 6, nil, nil, "BACKGROUND", 2)
+        row.trim:SetAlpha(0.55)
         row.text = row:CreateFontString(nil, "OVERLAY")
         row.text:SetFont(font, 12, "")
-        row.text:SetPoint("LEFT", 0, 0)
+        row.text:SetPoint("LEFT", 6, 0)
         row.text:SetWidth(250)
         row.text:SetJustifyH("LEFT")
         if row.text.SetWordWrap then row.text:SetWordWrap(false) end
@@ -146,7 +151,7 @@ function Cleanup:Refresh()
 
     local list = self:List()
     f.sub:SetText(#list > 0 and L["CLEANUP_SUB"] or L["CLEANUP_NONE"])
-    local y = -54
+    local y = -math.max(54, 41 + (f.sub:GetStringHeight() or 0))
     for i, row in ipairs(f.rows) do
         local quest = list[i]
         if quest then

@@ -546,7 +546,7 @@ function Design:ReapplyPalettes()
                 if wanted then
                     local c = full[key]
                     target[1], target[2], target[3] = c[1], c[2], c[3]
-                elseif not (QM.SKINS and QM.SKINS[QM.activeSkin or "modern"] and QM.SKINS[QM.activeSkin or "modern"][key]) then
+                elseif not (QM.SKINS and QM.SKINS[QM.activeSkin or QM.DEFAULT_SKIN] and QM.SKINS[QM.activeSkin or QM.DEFAULT_SKIN][key]) then
                     -- A key only the design had: back to the base value, else to what the palette came with
                     local r, g, b
                     if QM.UI and QM.UI.BaseColor then r, g, b = QM.UI.BaseColor(key) end
@@ -701,10 +701,9 @@ function Design:Refresh()
     local profile = Profile()
     if not profile then return end
     self.applied = self:Active()
-    if QM.ApplySkin then QM:ApplySkin(profile.skin or "modern") end
+    if QM.ApplySkin then QM:ApplySkin(profile.skin or QM.DEFAULT_SKIN) end
     if QM.ApplyTheme then QM:ApplyTheme(profile.theme or "gold") end
     self:ReapplyPalettes()
-    if QM.UI and QM.UI.RefreshArt then QM.UI.RefreshArt() end
     if QM.RefreshTrackerTheme then QM:RefreshTrackerTheme() end
     if QM.RefreshArrowTheme then QM:RefreshArrowTheme() end
     if QM.RefreshMapTheme then QM:RefreshMapTheme() end
@@ -754,6 +753,20 @@ function Design:Select(id)
     return true
 end
 
+-- A skin switch also changes the tracker geometry. Defer that work when
+-- its secure item buttons make the window protected.
+function Design:SelectSkin(id)
+    local profile = Profile()
+    if not profile or not QM.SKINS[id] then return end
+    profile.skin = id
+    if TrackerLocked() then
+        self.skinPending = true
+        self:WatchCombat()
+        return
+    end
+    self:Refresh()
+end
+
 -- A change asked for in combat, made when the fight is over
 function Design:WatchCombat()
     if self.waiter or not CreateFrame then return end
@@ -763,20 +776,24 @@ function Design:WatchCombat()
     waiter:SetScript("OnEvent", function(frame)
         frame:UnregisterAllEvents()
         Design.waiter = nil
-        local pending = Design.pending
+        local pending, skinPending = Design.pending, Design.skinPending
+        Design.skinPending = nil
         if pending then
             Design.pending = nil
             Design:Select(pending.id)
             print(L["MSG_PREFIX"] .. " " .. L["DESIGN_APPLIED_AFTER_COMBAT"])
         end
+        if skinPending and Profile() and QM.activeSkin ~= Profile().skin then Design:Refresh() end
     end)
 end
 
 -- The profile changed (another one chosen, copied, reset): its design - or
 -- the lack of one - is put on. Nothing happens while both profiles have none.
 function Design:OnProfileChanged()
+    local profile = Profile()
+    if not profile then return end
     local now = self:Active()
-    if now == self.applied then return end
+    if now == self.applied and QM.activeSkin == (profile.skin or QM.DEFAULT_SKIN) then return end
     if now then self:Seed(now) end
     self:Refresh()
 end

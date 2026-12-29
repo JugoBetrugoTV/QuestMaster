@@ -1,0 +1,21 @@
+name: Addon UI checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Lua 5.1
+        run: sudo apt-get update -qq && sudo apt-get install -y lua5.1
+      - name: Check Lua syntax and UI behavior
+        run: |
+          lua5.1 .github/tests/ui.lua
+          git ls-files -z '*.lua' | xargs -0 -n 1 luac5.1 -p

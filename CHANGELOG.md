@@ -4,6 +4,252 @@ All notable changes to QuestMaster will be documented in this file.
 
 ---
 
+## [3.35.1] - 2026-12-29 — Journal navigation
+
+- With automatic arrow selection off, opening and closing the world map should keep the quest giver selected in the Journal. A map refresh or a tracked quest reported by WoW could previously send the arrow to a nearby objective. Thanks to alteredigor for the WoW Forever gamepad report.
+- The arrow remembers the giver when you reload. If you selected one in an older version, select it once again after updating.
+
+**Deutsch**
+
+- Bei ausgeschalteter automatischer Zielwahl bleibt der Pfeil beim Questgeber aus dem Tagebuch. Bisher konnte er beim Öffnen und Schließen der Weltkarte zu einer nahen Aufgabe wechseln. Danke an alteredigor für den Hinweis zur Gamepad-UI in WoW Forever.
+- Der Pfeil merkt sich den Questgeber auch nach einem Neuladen der Oberfläche. Falls du ihn in einer älteren Version gewählt hast, wähle ihn nach dem Update einmal neu aus.
+
+---
+
+## [3.35.0] - 2026-12-27 — The Classic settings and diary
+
+- Astral brings the tracker's brass frame and steel chapter bars to all eleven settings tabs and the journal. Fifteen new textures include a hillside forge, a moonlit crossing, enamel controls, leather bindings and a parchment page.
+- Opening sections, choosing a tab and checking a box now trigger short reflections. The four diary chapters share a bookmark. Select an entry or use the page arrows to turn the page in the corresponding direction. Filtering entries does not trigger a page turn.
+- Long diary titles can use a second line. Entry actions move below the title when space is tight. Notes, map controls, search and import windows have matching artwork.
+- Your profile, notes and animation preferences are preserved. Restart WoW if any new artwork is missing.
+
+**Deutsch**
+
+- Alle elf Einstellungsreiter und das Tagebuch im Astral-Design übernehmen den Messingrahmen und die Stahlleisten des Trackers. Zu den 15 neuen Texturen gehören eine Bergschmiede, eine Brücke im Mondschein, emaillierte Schalter, Ledereinbände und Pergament.
+- Kurze Lichtreflexe begleiten das Öffnen von Abschnitten, den Reiterwechsel und das Setzen eines Häkchens. In den vier Tagebuchkapiteln folgt das Lesezeichen dem gewählten Eintrag. Klicks auf die Liste oder die Pfeile blättern in die passende Richtung. Die Suche bleibt dabei ruhig.
+- Lange Titel können eine zweite Zeile nutzen. Bei wenig Platz rutschen die Schaltflächen unter den Titel. Notizen, Kartensteuerung, Suche und Importfenster haben passende Grafiken.
+- Profile, Notizen und Animationseinstellungen bleiben erhalten. Falls neue Grafiken fehlen, beende WoW vollständig und starte es erneut.
+
+---
+
+## [3.34.0] - 2026-12-27 — The Classic tracker
+
+- The Astral tracker has eleven new textures, from the sunset above the keep to the brass XP gauge. Dark steel zone headers carry the quest count on a red shield. The guide marks its current destination on parchment with a compass watermark.
+- A gold frame identifies the navigation target and a green frame marks other quests ready to turn in. Changing targets now moves the selection stripe even when the list stays open.
+- Brief glints accompany a rising quest count, a new guide stop and a zone toggle. They respect the animation switch. Narrow windows leave more room for text. Minimal mode and other skins remain available.
+- Restart WoW after installing if the new artwork is missing.
+
+**Deutsch**
+
+- Elf neue Texturen für den Astral-Tracker reichen vom Sonnenuntergang über der Burg bis zur EP-Leiste aus Messing. Auf den dunklen Gebietsleisten zeigt ein roter Schild die Questanzahl. Das aktuelle Guide-Ziel steht auf Pergament mit einer Windrose als Wasserzeichen.
+- Ein goldener Rahmen markiert das Navigationsziel, ein grüner die übrigen abgabebereiten Quests. Beim Zielwechsel wandert der Auswahlstreifen jetzt auch dann mit, wenn die Liste geöffnet bleibt.
+- Kurze Lichtreflexe begleiten einen steigenden Questzähler, den nächsten Guide-Stopp und das Auf- und Zuklappen von Gebieten. Sie lassen sich über die Animationseinstellung abschalten. Schmale Fenster lassen mehr Platz für Text. Minimalmodus und andere Skins bleiben verfügbar.
+- Falls die neuen Grafiken fehlen, beende WoW vollständig und starte es erneut.
+
+---
+
+## [3.33.0] - 2026-12-27 — Classic detail and smoother navigation
+
+- The Astral tracker, journal and settings share new leather, folded brass, ruby inlays and parchment. The compass, minimap button, quest markers and waypoint have sharper highlights.
+- The XP glint follows the filled bar. Button reflections adapt to the available space. The route highlight now moves from one point to the next as the line changes length.
+- The minimap reuses route points as you move. The arrow stops rotating once aligned, and the tracker skips unchanged texture updates. Voice playback updates the progress bar in whole pixels.
+- Saved profiles, skin selection and animation preferences are preserved. Restart WoW if any artwork is missing.
+
+**Deutsch**
+
+- Tracker, Tagebuch und Einstellungen im Astral-Design haben neue Lederflächen, Messingbeschläge, Rubine und Pergament. Kompass, Minimap-Schaltfläche, Questmarker und Wegpunkt haben feinere Lichtkanten.
+- Bei EP-Gewinn leuchtet der Balken am aktuellen Fortschritt auf. Reflexe passen sich der Breite der Schaltflächen an. Auf der Route wandert das Licht auch bei wechselnder Streckenlänge von Punkt zu Punkt.
+- Die Minimap verwendet Routenpunkte beim Laufen weiter. Der Pfeil beendet die Drehung, sobald er ausgerichtet ist. Der Tracker überspringt unveränderte Texturen. Der Fortschrittsbalken der Sprachausgabe bewegt sich in ganzen Pixeln.
+- Profile, Designauswahl und Animationseinstellungen bleiben erhalten. Falls Grafiken fehlen, beende WoW vollständig und starte es erneut.
+
+---
+
+## [3.32.0] - 2026-12-27 — Classic windows and alerts
+
+- Astral now brings brass and enamel badges to the guided tour, community window, journal navigation and route tools. Open `/qm tour` to see the illustrated chapters.
+- Dialogue portraits, rewards, quest notes, voice playback and item buttons share the same trim. The parchment and dark dialogue layouts are both available. Quest tooltips and nameplates use the map symbols where applicable.
+- Flight times, nearby quests, achievements, rare enemies and dungeon notices stack when they appear together. Drag a rare enemy or dungeon notice to keep its position until the UI reloads.
+- Short reflections mark new alerts and selected rewards. With animations off, the low-breath warning stays visible without pulsing. The selected skin and saved profiles are preserved.
+- If artwork is missing after installation, quit and restart WoW.
+
+**Deutsch**
+
+- Astral bringt Abzeichen aus Messing und Emaille in die Einführung, das Community-Fenster, die Tagebuchnavigation und die Routenwerkzeuge. Mit `/qm tour` öffnest du die illustrierten Kapitel.
+- Porträts, Belohnungen, Questnotizen, Sprachausgabe und Gegenstandsschaltflächen haben passende Beschläge. Für Dialoge bleiben Pergament und dunkle Ansicht verfügbar. Questtooltips und Namensplaketten greifen die Symbole der Karten auf.
+- Flugzeiten, Quests in der Nähe, Erfolge, seltene Gegner und Dungeonhinweise stehen bei mehreren Meldungen untereinander. Verschiebst du einen Hinweis für seltene Gegner oder Dungeons, bleibt er bis zum Neuladen der Oberfläche an seinem Platz.
+- Kurze Lichtreflexe markieren neue Meldungen und ausgewählte Belohnungen. Bei deaktivierten Animationen bleibt die Atemwarnung ohne Pulsieren sichtbar. Deine Skinwahl und gespeicherten Profile bleiben erhalten.
+- Falls nach dem Update Grafiken fehlen, beende WoW vollständig und starte es erneut.
+
+---
+
+## [3.31.0] - 2026-12-27 — Classic maps and navigation
+
+- Astral brings the Classic tracker, settings, diary and navigation together with oak panels, brass trim and parchment. New profiles start with Astral. Existing profiles keep their selected skin. To switch, open `/qm` → Appearance and choose Astral in the base design.
+- The world map and minimap share new quest badges. Look for red for new quests, blue for repeatable quests and green for turn-ins. Gold pointers mark the active objective, even with animations off. When a quest has several locations, both maps prioritise the waypoint.
+- Follow the glint along the route to a winged crest and a pillar of light. Near the edge of the screen, a small arrow and distance leave space for the action bars. The animation setting also controls the map highlights and waypoint effects.
+- If the new textures are missing after updating, quit and restart WoW.
+
+**Deutsch**
+
+- Astral verbindet Tracker, Einstellungen, Tagebuch und Navigation im Classic-Stil mit Eichenholz, Messing und Pergament. Neue Profile starten mit Astral. Bestehende Profile behalten ihren gewählten Skin. Zum Wechseln öffnest du mit `/qm` das Menü für das Aussehen und wählst im Basisdesign Astral.
+- Weltkarte und Minimap verwenden dieselben neuen Questabzeichen. Rot steht für neue Quests, Blau für wiederholbare Quests und Grün für die Abgabe. Goldene Spitzen markieren das aktive Ziel auch ohne Animationen. Bei mehreren Fundorten bevorzugen beide Karten den Ort am Wegpunkt.
+- Ein Lichtreflex wandert entlang der Route zum geflügelten Wappen mit Lichtsäule. Am Bildschirmrand lassen ein kleiner Pfeil und die Entfernung Platz für die Aktionsleisten. Die Animationseinstellung gilt auch für die Karteneffekte und den Wegpunkt.
+- Falls nach dem Update Grafiken fehlen, beende WoW vollständig und starte es erneut.
+
+---
+
+## [3.31.0-beta.15] - 2026-12-27 — Classic settings and diary
+
+- All eleven settings categories have their own icons, also shown in search results. The window now shares the tracker's winged crest. Oak headers, ruby details and brass controls carry through to section tabs, sliders, dropdowns, route tools and statistics.
+- The four diary chapters have illustrated tabs, a stitched binding and a parchment page with a fixed page counter. The arrows follow your search results. Story maps have brass corners. The new note editor saves to the entry you opened, even if the list refreshes.
+- Page turns, highlights and button animations follow the existing animation setting. Existing Astral profiles pick up the artwork automatically.
+
+**Deutsch**
+
+- Alle elf Einstellungskategorien haben eigene Symbole, die auch in der Suche erscheinen. Das Wappen des Trackers, Holzleisten, Rubine und Messingbeschläge verbinden die Untermenüs, Schieberegler, Auswahlfelder, Routenwerkzeuge und Statistiken.
+- Die vier Tagebuchkapitel erhalten illustrierte Register, einen genähten Buchrücken und Pergamentseiten. Mit den Pfeilen unten blätterst du auch durch Suchergebnisse. Die Karten haben Messingecken. Im neuen Notizfenster speicherst du beim ursprünglichen Eintrag, selbst wenn sich die Liste aktualisiert.
+- Seitenwechsel, Lichtreflexe und Schaltflächen berücksichtigen deine Animationseinstellung. Bestehende Astral-Profile erhalten das Design automatisch.
+
+---
+
+## [3.31.0-beta.14] - 2026-12-27 — Classic tracker, forged arrow and waypoint fix
+
+- The tracker has a winged crest, embossed title and zone bands, brass counters and a parchment guide. Seven new icons distinguish quest types. Hovering over Navigate sends a glint across the rim. Narrow trackers use the small seal.
+- The Astral navigation arrow is a gold blade. Its inset gem changes colour with the heading and pulses when you face the target. The original Classic arrow option remains available.
+- Near the screen edge, a small arrow and distance replace the beam even when the game misses the edge. Inside the view, the shorter beam follows the actual target and leaves space above it for the quest label.
+
+**Deutsch**
+
+- Der Tracker erhält ein geflügeltes Wappen, geprägte Leisten, Messingzähler und einen Guide auf Pergament. Sieben Symbole unterscheiden die Questarten. Beim Überfahren von „Navigieren“ glänzt der Rand kurz auf. In schmalen Fenstern bleibt das kleine Siegel.
+- Der goldene Navigationspfeil trägt einen Stein, der seine Farbe mit der Richtung wechselt und kurz aufleuchtet, wenn du aufs Ziel zuläufst. Die bisherige Pfeiloption „Classic“ bleibt erhalten.
+- Am Bildschirmrand ersetzen ein kleiner Pfeil und die Entfernung den Lichtstrahl. Im Sichtfeld sitzt der kürzere Strahl am Ziel und lässt Platz für die Questbeschriftung. Bestehende Astral-Profile erhalten das Design automatisch.
+
+---
+
+## [3.31.0-beta.13] - 2026-12-27 — Classic tracker and navigation
+
+- The tracker has a thinner metal frame, a quieter leather background and aligned quest levels. Difficulty colours remain on the levels. Gold arrows expand quests, and a speaker marks available voice-over.
+- The guide measures the destination name before placing the actions. Long names get a separate button row. The XP bar has a brass groove and ten divisions when space permits.
+- The dashboard, dialogue, route tools, alerts and onboarding now share the Classic palette. A brass compass, shield-shaped waypoint, enamel map badges and a matching minimap launcher complete the Astral skin. Existing Astral profiles update automatically.
+
+**Deutsch** — Der Tracker hat einen schmaleren Rahmen, ruhigere Farben und klar getrennte Questzeilen. Ein Lautsprecher zeigt verfügbare Sprachausgabe an. Bei langen Zielnamen rücken die Guide-Aktionen nach unten. Die EP-Leiste, der Kompass, die Kartenmarkierungen und weitere Fenster passen jetzt zum Classic- und Forever-Stil. Bestehende Astral-Profile erhalten das Design automatisch.
+
+---
+
+## [3.31.0-beta.12] - 2026-12-27 — Classic settings and diary
+
+- Settings and the journal now share the tracker's leather, brass trim, red title bar and quest seal. Settings groups have brass fold controls, gold check marks, inset fields and gem sliders.
+- All four diary chapters use parchment with dark ink. A red ribbon marks the selected entry. The map controls, notes and tags use the same buttons as the tracker.
+- The look applies automatically to existing Astral profiles. Other skins, illustrated designs and saved diary entries are preserved.
+
+**Deutsch** — Einstellungen und Tagebuch passen jetzt zum Classic-Tracker. Goldene Häkchen, Regler mit Edelsteinen und vertiefte Eingabefelder ersetzen die bisherigen Bedienelemente. In allen vier Tagebuchkapiteln liest du auf Pergament. Ein rotes Leseband markiert den gewählten Eintrag. Bestehende Astral-Profile erhalten das Design automatisch.
+
+---
+
+## [3.31.0-beta.11] - 2026-12-27 — Classic tracker
+
+- Replaced the floating toolbar and rounded panels with a compact quest log for the Astral skin. The journal, view, settings and more buttons are back in the title bar.
+- Eight original textures give the tracker a dark leather background, a metal frame, a quest seal, a parchment guide and red navigation buttons. The minimal view keeps light text without parchment.
+- Quest levels appear in brackets. Brass plus and minus controls expand groups, and the XP bar changes from violet to blue while rested. Existing profiles using Astral receive the layout automatically.
+
+**Deutsch** — Der Tracker orientiert sich jetzt am Questlog von WoW Classic und Forever. Oben findest du die Werkzeuge, darunter den aktuellen Auftrag auf Pergament und die Quests nach Gebiet. Die EP-Leiste wechselt bei Erholungsbonus von Violett zu Blau. Das Layout ist in bestehenden Astral-Profilen automatisch aktiv.
+
+---
+
+## [3.31.0-beta.10] - 2026-12-27 — Astral
+
+- New iOS-inspired dark tracker with a large title, rounded quest groups, fine separators and a blue highlight on the tracked quest.
+- The current stop is a separate navigation card with a bright blue action. Nine original textures include the toolbar, destination and action icons.
+- Journal, View, Settings and More move to a floating toolbar. It drops labels when space is tight and returns the controls to the header in small or minimised windows. The rails and minimal modes keep their own controls.
+
+**Deutsch** — Der Tracker nutzt jetzt ein dunkles Layout im iOS-Stil mit abgerundeten Questgruppen, einer blauen Zielkarte und einer schwebenden Werkzeugleiste. Auf schmalen Fenstern wechseln die Schaltflächen zu Symbolen. In sehr kleinen oder minimierten Fenstern wandern sie zurück in die Kopfzeile.
+
+---
+
+## [3.31.0-beta.9] - 2026-12-16 — Astral
+
+- Rebuilt the tracker around the current destination. The guide now puts navigation beside the objective on wide windows and below it on narrow ones. Click the next stop preview to see the rest of the route.
+- Added a custom night landscape, a smaller toolbar, simple zone dividers and a flat quest list. The tracked quest stands out and folded rows show progress under their objective count.
+- Moved XP and session details to the bottom. The new panel starts closed even on profiles with the old panel open. Click the chevron to expand it. Session statistics stay available with the XP bar turned off.
+
+**Deutsch** — Das aktuelle Ziel steht oben vor einer neuen Nachtlandschaft. Auf breiten Fenstern sitzt die Navigation daneben, auf schmalen darunter. Ein Klick auf „Danach“ zeigt die nächsten Stationen. Die Questliste hebt das aktive Ziel hervor. Über den Pfeil unten öffnest du die Details zu EP und Sitzung. Die neue Leiste startet auch bei bestehenden Profilen eingeklappt.
+
+---
+
+## [3.31.0-beta.8] - 2026-12-15 — Astral
+
+- 34 new textures for map objectives, quest areas, services, the minimap launcher, world marker and compass.
+- Matching quest medallions on both maps. A single pulse follows the active objective on the minimap. Animation settings also control area pulses.
+- New arrow and dial with a moving bearing and an arrival badge. Unavailable positions clear stale directions and arrival indicators.
+- Restored the optional disc textures. Explicit game symbols and the classic arrow remain selectable.
+
+**Deutsch** — 34 neue Grafiken für Karten, Questziele, Dienste, Weltmarker und Kompass. Ein Leuchtring folgt dem aktiven Ziel auf der Minimap. Der neue Pfeil zeigt Richtung und Ankunft an. Bei unbekannter Position verschwindet die alte Richtungsanzeige. Die Animationen lassen sich abschalten.
+
+---
+
+## [3.31.0-beta.7] - 2026-12-15 — Astral
+
+- 17 new textures for settings and the diary. Settings cards, sections, toggles, sliders and buttons now follow Astral.
+- All four diary chapters have a new reading pane with a star chart and a bookmarked selection. The map scrolls with the entry while notes and tags stay in reach.
+- Filtering selects a matching entry and clears the reader if there are no results. Narrow layouts move the buttons below long titles.
+- Tab transitions, sliding switches and entry animations respect the animation setting.
+
+**Deutsch** — 17 neue Grafiken für Einstellungen und Tagebuch. Die vier Kapitel haben einen neuen Lesebereich mit Sternenkarte und Lesezeichen. Karte und Text scrollen gemeinsam. Notizen und Markierungen bleiben erreichbar. Die Suche zeigt nur passende Einträge. Animationen lassen sich abschalten.
+
+---
+
+## [3.31.0-beta.6] - 2026-12-15 — Astral
+
+- 37 new textures for the tracker, including the frame, zone headers, quest cards, guide destination, level badge, XP bar and controls.
+- Quest log capacity now sits under the count. The wide bar shows level progress.
+- Brief light effects mark XP gains, quest progress and target changes. Session stats fade in when expanded. The animation setting controls these effects.
+
+**Deutsch** — Der Astral-Tracker erhält 37 neue Texturen. Die Belegung des Questlogs steht direkt am Zähler. Kurze Lichteffekte markieren EP-Gewinne, Zielfortschritt und Zielwechsel. Beim Aufklappen erscheinen die Sitzungswerte nacheinander. Die Effekte lassen sich über die Animationseinstellung abschalten.
+
+---
+
+## [3.31.0-beta.5] - 2026-12-15 — Astral
+
+- Guide filters share the header when they fit and wrap below it on narrow trackers.
+- The current stop has a larger title and a blue background. Navigate keeps its label longer as the tracker narrows.
+- Quest titles use softer difficulty colours. Multiple objectives keep their individual counts and share a single progress bar.
+
+**Deutsch** — Die Filter rücken bei ausreichend Platz in die Guide-Kopfzeile. Das aktuelle Ziel und „Navigieren“ sind hervorgehoben. Quests mit mehreren Zielen zeigen die einzelnen Zähler und einen gemeinsamen Fortschrittsbalken.
+
+---
+
+## [3.31.0-beta.4] - 2026-12-15 — Astral
+
+- The expanded Astral tracker now uses one XP bar. Hover over it for the full breakdown.
+- Session cards skip empty estimates and values already visible above. Short chips keep the time estimate in the details.
+- Brighter guide steps, XP figures and labels improve readability.
+
+**Deutsch** — Astral zeigt eine einzelne EP-Leiste. Fahre für Details mit der Maus darüber. Die Sitzungsstatistik lässt doppelte Werte und leere Prognosen weg. Guide und Statistik sind heller beschriftet.
+
+---
+
+## [3.31.0-beta.3] - 2026-12-15 — Astral
+
+- Astral now activates automatically for all existing profiles on first login with this beta. Illustrated designs are deselected once. Their settings and your accent colour are preserved.
+- You can change the look again under `/qm` → Appearance. Later choices survive reloads.
+
+**Deutsch** — Beim ersten Laden dieser Beta wird Astral für alle vorhandenen Profile aktiviert. Die Einstellungen anderer Designs und deine Akzentfarbe bleiben erhalten. Spätere Änderungen unter `/qm` → Aussehen bleiben gespeichert.
+
+---
+
+## [3.31.0-beta.2] - 2026-12-15 — Astral
+
+- New Astral skin with a mountain skyline, compass rose, deep teal panels and brighter labels.
+- Updated tracker, settings, dashboard and hub layouts, plus new navigation and world marker artwork.
+- Existing skin and illustrated design preferences are preserved. Skin changes that affect protected tracker frames wait until combat ends.
+
+### Testing Astral
+Open `/qm` → Appearance. Select the first design in the list and choose Astral in the skin dropdown. Use `/reload` to refresh existing windows. The Classic arrow keeps its own artwork.
+
+**Deutsch** — Öffne `/qm` → Aussehen. Wähle das erste Design und unter Stil „Astral (Nachthimmel)“. Lade die Oberfläche mit `/reload` neu. Der klassische Pfeil behält seine eigene Grafik.
+
+---
+
 ## [3.31.0-beta.1] - 2026-12-15
 
 ### Interface and navigation

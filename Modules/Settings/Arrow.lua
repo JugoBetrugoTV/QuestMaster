@@ -42,7 +42,7 @@ function QM:CreateArrowTab(content)
             if QM.UpdateInfoBar then QM:UpdateInfoBar() end
         end)
     cy = CreateDropdown(card.content, cy, L["ARROW_STYLE"],
-        {{value = "modern", text = L["ARROW_STYLE_MODERN"]}, {value = "classic", text = L["ARROW_STYLE_CLASSIC"]}},
+        {{value = "modern", text = QM.UI.IsAstral() and L["ARROW_STYLE_FORGED"] or L["ARROW_STYLE_MODERN"]}, {value = "classic", text = L["ARROW_STYLE_CLASSIC"]}},
         function() return QM.db.profile.arrow.style == "classic" and "classic" or "modern" end,
         function(v) QM.db.profile.arrow.style = v; if QM.UpdateArrowSettings then QM:UpdateArrowSettings() end end)
     -- The arrow's layer, as the tracker has one (Thews: "a Window Layer
@@ -253,7 +253,7 @@ function QM:CreateArrowTab(content)
     searchLabel:SetText(L["SEARCH"] .. ":")
     searchLabel:SetTextColor(COLORS.textGray[1], COLORS.textGray[2], COLORS.textGray[3])
 
-    local searchInput = QM.UI.InputBox(searchCard.content)
+    local searchInput = QM.UI.InputBox(searchCard.content, "book_field")
     searchInput:SetSize(200, 20)
     searchInput:SetPoint("LEFT", searchLabel, "RIGHT", 8, 0)
     searchInput:SetAutoFocus(false)
@@ -261,6 +261,7 @@ function QM:CreateArrowTab(content)
 
     local searchBtn = QM.UI.PlainButton(searchCard.content)
     searchBtn:SetSize(50, 22)
+    QM.UI.ClassicAction(searchBtn)
     searchBtn:SetPoint("LEFT", searchInput, "RIGHT", 6, 0)
     searchBtn:SetText(L["GO"])
 
@@ -286,12 +287,20 @@ function QM:CreateArrowTab(content)
 
         btn.text = btn:CreateFontString(nil, "OVERLAY")
         btn.text:SetFont(QM:GetFont(), FONT_SIZES.small, "")
-        btn.text:SetPoint("LEFT", 4, 0)
+        if QM.UI.IsAstral() then
+            btn.pin = btn:CreateTexture(nil, "ARTWORK")
+            btn.pin:SetTexture(QM.UI.Icon("folio_guide"))
+            btn.pin:SetPoint("LEFT", 3, 0)
+            btn.pin:SetSize(16, 16)
+        end
+        btn.text:SetPoint("LEFT", btn.pin and 24 or 4, 0)
+        btn.text:SetWordWrap(false)
         btn.text:SetPoint("RIGHT", -4, 0)
         btn.text:SetJustifyH("LEFT")
         btn.text:SetTextColor(COLORS.textGray[1], COLORS.textGray[2], COLORS.textGray[3])
 
         btn:SetScript("OnEnter", function(self)
+            if self.pin then QM.UI.Pop(self.pin, 1.18) end
             self.bg:SetColorTexture(0.3, 0.3, 0.2, 0.5)
             self.text:SetTextColor(1, 0.85, 0.3)
         end)
@@ -428,7 +437,7 @@ function QM:CreateArrowTab(content)
     xLabel:SetText(L["X_COORD"])
     xLabel:SetTextColor(COLORS.textGray[1], COLORS.textGray[2], COLORS.textGray[3])
 
-    local xInput = QM.UI.InputBox(waypointCard.content)
+    local xInput = QM.UI.InputBox(waypointCard.content, "book_field")
     xInput:SetSize(70, 22)
     xInput:SetPoint("LEFT", xLabel, "RIGHT", 6, 0)
     xInput:SetAutoFocus(false)
@@ -440,7 +449,7 @@ function QM:CreateArrowTab(content)
     yLabel:SetText(L["Y_COORD"])
     yLabel:SetTextColor(COLORS.textGray[1], COLORS.textGray[2], COLORS.textGray[3])
 
-    local yInput = QM.UI.InputBox(waypointCard.content)
+    local yInput = QM.UI.InputBox(waypointCard.content, "book_field")
     yInput:SetSize(70, 22)
     yInput:SetPoint("LEFT", yLabel, "RIGHT", 6, 0)
     yInput:SetAutoFocus(false)
@@ -448,6 +457,7 @@ function QM:CreateArrowTab(content)
 
     local setBtn = QM.UI.PlainButton(waypointCard.content)
     setBtn:SetSize(50, 22)
+    QM.UI.ClassicAction(setBtn)
     setBtn:SetPoint("LEFT", yInput, "RIGHT", 12, 0)
     setBtn:SetText(L["SET"])
     setBtn:SetScript("OnClick", function()
@@ -472,6 +482,7 @@ function QM:CreateArrowTab(content)
 
     local clearBtn = QM.UI.PlainButton(waypointCard.content)
     clearBtn:SetSize(100, 22)
+    QM.UI.ClassicAction(clearBtn)
     clearBtn:SetPoint("TOPLEFT", 0, cy)
     clearBtn:SetText(L["CLEAR_WAYPOINT"])
     clearBtn:SetScript("OnClick", function()

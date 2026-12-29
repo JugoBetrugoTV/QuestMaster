@@ -50,6 +50,7 @@ function QM:InitializeCoordinates()
     CoordFrame:SetBackdropColor(r, g, b, 0.85)
     CoordFrame:SetBackdropBorderColor(0.30, 0.27, 0.22, 0.9)
 
+    CoordFrame.plate = QM.UI.NineSlice(CoordFrame, QM.UI.ArtRef("classic_field"), 7, nil, nil, "BORDER", 2)
     CoordFrame.text = CoordFrame:CreateFontString(nil, "OVERLAY")
     CoordFrame.text:SetFont(QM:GetFont(), 11, "")
     CoordFrame.text:SetPoint("CENTER")
@@ -226,7 +227,26 @@ function QM:UpdateMapCoordinates()
             MapCoordFrame:SetScale(mapScale / uiScale)
         end
     end
-    MapCoordFrame:Show()
+    local classic = QM.UI.IsAstral()
+    if classic ~= MapCoordFrame.classic then
+        MapCoordFrame.classic = classic
+        if classic and not MapCoordFrame.band then
+            MapCoordFrame.band = QM.UI.FolioBand(MapCoordFrame, "folio_oak")
+            local compass = MapCoordFrame:CreateTexture(nil, "ARTWORK")
+            compass:SetSize(19, 19)
+            compass:SetPoint("LEFT", 10, 0)
+            compass:SetTexture(QM.UI.Icon("folio_guide"))
+            MapCoordFrame.compass = compass
+        end
+        if MapCoordFrame.band then
+            MapCoordFrame.band:SetShown(classic)
+            MapCoordFrame.compass:SetShown(classic)
+        end
+        MapCoordFrame.text:ClearAllPoints()
+        MapCoordFrame.text:SetPoint("CENTER", classic and 10 or 0, 0)
+        MapCoordFrame:SetHeight(classic and 27 or 20)
+        MapCoordFrame.lastText = nil
+    end
 
     local parts = {}
     local px, py = PlayerPosition()
@@ -235,10 +255,20 @@ function QM:UpdateMapCoordinates()
     end
     local cx, cy = CursorPosition()
     if cx then
-        table.insert(parts, "|cFF88CCFF" .. L["COORD_CURSOR"] .. ":|r " .. FormatPair(cx, cy))
+        table.insert(parts, (classic and "|cFFFFDEA0" or "|cFF88CCFF") .. L["COORD_CURSOR"] .. ":|r " .. FormatPair(cx, cy))
     end
 
-    MapCoordFrame.text:SetText(table.concat(parts, "   "))
+    if #parts == 0 then MapCoordFrame:Hide(); return end
+    local text = table.concat(parts, "   ")
+    if text ~= MapCoordFrame.lastText then
+        MapCoordFrame.lastText = text
+        MapCoordFrame.text:SetText(text)
+        MapCoordFrame:SetWidth(classic and math.ceil(MapCoordFrame.text:GetStringWidth()) + 48 or 300)
+    end
+    if not MapCoordFrame:IsShown() then
+        MapCoordFrame:Show()
+        if classic then QM.UI.FadeIn(MapCoordFrame, 0.18, 5) end
+    end
 end
 
 function QM:InitializeMapCoordinates()
@@ -252,6 +282,7 @@ function QM:InitializeMapCoordinates()
     local apart = QM.UseCanvasPins and QM:UseCanvasPins()
     MapCoordFrame = CreateFrame("Frame", "QuestMasterMapCoords", apart and UIParent or WorldMapFrame)
     MapCoordFrame.apartFromMap = apart and true or false
+    MapCoordFrame:EnableMouse(false)
     MapCoordFrame:SetSize(300, 20)
     MapCoordFrame:SetFrameStrata("TOOLTIP")
     MapCoordFrame:SetPoint("BOTTOM", WorldMapFrame, "BOTTOM", 0, 8)

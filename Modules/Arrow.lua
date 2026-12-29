@@ -23,8 +23,7 @@ local ROTATION_SMOOTH = 11    -- higher = snappier rotation, lower = floatier
 local BOB_SPEED = 2.3         -- vertical float speed (idle life)
 local BOB_AMOUNT = 2.5        -- vertical float distance in pixels
 -- Custom QuestMaster artwork (replaces the old Blizzard minimap guide arrow).
--- Two styles: "modern", the flat arrow of the icon set (tinted like every
--- icon), and "classic", the shaded one with its bevel baked in.
+-- "modern" follows the skin, while "classic" selects the original bevelled arrow.
 local ARROW_TEX = "Interface\\AddOns\\QuestMaster\\Media\\arrow"
 local ARROW_MODERN = "Interface\\AddOns\\QuestMaster\\Media\\Icons\\navarrow"
 
@@ -36,7 +35,7 @@ local function ArrowTexture()
         local design = QM.Design and QM.Design.AssetPath and QM.Design:AssetPath("navarrow")
         if design then return design end
     end
-    return ARROW_MODERN
+    return QM.UI.Icon("classic_lance") or QM.UI.Icon("navarrow") or ARROW_MODERN
 end
 QM.ArrowTexture = ArrowTexture
 
@@ -53,11 +52,34 @@ local function ArrowSize()
     return ARROW_SIZE
 end
 
+-- The blade and inset share one pivot. Tint just the stone for alignment.
+local function ApplyArrowArt(f)
+    local astral = QM.UI.IsAstral() and QM.db.profile.arrow.style ~= "classic"
+    f.astral = astral
+    if f.eta then
+        if astral then f.eta:SetTextColor(0.91, 0.79, 0.59)
+        else f.eta:SetTextColor(0.78, 0.80, 0.85) end
+    end
+    if f.objective then
+        if astral then f.objective:SetTextColor(1, 0.92, 0.74)
+        else f.objective:SetTextColor(0.88, 0.88, 0.92) end
+    end
+    if astral then f.arrow:SetVertexColor(1, 1, 1) end
+    f.aligned = false
+    f.crystal:SetTexture(QM.UI.Icon("classic_crystal"))
+    f.crystal:SetRotation(f.displayOrientation or 0)
+    f.crystal:SetShown(astral and f.directionKnown and not f.checkmark:IsShown() or false)
+    f.checkmark:SetTexture(QM.UI.Icon(astral and "arrival" or "done"))
+    if astral then f.checkmark:SetVertexColor(1, 1, 1)
+    else f.checkmark:SetVertexColor(0.35, 0.85, 0.45) end
+end
+
 local function ApplyArrowSize()
     if not ArrowFrame or not ArrowFrame.arrow then return end
     local size = ArrowSize()
     ArrowFrame.arrowContainer:SetSize(size, size)
     ArrowFrame.arrow:SetSize(size, size)
+    ArrowFrame.crystal:SetSize(size, size)
     ArrowFrame.shadow:SetSize(size + 8, size + 8)
     ArrowFrame.checkmark:SetSize(math.min(size, ARROW_SIZE) * 0.7, math.min(size, ARROW_SIZE) * 0.7)
 end
@@ -132,6 +154,7 @@ end
 -- gives one on this continent (looked at again every STEP_AGAIN seconds, not every frame).
 local STEP_AGAIN = 1.5
 function QM:GameStepToward(waypoint, instance)
+    if waypoint and waypoint.source == "journalGiver" then return nil end
     if not (waypoint and waypoint.questId and C_QuestLog and C_QuestLog.GetNextWaypoint and HBD) then return nil end
     local now = GetTime and GetTime() or 0
     local cache = self.gameStep
@@ -245,13 +268,14 @@ function QM:InitializeArrow()
     arrow:SetTexture(ArrowTexture())
     arrow:SetVertexColor(0.2, 0.9, 0.3)  -- Green by default
     ArrowFrame.arrow = arrow
+    ArrowFrame.crystal = arrowContainer:CreateTexture(nil, "OVERLAY", nil, 1)
+    ArrowFrame.crystal:SetPoint("CENTER", arrow, "CENTER")
+    ArrowFrame.crystal:SetSize(ArrowSize(), ArrowSize())
 
     -- Arrived checkmark
     local check = arrowContainer:CreateTexture(nil, "OVERLAY")
     check:SetSize(ARROW_SIZE * 0.7, ARROW_SIZE * 0.7)
     check:SetPoint("CENTER")
-    check:SetTexture(QM.UI and QM.UI.Icon("done"))
-    check:SetVertexColor(0.35, 0.85, 0.45)
     check:Hide()
     ArrowFrame.checkmark = check
 
@@ -286,6 +310,7 @@ function QM:InitializeArrow()
     obj:SetShadowOffset(1, -1)
     obj:SetShadowColor(0, 0, 0, 0.8)
     ArrowFrame.objective = obj
+    ApplyArrowArt(ArrowFrame)
 
     -- Glow layers removed by design - just the arrow + its drop shadow.
     -- Kept as inert hidden textures so other code paths stay safe.
@@ -330,14 +355,14 @@ function QM:InitializeArrow()
     ArrowFrame.targetWY = nil
     ArrowFrame.targetInstance = nil
 
-    -- Main update loop - simple, no fancy effects
+    -- Position sampling is independent of the render frame rate.
     ArrowFrame:SetScript("OnUpdate", function(self, elapsed)
         lastUpdate = lastUpdate + elapsed
         lastAutoUpdate = lastAutoUpdate + elapsed
 
         if lastUpdate >= UPDATE_INTERVAL then
-            QM:DrawArrow(elapsed)
-            lastUpdate = 0
+            QM:DrawArrow(lastUpdate)
+            lastUpdate = lastUpdate % UPDATE_INTERVAL
         end
 
         if lastAutoUpdate >= AUTO_WAYPOINT_INTERVAL then
@@ -394,9 +419,9 @@ function QM:InitializeArrow()
     -- Apply saved settings
     QM:UpdateArrowSettings()
 
-    -- Initial waypoint selection
+    -- Initial selection follows the same preference as a map or zone refresh.
     C_Timer.After(2, function()
-        QM:AutoSelectBestWaypoint(true)
+        QM:UpdateArrowTarget()
     end)
 end
 
@@ -540,33 +565,23 @@ local function ZoneOf(waypoint)
 end
 
 local function DrawObjectiveText(self, waypoint)
-    local zone = QM.db.profile.arrow.showZone and ZoneOf(waypoint) or nil
-    if QM.db.profile.arrow.showObjective == false and zone then
-        -- Only the zone was asked for
-        ArrowFrame.objective:SetText("|cFF9FA3AD" .. zone .. "|r")
-        ArrowFrame.objective:Show()
-        return
-    end
-    if QM.db.profile.arrow.showObjective ~= false then
-        local text = waypoint.description or L["QUEST_OBJECTIVE"]
-
-        -- Fetch live objective text from activeQuests to ensure progress is current
+    local f, settings = ArrowFrame, self.db.profile.arrow
+    local zone = settings.showZone and ZoneOf(waypoint) or nil
+    local text
+    if settings.showObjective ~= false then
         local quest = self.activeQuests and self.activeQuests[waypoint.questId]
-        if quest and quest.objectives and waypoint.objectiveIndex and quest.objectives[waypoint.objectiveIndex] then
-            local obj = quest.objectives[waypoint.objectiveIndex]
-            if obj.text then
-                text = obj.text
-            end
-        end
-
-        text = Shorten(text, 50)
-        if waypoint.inArea then text = L["ARROW_IN_AREA"] .. " · " .. text end
-        if zone then text = text .. "\n|cFF9FA3AD" .. zone .. "|r" end
-        ArrowFrame.objective:SetText(text)
-        ArrowFrame.objective:Show()
-    else
-        ArrowFrame.objective:Hide()
+        local obj = quest and quest.objectives and quest.objectives[waypoint.objectiveIndex]
+        text = obj and obj.text or waypoint.description or L["QUEST_OBJECTIVE"]
     end
+    local prefix = text and waypoint.inArea and L["ARROW_IN_AREA"] or nil
+    if f.objectiveDrawn and f.rawText == text and f.zoneText == zone and f.objectivePrefix == prefix then return end
+    f.rawText, f.zoneText, f.objectivePrefix, f.objectiveDrawn = text, zone, prefix, true
+    if not (text or zone) then f.objective:Hide(); return end
+    local line = text and Shorten(text, 50) or ""
+    if prefix then line = prefix .. " · " .. line end
+    if zone then line = line .. (text and "\n" or "") .. "|cFF9FA3AD" .. zone .. "|r" end
+    f.objective:SetText(line)
+    f.objective:Show()
 end
 
 -- 2.73.0, after Shortest Path Forever's arrival sound (cjber, GPL-3.0): the map's own
@@ -589,17 +604,35 @@ function QM:ArrivalSound(waypoint)
     return true
 end
 
+-- Clear the previous arrival state immediately when the client cannot
+-- resolve the new destination. Never indicate a bearing without a vector.
+local function DirectionUnavailable(f)
+    f.directionKnown, f.hasTarget, f.aligned = false, false, false
+    f.crystal:Hide()
+    f.arrow:Hide()
+    f.shadow:Hide()
+    f.checkmark:Hide()
+    f.checkBg:Hide()
+    f.distance:SetShown(QM.db.profile.arrow.showDistance ~= false)
+end
+
 function QM:DrawArrow(elapsed)
     if not ArrowFrame or not ArrowFrame:IsShown() then return end
 
     local waypoint = self.currentWaypoint
     if not waypoint then
         -- No waypoint - show idle state
+        ArrowFrame.directionKnown, ArrowFrame.aligned = false, false
+        ArrowFrame.crystal:Hide()
+        ArrowFrame.distance:SetShown(QM.db.profile.arrow.showDistance ~= false)
         ArrowFrame.targetOrientation = 0  -- smoothly settle pointing "up"
         ArrowFrame.hasTarget = true
         QM.UI.IconTint(ArrowFrame.arrow, 0.4, 0.4, 0.4)
-        ArrowFrame.distance:SetText("--")
-        ArrowFrame.objective:SetText("|cFF888888" .. L["NO_ACTIVE_OBJECTIVE"] .. "|r")
+        if ArrowFrame.distance:GetText() ~= "--" then ArrowFrame.distance:SetText("--") end
+        ArrowFrame.objectiveDrawn = false
+        local idle = "|cFF888888" .. L["NO_ACTIVE_OBJECTIVE"] .. "|r"
+        if ArrowFrame.objective:GetText() ~= idle then ArrowFrame.objective:SetText(idle) end
+        ArrowFrame.objective:SetShown(QM.db.profile.arrow.showObjective ~= false)
         self:ResetETATracking()
         ArrowFrame.arrow:Show()
         ArrowFrame.shadow:Show()
@@ -611,6 +644,7 @@ function QM:DrawArrow(elapsed)
     -- Get player position in world coordinates (validated)
     local x, y, instance = GetValidPlayerPosition()
     if not x or not y then
+        DirectionUnavailable(ArrowFrame)
         self:ResetETATracking()
         ArrowFrame.distance:SetText("|cFFFF0000?|r")
         return
@@ -640,6 +674,7 @@ function QM:DrawArrow(elapsed)
     local targetInstance = ArrowFrame.targetInstance
 
     if not targetWX or not targetWY then
+        DirectionUnavailable(ArrowFrame)
         self:ResetETATracking()
         ArrowFrame.distance:SetText("|cFFFF0000?|r")
         return
@@ -648,6 +683,7 @@ function QM:DrawArrow(elapsed)
     -- Check if waypoint is reachable from current zone
     if not IsWaypointReachable(targetInstance, instance) then
         if not self._unknownText then self._unknownText = "|cFFFFFF00" .. L["UNKNOWN"] .. "|r" end
+        DirectionUnavailable(ArrowFrame)
         self:ResetETATracking()
         ArrowFrame.distance:SetText(self._unknownText)
         return
@@ -663,8 +699,7 @@ function QM:DrawArrow(elapsed)
         if sx then
             targetWX, targetWY = sx, sy
         else
-            ArrowFrame.targetOrientation = 0
-            ArrowFrame.hasTarget = true
+            DirectionUnavailable(ArrowFrame)
             ArrowFrame.distance:SetText("|cFFFFFF00" .. self:OtherContinentText(waypoint) .. "|r")
             self:ResetETATracking()
             return
@@ -676,6 +711,7 @@ function QM:DrawArrow(elapsed)
     local facing = GetPlayerFacing()
 
     if not (angle and dist and facing) then
+        DirectionUnavailable(ArrowFrame)
         self:ResetETATracking()
         ArrowFrame.distance:SetText("|cFFFF0000?|r")
         return
@@ -697,7 +733,14 @@ function QM:DrawArrow(elapsed)
         DrawObjectiveText(self, waypoint)
         ArrowFrame.arrow:Hide()
         ArrowFrame.shadow:Hide()
+        local justArrived = not ArrowFrame.checkmark:IsShown()
+        ArrowFrame.directionKnown, ArrowFrame.aligned = false, false
+        ArrowFrame.crystal:Hide()
         ArrowFrame.checkmark:Show()
+        if justArrived and ArrowFrame.astral then
+            QM.UI.Pop(ArrowFrame.checkmark, 1.2)
+            QM.UI.AstralFlare(ArrowFrame.arrowContainer, ArrowFrame.checkmark)
+        end
         ArrowFrame.checkBg:Show()
         if QM.db.profile.arrow.showDistance ~= false then
             if not self._arrivedText then self._arrivedText = "|cFF00FF00" .. L["ARRIVED"] .. "|r" end
@@ -717,6 +760,11 @@ function QM:DrawArrow(elapsed)
     if dist > arrivalDist + 15 then self:ArmArrivalSound(waypoint) end
 
     -- Show arrow elements
+    if ArrowFrame.astral and not ArrowFrame.directionKnown then
+        QM.UI.FadeIn(ArrowFrame.crystal, 0.18)
+    end
+    ArrowFrame.directionKnown = true
+    ArrowFrame.crystal:SetShown(ArrowFrame.astral)
     ArrowFrame.arrow:Show()
     ArrowFrame.shadow:Show()
     ArrowFrame.checkmark:Hide()
@@ -745,40 +793,18 @@ function QM:DrawArrow(elapsed)
         ArrowFrame.distance:Hide()
     end
 
-    -- Color based on alignment (smooth HD gradient)
-    local absAngle = math.abs(orientation)
-    while absAngle > math.pi do absAngle = absAngle - 2 * math.pi end
-    absAngle = math.abs(absAngle)
-
-    local r, g, b
-    local glowIntensity
-    if absAngle < 0.15 then
-        -- Perfect alignment - bright green
-        r, g, b = 0, 1, 0.4
-        glowIntensity = 0.6
-    elseif absAngle < 0.4 then
-        -- Good - green-yellow
-        r, g, b = 0.3, 1, 0.2
-        glowIntensity = 0.5
-    elseif absAngle < 0.8 then
-        -- OK - yellow
-        r, g, b = 1, 0.95, 0
-        glowIntensity = 0.4
-    elseif absAngle < 1.3 then
-        -- Off course - orange
-        r, g, b = 1, 0.6, 0
-        glowIntensity = 0.3
-    elseif absAngle < 2.0 then
-        -- Wrong way - red-orange
-        r, g, b = 1, 0.3, 0
-        glowIntensity = 0.25
+    local r, g, b = self:ArrowAlignmentColor(orientation)
+    if ArrowFrame.astral then
+        ArrowFrame.arrow:SetVertexColor(1, 1, 1)
+        ArrowFrame.crystal:SetVertexColor(0.16 + 0.84*r, 0.12 + 0.88*g, 0.08 + 0.92*b)
+        if r == 0 and not ArrowFrame.aligned then
+            QM.UI.Pop(ArrowFrame.crystal, 1.12)
+            QM.UI.GuildFlash(ArrowFrame.arrowContainer, ArrowFrame.arrow)
+        end
+        ArrowFrame.aligned = r == 0
     else
-        -- Backwards - red
-        r, g, b = 1, 0.1, 0
-        glowIntensity = 0.2
+        QM.UI.IconTint(ArrowFrame.arrow, r, g, b)
     end
-
-    QM.UI.IconTint(ArrowFrame.arrow, r, g, b)
     ArrowFrame.shadow:SetVertexColor(0, 0, 0, 0.45)
 
     DrawObjectiveText(self, waypoint)
@@ -836,33 +862,26 @@ function QM:AnimateArrow(elapsed)
     if not af or not af:IsShown() then return end
     if not af.hasTarget or not af.arrow:IsShown() then return end
 
-    if not QM.UI.AnimationsOn() then
-        local angle = af.targetOrientation or 0
-        if af.animTime ~= nil or af.displayOrientation ~= angle then
-            af.animTime, af.displayOrientation = nil, angle
-            af.arrow:SetRotation(angle)
-            af.shadow:SetRotation(angle)
-            af.arrow:SetPoint("CENTER", 0, 0)
-            af.shadow:SetPoint("CENTER", 2.5, -3)
-        end
-        return
+    local cur = QM.UI.BearingStep(af.displayOrientation, af.targetOrientation or 0, elapsed, ROTATION_SMOOTH)
+    if cur ~= af.displayOrientation then
+        af.displayOrientation = cur
+        af.arrow:SetRotation(cur)
+        if af.astral then af.crystal:SetRotation(cur) end
+        af.shadow:SetRotation(cur)
     end
-    af.animTime = (af.animTime or 0) + elapsed
 
-    -- Frame-rate independent exponential smoothing toward the target angle,
-    -- always taking the shortest path around the circle (no -pi/pi snap).
-    local cur = af.displayOrientation or af.targetOrientation or 0
-    local target = af.targetOrientation or 0
-    local delta = target - cur
-    delta = (delta + math.pi) % (2 * math.pi) - math.pi
-    cur = cur + delta * (1 - math.exp(-elapsed * ROTATION_SMOOTH))
-    af.displayOrientation = cur
-
-    af.arrow:SetRotation(cur)
-    af.shadow:SetRotation(cur)
-
-    -- Gentle vertical float; the shadow lags (parallax) to sell the depth.
-    local bob = math.sin(af.animTime * BOB_SPEED) * BOB_AMOUNT
+    -- Keep the float independent of rotation. The crystal follows the blade
+    -- through its existing anchor. No anchor work at rest or in reduced motion.
+    local bob = 0
+    if af.directionKnown and QM.UI.AnimationsOn() then
+        af.animTime = ((af.animTime or 0) + elapsed) % (2 * math.pi / BOB_SPEED)
+        bob = math.sin(af.animTime * BOB_SPEED) * BOB_AMOUNT
+        if af.lastBob and math.abs(bob - af.lastBob) < 0.12 then return end
+    else
+        af.animTime = nil
+        if not af.lastBob or af.lastBob == 0 then return end
+    end
+    af.lastBob = bob
     af.arrow:SetPoint("CENTER", 0, bob)
     af.shadow:SetPoint("CENTER", 2.5, -3 + bob * 0.45)
 end
@@ -897,7 +916,7 @@ function QM:UpdateETA(x, y, dist, elapsed)
     -- Only update speed calculation every 0.5 seconds for accuracy
     if timeDelta < ETA_UPDATE_INTERVAL then
         -- Show cached ETA if available
-        if data.lastETA then
+        if data.lastETA and ArrowFrame.eta:GetText() ~= data.lastETA then
             ArrowFrame.eta:SetText(data.lastETA)
         end
         return
@@ -980,14 +999,14 @@ function QM:UpdateETA(x, y, dist, elapsed)
     end
 
     data.lastETA = etaText
-    ArrowFrame.eta:SetText(etaText)
+    if ArrowFrame.eta:GetText() ~= etaText then ArrowFrame.eta:SetText(etaText) end
 end
 
 -- Reset ETA tracking when waypoint changes
 function QM:ResetETATracking()
     if ArrowFrame then
         ArrowFrame.etaData = nil
-        if ArrowFrame.eta then ArrowFrame.eta:SetText("") end
+        if ArrowFrame.eta and (ArrowFrame.eta:GetText() or "") ~= "" then ArrowFrame.eta:SetText("") end
     end
 end
 
@@ -1026,6 +1045,7 @@ function QM:ShowArrowContextMenu()
     if not ArrowFrame.contextMenu then
         local menu = CreateFrame("Frame", "QuestMasterArrowContextMenu", ArrowFrame, "BackdropTemplate")
         menu:SetSize(160, 189)
+        QM.UI.WindowTrim(menu, 10)
         menu:SetBackdrop({
             bgFile = "Interface\\Buttons\\WHITE8x8",
             edgeFile = "Interface\\Buttons\\WHITE8x8",
@@ -1164,6 +1184,8 @@ end
 function QM:ManualWaypointHolds()
     local wp = self.currentWaypoint
     if not (self.manualWaypoint and wp) then return false end
+    -- A giver is a place, even for an abandoned quest or one already handed in.
+    if wp.source == "journalGiver" then return true end
     local questId = wp.questId
     if not questId or questId == 0 or wp.isManual then return true end
     -- The step of a route being played: its accept step has a quest that is
@@ -1212,7 +1234,7 @@ function QM:AutoSelectBestWaypoint(force)
     if self.waypointCleared then return end
 
     -- IMPORTANT: If auto-waypoint is disabled in settings and not forced, do nothing
-    if not QM.db.profile.auto.waypoint and not force then return end
+    if QM.db.profile.auto.waypoint == false and not force then return end
 
     -- CRITICAL: ALWAYS respect manually set waypoints
     -- Only clear manual waypoint if the quest no longer exists (abandoned/completed)
@@ -1534,6 +1556,7 @@ function QM:UpdateArrowSettings()
     if not ArrowFrame then return end
 
     -- The style the player picked (Arrow tab)
+    ApplyArrowArt(ArrowFrame)
     ArrowFrame.arrow:SetTexture(ArrowTexture())
     ArrowFrame.shadow:SetTexture(ArrowTexture())
     ApplyArrowSize()
@@ -1603,7 +1626,7 @@ function QM:SetArrowColor(colorName)
     local color = ArrowColorOf(colorName)
 
     -- Apply to arrow textures
-    QM.UI.IconTint(ArrowFrame.arrow, color[1], color[2], color[3])
+    if not ArrowFrame.astral then QM.UI.IconTint(ArrowFrame.arrow, color[1], color[2], color[3]) end
 
     -- Apply to glows with reduced intensity
     if ArrowFrame.outerGlow then
@@ -1638,7 +1661,7 @@ function QM:UpdateArrow()
 end
 
 function QM:UpdateArrowTarget()
-    self:AutoSelectBestWaypoint(true)
+    self:AutoSelectBestWaypoint()
 end
 
 function QM:SelectBestWaypoint()

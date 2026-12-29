@@ -1399,6 +1399,7 @@ local function BuildBar()
 
     -- the head: who speaks, which quest, the buttons - where they always were;
     -- the text to read along goes under it (2.77.0)
+    UI.GuildCase(bar, 10)
     bar.head = CreateFrame("Frame", nil, bar)
     bar.head:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
     bar.head:SetPoint("TOPRIGHT", bar, "TOPRIGHT", 0, 0)
@@ -1437,6 +1438,10 @@ local function BuildBar()
     for _, t in ipairs({portrait.ring, portrait.bg, portrait.flat}) do
         if t.SetMask then pcall(t.SetMask, t, Voice.ROUND_MASK) end
     end
+    portrait.mount = portrait:CreateTexture(nil, "OVERLAY")
+    portrait.mount:SetPoint("TOPLEFT", -5, 5)
+    portrait.mount:SetPoint("BOTTOMRIGHT", 5, -5)
+    UI.SetArt(portrait.mount, "guild_portrait")
     portrait:Hide()
     bar.portrait = portrait
 
@@ -1525,8 +1530,12 @@ function Voice:PaintProgress()
     local width = (bar.track.GetWidth and bar.track:GetWidth()) or (BAR_W - 20)
     if not width or width <= 0 then width = BAR_W - 20 end
     local share = self:Progress()
-    bar.fill:SetWidth(math.max(1, width * share))
-    if share > 0 then bar.fill:Show() else bar.fill:Hide() end
+    local pixels = math.max(1, math.floor(width * share + 0.5))
+    if pixels ~= bar.fillPixels then
+        bar.fillPixels = pixels
+        bar.fill:SetWidth(pixels)
+    end
+    if (share > 0) ~= bar.fill:IsShown() then bar.fill:SetShown(share > 0) end
 end
 
 -- The line the bar is about: the one speaking, else the open window's
@@ -1627,7 +1636,9 @@ end
 function Voice:StyleBar()
     if not bar then return false end
     local scroll = Scroll()
-    if bar.styledScroll == scroll then return false end
+    local classic = QM.UI.IsAstral()
+    if bar.styledScroll == scroll and bar.styledClassic == classic then return false end
+    bar.styledClassic = classic
     bar.styledScroll = scroll
     local ART = QM.Dialogue and QM.Dialogue.ART
     if scroll and ART and not rawget(bar, "parchment") then
@@ -1638,6 +1649,7 @@ function Voice:StyleBar()
     end
     local function Shown(part, on) if part then if on then part:Show() else part:Hide() end end end
     Shown(rawget(bar, "parchment"), scroll)
+    Shown(bar.qmCase, not scroll)
     Shown(rawget(bar, "surface"), not scroll)
     Shown(rawget(bar, "outline"), not scroll)
     local ink = self.INK.scroll
@@ -1655,6 +1667,15 @@ function Voice:StyleBar()
         bar.track:SetColorTexture(1, 1, 1, 0.1)
         bar.fill:SetColorTexture(Themed(0.95, 0.78, 0.25, 0.85))
         if Icon("type_talk") then bar.icon:SetVertexColor(Themed(0.95, 0.78, 0.25)) end
+    end
+    bar.icon:SetTexture(Icon("guild_voice") or Icon("type_talk"))
+    if classic then
+        bar.icon:SetVertexColor(1, 1, 1)
+        bar.fill:SetTexture(Icon("xp_fill"))
+        if scroll then bar.fill:SetVertexColor(0.65, 0.25, 0.10)
+        else bar.fill:SetVertexColor(1, 0.77, 0.32) end
+    else
+        bar.fill:SetVertexColor(1, 1, 1)
     end
     bar.shownText = nil   -- the words again in the look's ink
     return true
@@ -1786,7 +1807,10 @@ function Voice:RefreshBar()
     if bar.main.tex then bar.main.tex:SetTexture(self.current and STOP_ART or PLAY_ART) end
     if #self.queue > 0 then bar.skip:Show() else bar.skip:Hide() end
     if self.last then bar.again:Show() else bar.again:Hide() end
+    local changed = not bar:IsShown() or bar.shownEntry ~= entry
+    bar.shownEntry = entry
     bar:Show()
+    if changed then QM.UI.GuildFlash(bar, bar.icon) end
     self:PaintProgress()
     self:PaintText()
 end

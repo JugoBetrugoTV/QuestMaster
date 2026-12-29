@@ -153,6 +153,13 @@ function WM:SuperTrackQuest(questId)
     return true
 end
 
+-- Map refreshes can also announce a tracked quest. With auto-selection off,
+-- keep the Journal choice until the player replaces or clears it in QuestMaster.
+local function KeepJournalGiver(wp)
+    local auto = QM.db and QM.db.profile and QM.db.profile.auto
+    return wp and wp.source == "journalGiver" and QM.manualWaypoint and auto and auto.waypoint == false
+end
+
 -- The game's super-tracked quest changed. When the player did that (in the
 -- Blizzard tracker or on the map), QuestMaster follows.
 function WM:OnSuperTrackingChanged()
@@ -175,7 +182,7 @@ function WM:OnSuperTrackingChanged()
     local questId = SuperTrackedQuest()
     if not questId or not (QM.activeQuests and QM.activeQuests[questId]) then return end
     local wp = QM.currentWaypoint
-    if wp and wp.questId == questId then return end
+    if wp and (wp.questId == questId or KeepJournalGiver(wp)) then return end
     self.following = true
     if QM.SetWaypointForQuest then QM:SetWaypointForQuest(questId) end
     self.following = false
@@ -420,7 +427,7 @@ function WM:OnWaypointSet()
     end
     -- This map takes no waypoint of ours (an instance, say): the game's
     -- navigation for the quest is better than nothing
-    if inLog then self:SuperTrackQuest(questId) end
+    if inLog and wp.source ~= "journalGiver" then self:SuperTrackQuest(questId) end
 end
 
 -- Is the game navigating to the point QuestMaster put down? true / false,
@@ -461,7 +468,7 @@ local KEEP_INTERVAL = 0.5
 -- quest is not in the log yet: the game has no navigation for that.
 function WM:WantsGameNavigation(wp)
     wp = wp or QM.currentWaypoint
-    if not wp or wp.inArea then return false end
+    if not wp or wp.inArea or wp.source == "journalGiver" then return false end
     local questId = wp.questId
     if not (questId and questId > 0 and QM.activeQuests and QM.activeQuests[questId]) then return false end
     -- the game showed no navigation for this quest (CheckNavigation)
@@ -550,7 +557,7 @@ function WM:KeepOwnTarget()
     if self:NavigatesToOurPoint() ~= false then return false end
 
     local tracked = SuperTrackedQuest()
-    if tracked and tracked ~= wp.questId then return false end
+    if tracked and tracked ~= wp.questId and not KeepJournalGiver(wp) then return false end
     if not tracked and C_SuperTrack and C_SuperTrack.IsSuperTrackingAnything
         and Try(C_SuperTrack.IsSuperTrackingAnything)
         and not Try(C_SuperTrack.IsSuperTrackingUserWaypoint) then
@@ -662,7 +669,7 @@ end
 function WM:CheckFrozen(nav)
     if not (nav and nav.GetCenter and GetPlayerFacing) then return false end
     local facing = Try(GetPlayerFacing)
-    local x, y = nav:GetCenter()
+    local x, y = Try(nav.GetCenter, nav)
     if type(facing) ~= "number" or type(x) ~= "number" or type(y) ~= "number" then
         self.freeze = nil
         return false
@@ -780,6 +787,9 @@ local function Content()
     local quest = questId and QM.activeQuests and QM.activeQuests[questId]
 
     local title, detail, icon
+    if wp and wp.source == "journalGiver" then
+        return wp.description, nil, Icon("atlas_bang") or Icon("accept") or TEX_AVAILABLE
+    end
     if quest then
         title = quest.title
         if quest.isComplete then
@@ -788,7 +798,7 @@ local function Content()
                 local who = QM:GetTurnInText(questId)
                 if who then detail = L["TURN_IN_TO"] .. " " .. who end
             end
-            icon = Icon("turnin") or TEX_TURNIN
+            icon = Icon("atlas_ask") or Icon("turnin") or TEX_TURNIN
         else
             local index = wp and wp.questId == questId and wp.objectiveIndex or nil
             local obj = index and index > 0 and quest.objectives and quest.objectives[index]
@@ -803,13 +813,15 @@ local function Content()
                     detail = string.format("%s  %d/%d", detail or "", obj.current, obj.required)
                 end
             end
-            icon = Icon("objective")
+            local kind = obj and QM.OBJECTIVE_KINDS and QM.OBJECTIVE_KINDS[obj.type]
+            icon = Icon("atlas_" .. (kind or "explore")) or Icon("objective")
             -- Round the objective's area: the next place of it
             if wp and wp.inArea and detail then detail = L["ARROW_IN_AREA"] .. " · " .. detail end
         end
     elseif wp then
         title = wp.description
-        icon = wp.fromGuide and (Icon("accept") or TEX_AVAILABLE) or Icon("go")
+        icon = wp.fromGuide and (Icon("atlas_bang") or Icon("accept") or TEX_AVAILABLE)
+            or Icon("atlas_explore") or Icon("go")
     elseif questId and C_QuestLog and C_QuestLog.GetTitleForQuestID then
         title = Try(C_QuestLog.GetTitleForQuestID, questId)
     end
@@ -1040,7 +1052,6 @@ function WM:CreateMarker()
 
     -- Off screen: an arrow at the edge of the screen, pointing the way
     f.edge = Art(f, "OVERLAY", 0, "navarrow", 26, 26)
-    Follow(f.edge, "navarrow")
     f.edge:SetPoint("CENTER", f, "CENTER", 0, 0)
     f.edge:Hide()
 
@@ -1068,33 +1079,71 @@ function WM:Paint(complete)
     f.glow:SetVertexColor(c[1], c[2], c[3], 0.45)
     -- No dark disc where the pin holds no symbol (a skull)
     local noIcon = QM.UI and QM.UI.Look and QM.UI.Look("markerNoIcon", false)
+    f.icon:SetShown(not noIcon)
     f.core:SetVertexColor(0.02, 0.025, 0.035, noIcon and 0 or 0.85)
     f.ring:SetVertexColor(c[1], c[2], c[3], 1)
     f.ripple:SetVertexColor(c[1], c[2], c[3], 1)
     f.icon:SetVertexColor(c[1], c[2], c[3])
     f.spark:SetVertexColor(1, 0.94, 0.6)
-    f.edge:SetVertexColor(c[1], c[2], c[3])
+    local lance = Icon("classic_lance")
+    if lance then
+        f.icon:SetVertexColor(1, 1, 1)
+        f.icon:SetSize(26, 26)
+        f.beamLight:SetTexture(Icon("star"))
+        f.beamLight:SetSize(15, 23)
+    else
+        f.icon:SetSize(14, 14)
+        f.beamLight:SetTexture(Icon("glow") or WHITE)
+        f.beamLight:SetSize(22, 34)
+    end
+    f.edge:SetTexture(lance or Icon("navarrow"))
+    if lance then
+        f.edge:SetSize(32, 32)
+        f.edge:SetVertexColor(1, 1, 1)
+    else
+        f.edge:SetSize(26, 26)
+        f.edge:SetVertexColor(c[1], c[2], c[3])
+    end
     -- A design that painted the marker in its own colour keeps it (the state
     -- of the quest is in the words and the distance)
     local keep = QM.UI and QM.UI.Look and QM.UI.Look("markerKeepColor", false)
     local mr, mg, mb = c[1], c[2], c[3]
     if keep then mr, mg, mb = 1, 1, 1 end
     if f.beamArt then f.beamArt:SetVertexColor(mr, mg, mb, 1) end
+    if f.beamLight then f.beamLight:SetVertexColor(mr, mg, mb, 1) end
     if f.groundArt then f.groundArt:SetVertexColor(mr, mg, mb, 0.9) end
-    if f.pinArt then f.pinArt:SetVertexColor(mr, mg, mb, 1) end
+    if f.pinArt then
+        if lance then f.pinArt:SetVertexColor(1, 1, 1, 1)
+        else f.pinArt:SetVertexColor(mr, mg, mb, 1) end
+    end
     if f.flareArt then f.flareArt:SetVertexColor(mr, mg, mb, 0.55) end
     f.distance:SetTextColor(c[1], c[2], c[3])
     if f.eta then f.eta:SetTextColor(c[1] * 0.85 + 0.12, c[2] * 0.85 + 0.12, c[3] * 0.85 + 0.12) end
     if f.labelBg then
         local tag = QM.UI and QM.UI.Look and QM.UI.Look("markerLabel", nil)
-        if tag then f.labelBg:SetColor(tag[1], tag[2], tag[3], tag[4]) else f.labelBg:SetColor(0, 0, 0, 0.55) end
+        local panel = QM.UI.IsAstral() and Icon("classic_panel")
+        f.labelBg:SetCorner(panel and 9 or 6)
+        if QM.GetFont then
+            local font = panel and QM.GetHeaderFont and QM:GetHeaderFont() or QM:GetFont()
+            f.title:SetFont(font, 13, panel and "" or "OUTLINE")
+        end
+        f.labelBg:SetTexture(panel or Icon("card"))
+        if panel then f.labelBg:SetColor(1, 1, 1, 0.96)
+        elseif tag then f.labelBg:SetColor(tag[1], tag[2], tag[3], tag[4])
+        else f.labelBg:SetColor(0, 0, 0, 0.55) end
     end
     do
         -- The words on the tag: the design's ink, else as before
         local ink = QM.UI and QM.UI.Look and QM.UI.Look("markerLabelText", nil)
-        if ink and f.title then
+        if lance then
+            f.title:SetTextColor(1, 0.84, 0.40)
+            f.detail:SetTextColor(1, 0.92, 0.76)
+        elseif ink and f.title then
             f.title:SetTextColor(ink[1], ink[2], ink[3])
             if f.detail then f.detail:SetTextColor(ink[1] * 0.85, ink[2] * 0.85, ink[3] * 0.85) end
+        else
+            f.title:SetTextColor(1, 1, 1)
+            f.detail:SetTextColor(0.82, 0.82, 0.85)
         end
     end
     -- The distance's plate: the design's own where it has one (a light
@@ -1104,7 +1153,9 @@ function WM:Paint(complete)
     local def = QM.Design and QM.Design.Def and QM.Design:Def()
     local lightDesign = def and def.light and true or false
     if f.distanceBg then
-        if lightDesign and plate then f.distanceBg:SetColor(plate[1], plate[2], plate[3], plate[4])
+        f.distanceBg:SetTexture(Icon(lance and "classic_zone" or "pill"))
+        if lance then f.distanceBg:SetColor(1, 1, 1, 0.96)
+        elseif lightDesign and plate then f.distanceBg:SetColor(plate[1], plate[2], plate[3], plate[4])
         else f.distanceBg:SetColor(0, 0, 0, 0.6) end
     end
     if lightDesign then
@@ -1119,6 +1170,51 @@ local GROUND = 120  -- yards: closer than this the target's height is right - a 
 -- WoW's Lua has math.atan2; a newer Lua (the test tools) has atan(y, x)
 local Atan2 = math.atan2 or function(y, x) return math.atan(y, x) end
 
+-- Some Classic clients leave the navigation frame just inside the viewport
+-- without reporting a clamp. A beam there appears to land on the action bars.
+-- Work in UIParent units, including when the game scales the navigation frame.
+-- Only the edge indicator can move away from the original world projection.
+local function PlaceMarker(f, nav, clamped)
+    local x, y = Try(nav.GetCenter, nav)
+    local w, h = UIParent:GetWidth(), UIParent:GetHeight()
+    if not (x and y and w and h and w > 0 and h > 0) then return nil end
+    local ns = Try(nav.GetEffectiveScale, nav) or 1
+    local us = UIParent:GetEffectiveScale() or 1
+    x, y = x * ns / us, y * ns / us
+
+    -- Leave space for several rows of action buttons plus distance and ETA.
+    -- Hysteresis keeps a bobbing camera from flickering between the two modes.
+    local bottom = math.min(h * 0.26, math.max(90, h * 0.14) + 52)
+    local side = math.min(w * 0.20, math.max(56, GROUND_W * 0.6))
+    local top = math.min(h * 0.33, (PIN + 78) * 1.15)
+    local margin = f.atEdge and 8 or 0
+    local edge = clamped or y < bottom + margin or y > h - top - margin
+        or x < side + margin or x > w - side - margin
+    if edge then
+        local dx, dy = x - w / 2, y - h / 2
+        -- Intersect the direction ray with the inset viewport. Independent
+        -- x/y clamping would give a misleading bearing near the corners.
+        local t = 1
+        if dx ~= 0 then t = math.min(t, (w / 2 - side) / math.abs(dx)) end
+        if dy < 0 then t = math.min(t, (h / 2 - bottom) / -dy)
+        elseif dy > 0 then t = math.min(t, (h / 2 - top) / dy) end
+        local ex, ey = dx * t, dy * t
+        if not f.atEdge or math.abs(ex - f.edgeX) > 0.5 or math.abs(ey - f.edgeY) > 0.5 then
+            f:ClearAllPoints()
+            f:SetPoint("CENTER", UIParent, "CENTER", ex, ey)
+            f.edgeX, f.edgeY = ex, ey
+        end
+        f.edge:SetRotation(Atan2(dy, dx) - math.pi / 2)
+        f.anchoredTo = nil
+    elseif f.anchoredTo ~= nav or f.atEdge then
+        f:ClearAllPoints()
+        f:SetPoint("CENTER", nav, "CENTER", 0, 0)
+        f.anchoredTo = nav
+    end
+    f.atEdge = edge
+    return edge, x, w, h - y
+end
+
 -- Every frame (throttled): follow the navigation frame, update the words
 -- The marker is looked at twenty times a second. Setting a text, a texture
 -- or an anchor makes the game lay the frame out again even when nothing
@@ -1131,6 +1227,16 @@ local function SetTextIfChanged(fontString, text)
         return true
     end
     return false
+end
+
+local function Opacity(value, default)
+    value = tonumber(value)
+    if not value then return default end
+    return math.max(0, math.min(1, value))
+end
+
+local function ShowIfChanged(region, visible)
+    if region:IsShown() ~= visible then region:SetShown(visible) end
 end
 
 function WM:UpdateMarker(dt)
@@ -1203,15 +1309,15 @@ function WM:UpdateMarker(dt)
         return
     end
 
-    if f.anchoredTo ~= nav then
-        f:ClearAllPoints()
-        f:SetPoint("CENTER", nav, "CENTER", 0, 0)
-        f.anchoredTo = nav
+    local clamped, screenX, screenWidth, above = PlaceMarker(f, nav, Try(C_Navigation.WasClampedToScreen) or false)
+    if clamped == nil then
+        f:Hide()
+        return
     end
 
     local title, detail, icon = Content()
     local wp = MarkerWaypoint()
-    local quest = wp and wp.questId and QM.activeQuests and QM.activeQuests[wp.questId]
+    local quest = wp and wp.source ~= "journalGiver" and wp.questId and QM.activeQuests and QM.activeQuests[wp.questId]
     local complete = quest and quest.isComplete or false
     if complete ~= f.complete then
         f.complete = complete
@@ -1224,10 +1330,12 @@ function WM:UpdateMarker(dt)
         f.targetKey, f.arrivedFor = key, nil
         f.targetX, f.targetY = wp and wp.x, wp and wp.y
         if QM.UI and QM.UI.FadeIn then QM.UI.FadeIn(f.body, 0.25) end
+        if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() and f.pinArt then
+            QM.UI.Pop(f.pinArt, 1.16)
+        end
     end
 
     local yards = Distance()
-    local clamped = C_Navigation.WasClampedToScreen and Try(C_Navigation.WasClampedToScreen) or false
     local near = not clamped and yards ~= nil and yards < NEAR
 
     -- Size by distance, eased so it never jumps
@@ -1236,7 +1344,13 @@ function WM:UpdateMarker(dt)
     local want = 1
     if yards then want = math.max(0.95, math.min(1.15, 1.15 - (yards / 500) * 0.2)) end
     if clamped then want = 0.95 end
-    f.scaleNow = f.scaleNow and (f.scaleNow + (want - f.scaleNow) * 0.2) or want
+    local animate = QM.UI and QM.UI.AnimationsOn and QM.UI.AnimationsOn()
+    if animate and f.scaleNow and math.abs(want - f.scaleNow) > 0.001 then
+        local blend = 1 - math.exp(-4.46 * (dt or 0.05))
+        f.scaleNow = f.scaleNow + (want - f.scaleNow) * blend
+    else
+        f.scaleNow = want
+    end
     if not f.lastScale or math.abs(f.lastScale - f.scaleNow) > 0.003 then
         f.body:SetScale(f.scaleNow)
         f.lastScale = f.scaleNow
@@ -1278,6 +1392,7 @@ function WM:UpdateMarker(dt)
             f.groundArt:SetAlpha(grounded and 1 or 0.45)
         end
         f.head:SetShown(not clamped)
+        if f.sparkFrame then f.sparkFrame:SetShown(not clamped) end
         f.head:ClearAllPoints()
         if f.pinArt then
             -- the pin's tip stands on the shaft
@@ -1297,40 +1412,47 @@ function WM:UpdateMarker(dt)
         end
         f.edge:SetShown(clamped)
     end
-    if clamped and nav.GetCenter and UIParent.GetCenter then
-        local nx, ny = nav:GetCenter()
-        local cx, cy = UIParent:GetCenter()
-        if nx and cx then
-            local ns = nav.GetEffectiveScale and nav:GetEffectiveScale() or 1
-            local us = UIParent.GetEffectiveScale and UIParent:GetEffectiveScale() or 1
-            local angle = Atan2(ny * ns - cy * us, nx * ns - cx * us)
-            f.edge:SetRotation(angle - math.pi / 2)   -- the arrow art points up
-        end
-    end
-
     -- Words
     local hasDetail = not clamped and detail ~= nil and detail ~= ""
     local wordsChanged = SetTextIfChanged(f.title, title)
     wordsChanged = SetTextIfChanged(f.detail, detail) or wordsChanged
-    f.title:SetShown(not clamped)
-    f.detail:SetShown(hasDetail)
+    ShowIfChanged(f.title, not clamped)
+    ShowIfChanged(f.detail, hasDetail)
     local showLabel = not clamped and (title or "") ~= ""
-    f.label:SetShown(showLabel)
-    if showLabel and (wordsChanged or reshaped) then
-        local w = math.max(f.title:GetStringWidth() or 60, hasDetail and (f.detail:GetStringWidth() or 0) or 0)
-        f.label:SetSize(math.ceil(w) + 20, hasDetail and 36 or 24)
-        f.label:ClearAllPoints()
-        f.label:SetPoint("BOTTOM", f.head, "TOP", 0, 4)
+    ShowIfChanged(f.label, showLabel)
+    if showLabel then
+        local scale = f.lastScale or 1
+        local limit = math.floor(math.min(330, (screenWidth - 40) / scale))
+        if wordsChanged or reshaped or limit ~= f.labelLimit then
+            f.labelLimit = limit
+            f.title:SetWordWrap(false)
+            f.detail:SetWordWrap(false)
+            f.title:SetWidth(0)
+            f.detail:SetWidth(0)
+            local w = math.max(f.title:GetStringWidth() or 60, hasDetail and (f.detail:GetStringWidth() or 0) or 0)
+            f.labelWidth = math.min(math.ceil(w), limit) + 20
+            if w > limit then f.title:SetWidth(limit); f.detail:SetWidth(limit) end
+            f.label:SetSize(f.labelWidth, hasDetail and 36 or 24)
+        end
+        local half = f.labelWidth * scale / 2 + 6
+        local offset = (math.max(half, math.min(screenWidth - half, screenX)) - screenX) / scale
+        if f.labelOffset ~= offset then
+            f.labelOffset = offset
+            f.label:ClearAllPoints()
+            f.label:SetPoint("BOTTOM", f.head, "TOP", offset, 4)
+        end
     end
-    local texture = icon or Icon("go")
+    local texture = icon or Icon("atlas_explore") or Icon("go")
     if f.iconTexture ~= texture then
         f.iconTexture = texture
         f.icon:SetTexture(texture)
     end
-    f.icon:SetShown(not (QM.UI and QM.UI.Look and QM.UI.Look("markerNoIcon", false)))
 
     -- Distance: under the ground mark, or under the edge arrow
-    SetTextIfChanged(f.distance, FormatDistance(yards))
+    local distanceText = FormatDistance(yards)
+    if SetTextIfChanged(f.distance, distanceText) and f.distanceBg then
+        f.distanceBg:SetShown((distanceText or "") ~= "")
+    end
     if reshaped then
         f.distance:ClearAllPoints()
         if clamped then
@@ -1346,32 +1468,37 @@ function WM:UpdateMarker(dt)
     local etaText = ""
     if settings.markerEta and yards and yards > 0 then etaText = FormatEta(yards / Speed(f)) end
     SetTextIfChanged(f.eta, etaText)
-    f.eta:SetShown(etaText ~= "")
+    ShowIfChanged(f.eta, etaText ~= "")
 
     -- The shaft is as tall as the screen above the target allows (it would
     -- take the head off the top), and breathes a little
     if f.beamArt then
         local room = BEAM_H
-        if not clamped and f.GetCenter and UIParent.GetTop then
-            local _, cy = f:GetCenter()
-            if cy then
-                local es = f.GetEffectiveScale and f:GetEffectiveScale() or 1
-                local us = UIParent.GetEffectiveScale and UIParent:GetEffectiveScale() or 1
-                local top = (UIParent:GetTop() or 0) * us
-                room = ((top - cy * es) / es) / (f.scaleNow or 1) - 76
-            end
+        if beamUp then
+            local labelHeight = showLabel and (hasDetail and 36 or 24) or 0
+            room = above / (f.lastScale or 1) - PIN - labelHeight - (grounded and 2 or 22) - 8
         end
-        local h = math.max(80, math.min(BEAM_H, room))
+        local h = math.max(12, math.min(BEAM_H, room))
         if not f.beamH or math.abs(h - f.beamH) > 3 then
             f.beamH = h
             f.beamArt:SetHeight(h)
         end
         f.pulse = (f.pulse or 0) + (dt or 0)
         local breathe = 1
-        if QM.UI and QM.UI.AnimationsOn and QM.UI.AnimationsOn() then
+        if beamUp and animate then
             breathe = 0.84 + 0.16 * math.sin(f.pulse * 1.7)
         end
-        f.beamArt:SetAlpha(breathe)
+        if f.breathe ~= breathe then
+            f.breathe = breathe
+            f.beamArt:SetAlpha(breathe)
+        end
+        -- One slow sweep around the floating crest, using the existing
+        -- marker tick. A clamped target never leaves a stray shimmer.
+        if f.flareArt then
+            local moving = not clamped and animate and QM.UI.IsAstral and QM.UI.IsAstral()
+            if moving or f.rotating then f.flareArt:SetRotation(moving and f.pulse * 0.38 or 0) end
+            f.rotating = moving
+        end
     end
     self:PaintBeamLight(f, beamUp, grounded, dt)
 
@@ -1388,17 +1515,12 @@ function WM:UpdateMarker(dt)
 
     -- Arrived: a sparkle once, then fade out rather than sit on the target
     local arrive = tonumber(settings.arrivalDist) or 10
-    if yards and yards < arrive and f.arrivedFor ~= key then
+    if not clamped and yards and yards < arrive and f.arrivedFor ~= key then
         f.arrivedFor = key
         if QM.UI and QM.UI.Burst then QM.UI.Burst(f.spark) end
     end
     -- Far away as visible as the player wants (Settings > Navigation), fading
     -- to what they want on arrival (the idea: SushiCode's QuestMasterCompanion)
-    local function Opacity(value, default)
-        value = tonumber(value)
-        if not value then return default end
-        return math.max(0, math.min(1, value))
-    end
     local far = Opacity(settings.markerFarOpacity, 1)
     local arrival = Opacity(settings.markerArrivalOpacity, 0.15)
     local alpha = far
@@ -1420,7 +1542,10 @@ function WM:UpdateMarker(dt)
         end
     end
     alpha = alpha * self:OverPlayer(f, nav, clamped)
-    f:SetAlpha(alpha)
+    if f.lastOpacity ~= alpha then
+        f.lastOpacity = alpha
+        f:SetAlpha(alpha)
+    end
 
     if not f:IsShown() then f:Show() end
     -- The first marker: that it shows the arrow's target
@@ -1444,13 +1569,8 @@ function WM:PaintBeamLight(f, beamUp, grounded, dt)
     local share = f.lightT / self.LIGHT_PERIOD
     local height = f.beamH or BEAM_H
     local foot = grounded and 2 or 22
-    light:ClearAllPoints()
     light:SetPoint("CENTER", f.body, "CENTER", 0, foot + share * height)
     light:SetAlpha(math.sin(share * math.pi) * 0.85)
-    if f.beamArt and f.beamArt.GetVertexColor then
-        local r, g, b = f.beamArt:GetVertexColor()
-        if r then light:SetVertexColor(r, g, b) end
-    end
     if not light:IsShown() then light:Show() end
 end
 
@@ -1462,7 +1582,7 @@ WM.OVER_PLAYER_ALPHA = 0.35
 function WM:OverPlayer(f, nav, clamped)
     local want = 1
     if Settings().markerFadeOverPlayer ~= false and not clamped and nav and nav.GetCenter and UIParent.GetCenter then
-        local nx, ny = nav:GetCenter()
+        local nx, ny = Try(nav.GetCenter, nav)
         local cx, cy = UIParent:GetCenter()
         if nx and cx then
             local ns = nav.GetEffectiveScale and nav:GetEffectiveScale() or 1
@@ -1601,7 +1721,8 @@ function QM:InitializeWorldMarker()
     frame:SetScript("OnUpdate", function(_, dt)
         elapsed = elapsed + dt
         if elapsed < 0.05 then return end
-        slow = slow + elapsed
+        local tick = elapsed
+        slow = slow + tick
         elapsed = 0
         -- Keeping the game's target in line is not a 20 Hz job (it has its
         -- own interval inside); the marker's picture is
@@ -1610,7 +1731,7 @@ function QM:InitializeWorldMarker()
             WM:CheckNavigation()
             WM:KeepOwnTarget()
         end
-        WM:UpdateMarker(0.05)
+        WM:UpdateMarker(math.min(tick, 0.2))
     end)
     WM.frame = frame
 

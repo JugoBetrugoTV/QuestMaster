@@ -81,7 +81,9 @@ function QM:InitializeDashboard()
 
     -- ===== HEADER =====
     local header = CreateFrame("Frame", nil, DashboardFrame, "BackdropTemplate")
-    header:SetHeight(36)
+    header:SetHeight(44)
+    QM.UI.WindowTrim(DashboardFrame, 12)
+    QM.UI.GuildBand(header, 40, 0)
     header:SetPoint("TOPLEFT", 4, -4)
     header:SetPoint("TOPRIGHT", -4, -4)
     header:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8"})
@@ -99,9 +101,9 @@ function QM:InitializeDashboard()
 
     -- Header icon
     local hIcon = header:CreateTexture(nil, "ARTWORK")
-    hIcon:SetSize(22, 22)
+    hIcon:SetSize(30, 30)
     hIcon:SetPoint("LEFT", 10, 0)
-    hIcon:SetTexture(QM.UI.Icon("time"))
+    header:HookScript("OnShow", function() QM.UI.GuildFlash(header, hIcon) end)
 
     -- Title
     local title = header:CreateFontString(nil, "OVERLAY")
@@ -115,7 +117,7 @@ function QM:InitializeDashboard()
 
     -- ===== TAB BAR =====
     local tabBar = CreateFrame("Frame", nil, DashboardFrame, "BackdropTemplate")
-    tabBar:SetHeight(28)
+    tabBar:SetHeight(32)
     tabBar:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, 0)
     tabBar:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", 0, 0)
     tabBar:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8"})
@@ -130,9 +132,10 @@ function QM:InitializeDashboard()
     local tabWidth = (DashboardFrame:GetWidth() - 20) / #tabs
     for i, tab in ipairs(tabs) do
         local btn = CreateFrame("Button", nil, tabBar)
-        btn:SetSize(tabWidth, 26)
+        btn:SetSize(tabWidth, 30)
         btn:SetPoint("LEFT", (i - 1) * tabWidth + 6, 0)
 
+        btn.band = QM.UI.NineSlice(btn, QM.UI.ArtRef("classic_zone"), 8, nil, nil, "BACKGROUND", 1)
         btn.bg = btn:CreateTexture(nil, "BACKGROUND")
         btn.bg:SetAllPoints()
         btn.bg:SetColorTexture(0, 0, 0, 0)
@@ -198,9 +201,14 @@ function QM:InitializeDashboard()
         header:SetBackdropColor(DESIGN.bgMedium[1], DESIGN.bgMedium[2], DESIGN.bgMedium[3], 1)
         accentTop:SetColorTexture(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3], 0.6)
         accent:SetColorTexture(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3], 0.4)
-        title:SetText(AccentCode() .. "Quest|r|cFFFFFFFFMaster|r |cFFAAB6C8" .. L["DASHBOARD_TITLE"] .. "|r")
+        if QM.UI.IsAstral() then
+            title:SetText("|cFFFFD777QuestMaster|r  |cFFE5CBA0" .. L["DASHBOARD_TITLE"] .. "|r")
+        else
+            title:SetText(AccentCode() .. "Quest|r|cFFFFFFFFMaster|r |cFFAAB6C8" .. L["DASHBOARD_TITLE"] .. "|r")
+        end
         tabBar:SetBackdropColor(DESIGN.bgDark[1], DESIGN.bgDark[2], DESIGN.bgDark[3], 1)
-        hIcon:SetVertexColor(unpack(DESIGN.gold))
+        hIcon:SetTexture(QM.UI.Icon("guild_hour") or QM.UI.Icon("logo"))
+        hIcon:SetVertexColor(1, 1, 1)
     end
     PaintHeader()
     QM.UI.OnRestyle(function()
@@ -226,6 +234,7 @@ function QM:SelectDashboardTab(tabId)
 
     -- Update tab button visuals
     for id, btn in pairs(DashboardFrame.tabButtons) do
+        btn.band:SetShown(id == tabId)
         if id == tabId then
             btn.text:SetTextColor(DESIGN.gold[1], DESIGN.gold[2], DESIGN.gold[3])
             btn.bg:SetColorTexture(DESIGN.bgMedium[1], DESIGN.bgMedium[2], DESIGN.bgMedium[3], 0.8)
@@ -277,7 +286,13 @@ local function Row(page, i, y, height, card)
         end
     end
     if card then
-        row.bg:SetColor(unpack(DESIGN.bgCard))
+        if QM.UI.IsAstral() then
+            row.bg:SetTexture(QM.UI.Icon("classic_panel"))
+            row.bg:SetColor(1, 1, 1, 1)
+        else
+            row.bg:SetTexture(QM.UI.Icon("card"))
+            row.bg:SetColor(unpack(DESIGN.bgCard))
+        end
     else
         row.bg:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.045 or 0)
     end

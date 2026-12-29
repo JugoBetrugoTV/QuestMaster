@@ -205,7 +205,11 @@ end
 -- The picture: play, or stop while it reads
 function Extras.PaintVoiceButton(b, questId)
     local playing = QM:VoiceOverPlaying(questId)
-    b.icon:SetTexture(QM.UI.Icon(playing and "stop" or "play"))
+    local classic = QM.UI.IsAstral()
+    b.icon:SetTexture(QM.UI.Icon(playing and "stop" or (classic and "classic_voice" or "play")))
+    if classic and not playing then b.icon:SetVertexColor(0.85, 0.72, 0.50)
+    elseif classic then b.icon:SetVertexColor(1, 0.56, 0.35)
+    else b.icon:SetVertexColor(1, 1, 1) end
     b.icon:SetTexCoord(0, 1, 0, 1)
 end
 

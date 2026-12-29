@@ -60,9 +60,14 @@ end
 
 local function Mark(button)
     local m = M.marks[button]
-    if m then return m end
+    local path = QM.UI.Icon("guild_satchel") or M.ICON
+    if m then
+        if m.qmPath ~= path then m:SetTexture(path); m.qmPath = path end
+        return m
+    end
     m = button:CreateTexture(nil, "OVERLAY", nil, 7)
-    m:SetTexture(M.ICON)
+    m:SetTexture(path)
+    m.qmPath = path
     m:SetSize(M.SIZE, M.SIZE)
     m:SetPoint("TOPRIGHT", button, "TOPRIGHT", 1, 1)
     M.marks[button] = m

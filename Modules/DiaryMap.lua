@@ -99,12 +99,24 @@ S.MARK_STYLE = STYLE
 local function Font() return QM.GetFont and QM:GetFont() or "Fonts\\FRIZQT__.TTF" end
 
 -- ----------------------------------------------------------------- what the frame is made of
+local function PaintControl(button, over)
+    if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() then
+        button.bg:SetTexture(QM.UI.Icon("book_button"))
+        local shade = over and 1 or 0.84
+        button.bg:SetVertexColor(shade, shade, shade, 1)
+    else
+        button.bg:SetVertexColor(1, 1, 1, 1)
+        if over then button.bg:SetColorTexture(0.30, 0.20, 0.08, 0.85)
+        else button.bg:SetColorTexture(0.10, 0.07, 0.04, 0.62) end
+    end
+end
+
 local function Control(parent, glyph, tipKey, onClick)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(22, 22)
     b.bg = b:CreateTexture(nil, "BACKGROUND")
     b.bg:SetAllPoints()
-    b.bg:SetColorTexture(0.10, 0.07, 0.04, 0.62)
+    PaintControl(b, false)
     b.label = b:CreateFontString(nil, "OVERLAY")
     b.label:SetFont(Font(), 14, "")
     b.label:SetPoint("CENTER", 0, 1)
@@ -113,7 +125,8 @@ local function Control(parent, glyph, tipKey, onClick)
     if b.SetFrameLevel and parent.GetFrameLevel then b:SetFrameLevel((parent:GetFrameLevel() or 1) + 8) end
     b:SetScript("OnClick", onClick)
     b:SetScript("OnEnter", function(self)
-        if self.bg then self.bg:SetColorTexture(0.30, 0.20, 0.08, 0.85) end
+        PaintControl(self, true)
+        if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() then QM.UI.Pop(self.label, 1.18) end
         if GameTooltip and GameTooltip.SetOwner then
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:AddLine(L[tipKey], 1, 1, 1)
@@ -122,7 +135,7 @@ local function Control(parent, glyph, tipKey, onClick)
         end
     end)
     b:SetScript("OnLeave", function(self)
-        if self.bg then self.bg:SetColorTexture(0.10, 0.07, 0.04, 0.62) end
+        PaintControl(self, false)
         if GameTooltip and GameTooltip.Hide then GameTooltip:Hide() end
     end)
     return b
@@ -194,6 +207,17 @@ function S:MakeDecor(m)
     deco:SetAllPoints(port)
     if deco.SetFrameLevel and port.GetFrameLevel then deco:SetFrameLevel((port:GetFrameLevel() or 1) + 3) end
     m.deco = deco
+    if QM.UI and QM.UI.IsAstral and QM.UI.IsAstral() then
+        for _, corner in ipairs({"TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT"}) do
+            local fitting = deco:CreateTexture(nil, "OVERLAY", nil, 1)
+            fitting:SetTexture(QM.UI.Icon("book_corner"))
+            fitting:SetSize(19, 19)
+            fitting:SetPoint(corner)
+            local u = corner:find("RIGHT") and 1 or 0
+            local v = corner:find("BOTTOM") and 1 or 0
+            fitting:SetTexCoord(u, 1-u, v, 1-v)
+        end
+    end
     local EDGE = {{4, 0.22}, {10, 0.11}, {18, 0.05}}
     for _, spec in ipairs(EDGE) do
         local size, alpha = spec[1], spec[2]
@@ -468,6 +492,17 @@ function S:DrawMap(m, sitting)
     if not sitting then m:Hide(); return false end
     if m.sid ~= sitting.id then m.sid, m.mapIndex, m.view = sitting.id, 1, nil end
     m.sitting = sitting
+    if m.bg and m.legend and QM.UI and QM.UI.IsAstral then
+        if QM.UI.IsAstral() then
+            m.bg:SetTexture(QM.UI.Icon("classic_hide"))
+            m.legend:SetTextColor(0.36, 0.23, 0.12)
+            m.caption:SetTextColor(0.27, 0.14, 0.06)
+        else
+            m.bg:SetColorTexture(STOCK[1], STOCK[2], STOCK[3], 1)
+            m.legend:SetTextColor(0.55, 0.52, 0.46)
+        end
+        for _, button in ipairs({m.prev, m.next, m.zoomIn, m.zoomOut}) do PaintControl(button, false) end
+    end
     if S.FreshArt then S.FreshArt(sitting) end
     local maps = S.Maps(sitting)
     local map = maps[m.mapIndex or 1] or maps[1]

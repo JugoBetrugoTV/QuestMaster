@@ -49,11 +49,16 @@ end
 -- Which picture: active = the quest is in the log (a "?" button)
 function Icons.File(questId, active)
     local kind = Icons.Kind(questId)
+    local classic = QM.UI and QM.UI.IsAstral and QM.UI.IsAstral()
     if active then
         local quest = questId and QM.activeQuests and QM.activeQuests[questId]
         local ready = quest and (quest.isComplete == 1 or quest.isComplete == true)
         if not ready then return Icons.FILES.incomplete end
+        if classic and not kind then return QM.UI.Icon("atlas_ask") end
         return Icons.FILES[kind and (kind .. "_complete") or "complete"]
+    end
+    if classic and (not kind or kind == "repeatable") then
+        return QM.UI.Icon(kind and "atlas_daily" or "atlas_bang")
     end
     return Icons.FILES[kind or "available"]
 end

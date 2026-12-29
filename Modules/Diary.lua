@@ -870,7 +870,7 @@ function Diary:MakeBook()
     f.tagBtn:SetPoint("TOPRIGHT", -40, -36)
     -- 3.11.0: a search through the chapter's list
     if QM.UI and QM.UI.InputBox then
-        f.search = QM.UI.InputBox(f)
+        f.search = QM.UI.InputBox(f, "book_field")
     else
         f.search = CreateFrame("EditBox", nil, f)
         if f.search.SetFont then f.search:SetFont(Font(), 12, "") end
@@ -1100,15 +1100,20 @@ function Diary:StyleBook()
     local f = self.book
     if not f then return end
     local paper = Paper()
-    if f.paper == paper then return end
-    f.paper = paper
+    local bound = QM.UI and QM.UI.IsAstral and QM.UI.IsAstral()
+    if f.paper == paper and f.bound == bound then return end
+    f.paper, f.bound = paper, bound
+    if bound and not f.trim then
+        f.trim = QM.UI.NineSlice(f, QM.UI.ArtRef("track_frame"), 20, nil, nil, "BORDER", 3)
+    end
+    if f.trim then f.trim:SetShown(bound) end
     local art = ArtPath()
     -- 3.7.0: the dark look's surface (the addon's own black)
     local sr, sg, sb = 0.035, 0.038, 0.048
     if QM.Dialogue and QM.Dialogue.Surface then sr, sg, sb = QM.Dialogue.Surface() end
     for _, page in ipairs({f.left, f.right}) do
-        if paper and art then
-            page:SetTexture(art .. "page")
+        if paper and (art or bound) then
+            page:SetTexture(bound and QM.UI.Icon("book_paper") or art .. "page")
             page:SetVertexColor(1, 1, 1, 1)
         else
             page:SetColorTexture(sr * 1.5 + 0.015, sg * 1.5 + 0.015, sb * 1.5 + 0.015, 1)
@@ -1126,7 +1131,8 @@ function Diary:StyleBook()
         end
     end
     if f.fold then
-        if paper then f.fold:SetColorTexture(0.12, 0.06, 0.03, 0.55)
+        if bound then f.fold:SetTexture(QM.UI.Icon("book_spine"))
+        elseif paper then f.fold:SetColorTexture(0.12, 0.06, 0.03, 0.55)
         else local h = DarkHead(); f.fold:SetColorTexture(h[1], h[2], h[3], 0.18) end
     end
     for _, row in ipairs(f.rows or {}) do
